@@ -260,7 +260,7 @@ export default function Soulfile({
             </div>
             <p className="instrument-note">
               Estos datos y el historial se guardan en este navegador. Al
-              conversar, se envían la carta y los mensajes a Anthropic.
+              conversar, se envían la carta y los mensajes a DeepInfra.
             </p>
             <button className="primary-button" type="submit">
               GUARDAR COORDENADAS →

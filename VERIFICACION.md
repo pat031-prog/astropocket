@@ -1,5 +1,18 @@
 # Verificación de AstroPocket — 18/10/2026
 
+## Revisión DeepInfra — 22/12/2026
+
+El código actual cambia la conversación a DeepInfra. La publicación de esta revisión está pendiente de reautorizar el acceso al proyecto existente; las verificaciones de producción de octubre que siguen corresponden a la revisión anterior.
+
+- Tres modelos comprobados en el catálogo público de DeepInfra: `moonshotai/Kimi-K3.1-Pro` (inicial), `zai-org/GLM-5.3` y `deepseek-ai/DeepSeek-V4.1-Flash-1214`. Fuentes y tarifas de referencia en README; la selección no constituye un benchmark astrológico.
+- Entrada con clave del visitante y selector. Conexión IA permite cambiar modelo conservando la clave, la carta y el historial. La bóveda cifrada del proveedor tiene un nombre diferente: no importa claves antiguas de Anthropic. La selección también se recuerda.
+- `npm test`: 34 pruebas aprobadas, incluyendo tres recorridos de streaming → herramienta Swiss real → resultados → texto final con respuestas simuladas de DeepInfra, validación del modelo permitido, aislamiento de claves por visitante y de la bóveda antigua.
+- `npm run build`: TypeScript y Vite aprobados, JS 476,74 kB / 150,12 kB gzip. AI SDK 7.1.18 y proveedor DeepInfra 3.0.113. `npm audit` sin vulnerabilidades después de actualizar dependencias compatibles.
+- Navegador con proveedor simulado sólo en localhost: clave inválida rechazada; entrada válida de prueba; cambio GLM → DeepSeek sin reingresar la clave; envío/respuesta; recarga recuperó clave, modelo y conversación; desconectar volvió a la entrada. El servidor de prueba queda en artifacts y se excluye de Git y Vercel.
+- Proveedor real: catálogo público confirmó los tres identificadores; petición anónima de catálogo 200 y Bearer inválido 401. La demo real local rechazó una clave inválida con la respuesta de DeepInfra. Sin una clave válida de DeepInfra disponible, no se hicieron inferencias pagas reales ni se verificó su calidad de lectura.
+- Formulario móvil a aproximadamente 414×736: sin desborde horizontal, campo de clave y selector de 16 px, cuerpo desplazable. No se prueba un iPhone físico.
+- GitHub conserva licencia AGPL y excluye claves, datos personales, capturas y servidor de QA. La versión local revisable usa el servidor real en http://127.0.0.1:4183/.
+
 Demo pública: https://astropocket.vercel.app . Código: https://github.com/pat031-prog/astropocket . Publicación AGPL-3.0 o posterior autorizada por el titular. Código de la versión alojada: `debcc35`; despliegue `dpl_23BHQhiBnQc2PZKCTdGFvjaRuVFs`, promovido al dominio de producción. El flujo de voz y la conversación anual descritos abajo se verificaron en la publicación anterior; esta revisión volvió a comprobar carta, conexión, conversación breve y temas.
 
 ## Flujo comprobado en Vercel

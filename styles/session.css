@@ -1,4 +1,11 @@
 .session-gate { min-height:100dvh; height:auto; overflow:auto; }
+.model-choice { margin:20px 0; font-family:"Segoe UI",sans-serif; }
+.model-choice>label { display:block; font-size:13px; color:var(--ink); margin-bottom:8px; letter-spacing:0; }
+.model-choice select { width:100%; min-height:46px; border-radius:6px; font:16px "Segoe UI",sans-serif; padding:10px; }
+.model-choice p { margin:9px 0 0; color:var(--muted); font:13px/1.6 "Segoe UI",sans-serif; }
+.model-choice small { display:block; margin-top:6px; font-size:11px; line-height:1.6; color:var(--quiet); }
+.model-choice a { color:var(--cyan); white-space:nowrap; }
+.gate-form>#demo-key { font-size:16px; }
 .gate-loading { align-items:center; justify-content:center; gap:35px; }.gate-loading .nova-robot { pointer-events:none; }.gate-loading p { color:var(--muted); font:15px "Segoe UI",sans-serif; }
 .gate-brand { display:flex; align-items:center; gap:10px; padding:25px 12px; color:var(--strong); font:31px "VT323",monospace; border-bottom:1px solid var(--line); }
 .gate-brand>span { color:var(--purple); font-size:32px; }.gate-brand small { margin-left:auto; color:var(--quiet); font:8px "Roboto Mono",monospace; letter-spacing:1px; }

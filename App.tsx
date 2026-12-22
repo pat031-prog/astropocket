@@ -37,6 +37,7 @@ import SessionGate from "./components/SessionGate";
 import { NOVAS, type NovaDesign } from "./components/NovaShell";
 import { restoreAppearance, type AppearancePanel } from "./services/appearance";
 import useMobileViewport from "./hooks/useMobileViewport";
+import { modelInfo } from "./services/aiModels";
 import "./index.css";
 import "./styles/experience.css";
 import "./styles/wardrobe.css";
@@ -901,7 +902,7 @@ function AstroConsole() {
       <footer className="console-bottom">
         <span>AP—09 / PERSONAL ORBIT SYSTEM</span>
         <span>
-          {connection?.configured ? "ANTHROPIC CONFIGURADO" : "IA SIN CONECTAR"}{" "}
+          {connection?.configured ? modelInfo(connection.model).name + " / DEEPINFRA" : "IA SIN CONECTAR"}{" "}
           · CÁLCULOS LOCALES
         </span>
         <a href="https://github.com/pat031-prog/astropocket" target="_blank" rel="noreferrer">CÓDIGO / AGPL ↗</a>

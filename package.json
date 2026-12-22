@@ -12,12 +12,12 @@
     "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.82",
+    "@ai-sdk/deepinfra": "^3.0.113",
     "@google/genai": "^1.33.0",
     "@js-temporal/polyfill": "^0.5.1",
     "@kuntay/swisseph": "^0.2.2",
     "@kuntay/swisseph-data": "^0.2.2",
-    "ai": "^7.0.143",
+    "ai": "^7.1.18",
     "astronomy-engine": "^2.1.19",
     "ephone": "^1.0.2",
     "onnxruntime-node": "^1.30.0",

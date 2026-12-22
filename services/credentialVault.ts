@@ -1,8 +1,10 @@
-type SavedConnection = { kind: "local" } | { kind: "key"; key: string };
+import type { AIModelId } from "./aiModels";
+type SavedConnection = ({ kind: "local" } | { kind: "key"; key: string }) & { model?: AIModelId };
 type StoredConnection = { kind: "local" } | { kind: "key"; iv: Uint8Array; ciphertext: ArrayBuffer };
 async function database(): Promise<IDBDatabase> {
   return new Promise((resolve,reject) => {
-    const request = indexedDB.open("astropocket-connection-v1",1);
+    // Isolate providers: an old Anthropic key must never be sent to DeepInfra.
+    const request = indexedDB.open("astropocket-deepinfra-connection-v1",1);
     request.onupgradeneeded = () => request.result.createObjectStore("vault");
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -22,7 +24,7 @@ export async function rememberConnection(connection:SavedConnection) {
     const key = await read<CryptoKey>(db,"crypto-key") || await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const ciphertext=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(connection.key));
-    await write(db,{"crypto-key":key,connection:{kind:"key",iv,ciphertext} satisfies StoredConnection});
+    await write(db,{"crypto-key":key,connection:{kind:"key",iv,ciphertext} satisfies StoredConnection,model:connection.model || null});
   } finally {db.close();}
 }
 export async function recallConnection():Promise<SavedConnection|null> {
@@ -34,7 +36,8 @@ export async function recallConnection():Promise<SavedConnection|null> {
     const key=await read<CryptoKey>(db,"crypto-key");
     if(!key)return null;
     const plaintext=await crypto.subtle.decrypt({name:"AES-GCM",iv:saved.iv as Uint8Array<ArrayBuffer>},key,saved.ciphertext);
-    return {kind:"key",key:new TextDecoder().decode(plaintext)};
+    const model = await read<AIModelId>(db,"model");
+    return {kind:"key",key:new TextDecoder().decode(plaintext),...(model ? {model} : {})};
   } finally {db.close();}
 }
 export async function forgetConnection() {

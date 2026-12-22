@@ -2,6 +2,8 @@
 
 Demo: https://astropocket.vercel.app
 
+Actualización DeepInfra lista en este repositorio. La publicación de esta revisión requiere reautorizar el acceso al proyecto existente de Vercel; el dominio sigue sirviendo la revisión anterior hasta entonces.
+
 Consola personal de astrología con Nova / UNIT-09. Retoma la identidad de la v9.6: terminal violeta y cian, carta natal, instrumental del cielo y el robot original como compañero.
 
 ## Ejecutar en esta PC
@@ -24,13 +26,23 @@ npm start
 
 El servidor escucha únicamente en esta PC. `PORT` permite cambiar el puerto de `npm start`.
 
-## Conexión con Claude
+## Conexión con DeepInfra
 
-La demo pide la clave de Anthropic antes de entrar. **Recordar en este navegador** conserva una copia cifrada con AES-GCM en un almacén IndexedDB separado, con una clave de cifrado no exportable. La credencial activa viaja en la cabecera de cada consulta y no se incluye en el historial ni en el build. **Conexión IA → Desconectar y olvidar** elimina el recuerdo. Es almacenamiento del mismo origen, no una cuenta ni una protección frente a código malicioso ejecutado en ese origen.
+La demo pide la clave de **DeepInfra** y permite elegir el modelo antes de entrar. **Recordar en este navegador** conserva una copia cifrada con AES-GCM en un almacén IndexedDB separado, con una clave de cifrado no exportable. Recuerda también el modelo. La credencial activa viaja en la cabecera de cada consulta y no se incluye en el historial ni en el build. **Conexión IA → Desconectar y olvidar** elimina el recuerdo. Es almacenamiento del mismo origen, no una cuenta ni una protección frente a código malicioso ejecutado en ese origen. Las claves antiguas de Anthropic quedan en una bóveda distinta y no se recuperan ni envían a DeepInfra.
 
-En esta PC puede seguir usándose la conexión ya configurada en `.env.local`; se ofrece como opción local al entrar. En Vercel esa opción no existe y la API exige la clave del visitante, aunque el entorno tenga una clave del dueño. No se escriben credenciales del visitante en el servidor. El modelo configurado es `claude-sonnet-5-5`; la segunda fase con otros proveedores queda fuera de esta versión.
+Modelos elegidos del catálogo público el 22/12/2026, todos con llamadas a herramientas y streaming:
 
-Las posiciones y las búsquedas manuales funcionan sin IA. La conversación envía los mensajes recientes, el nombre del perfil y las posiciones natales a Anthropic. Usa el saldo de esa cuenta. La app no requiere una API de Astro-Seek.
+| Modelo | Uso propuesto | Entrada / salida por millón de tokens, US$ |
+| --- | --- | --- |
+| [Kimi K3.1 Pro](https://deepinfra.com/moonshotai/Kimi-K3.1-Pro) | Principal; lecturas con contexto | 1,90 / 9,50 |
+| [GLM 5.3](https://deepinfra.com/zai-org/GLM-5.3) | Equilibrio entre análisis y costo | 0,563 / 2,50 |
+| [DeepSeek V4.1 Flash 1214](https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash-1214) | Conversación y exploración económica | 0,098 / 0,294 |
+
+Son tarifas de referencia, sujetas a cambios y promociones; los enlaces llevan a la tarifa actual. La selección es una recomendación de producto, no un benchmark de calidad astrológica. **Conexión IA** permite cambiar el modelo sin volver a pegar la clave y sin perder carta ni historial. No hay cambios automáticos a un modelo más caro.
+
+En esta PC se puede configurar `DEEPINFRA_API_KEY` y un `DEEPINFRA_MODEL` de esa lista en `.env.local`, usando `.env.example` como guía. La conexión local es opcional. En Vercel esa opción no existe y la API exige la clave del visitante, aunque el entorno tenga una clave del dueño. No se escriben credenciales del visitante en el servidor. El proveedor oficial `@ai-sdk/deepinfra` conecta directamente con DeepInfra.
+
+Las posiciones y las búsquedas manuales funcionan sin IA. La conversación envía los mensajes recientes, el nombre del perfil y las posiciones natales a DeepInfra. Usa el saldo de esa cuenta. La app no requiere una API de Astro-Seek.
 
 ## Usar la consola
 
@@ -72,13 +84,13 @@ npm test
 npm run build
 ```
 
-Las pruebas cubren el cruce 360°/0°, nombres de signos, un equinoccio publicado por USNO, pasos retrógrados, intervalos, cancelación, fechas inválidas y límites de acceso de la API. No hacen llamadas pagas a Anthropic.
+Las pruebas cubren el cruce 360°/0°, nombres de signos, un equinoccio publicado por USNO, pasos retrógrados, intervalos, cancelación, fechas inválidas, aislamiento de claves, cambio de modelo y herramientas con respuestas simuladas del proveedor. No hacen llamadas pagas a DeepInfra.
 
 La investigación estética y de comportamiento está en `IDENTIDAD-Y-REFERENCIAS.md`. El ensayo independiente del personaje sigue en `/referencias/nova-lab.html`.
 
 ## Vercel y código fuente
 
-`vercel.json` define el build Vite y una función Node compartida para `/api/*`, con efemérides y ciudades incluidas. `.vercelignore` excluye claves, pruebas, capturas y archivos privados de trabajo. La demo no incluye una clave del dueño: cada visitante conecta Anthropic. Ver `DEPLOY-VERCEL.md`.
+`vercel.json` define el build Vite y una función Node compartida para `/api/*`, con efemérides y ciudades incluidas. `.vercelignore` excluye claves, pruebas, capturas y archivos privados de trabajo. La demo no incluye una clave del dueño: cada visitante conecta DeepInfra. Ver `DEPLOY-VERCEL.md`.
 
 AstroPocket se publica bajo **GNU AGPL v3 o posterior**, por decisión del titular del proyecto. El código correspondiente está en [github.com/pat031-prog/astropocket](https://github.com/pat031-prog/astropocket) y se ofrece desde la app. `LICENSE`, `THIRD-PARTY-NOTICES.md` y `FUENTES-Y-LICENCIAS.md` documentan las condiciones y créditos de las dependencias.
 

@@ -21,8 +21,8 @@ test("el estado de conexión no revela credenciales", async () => {
   const response = await fetch(base + "/api/status");
   const body = await response.text();
   assert.equal(response.status, 200);
-  assert.equal(JSON.parse(body).provider, "Anthropic");
-  assert.ok(!/sk-ant-|apiKey|ANTHROPIC_API_KEY/.test(body));
+  assert.equal(JSON.parse(body).provider, "DeepInfra");
+  assert.ok(!/apiKey|DEEPINFRA_API_KEY/.test(body));
 });
 test("rechaza un origen externo y un Host ajeno a localhost", async () => {
   assert.equal(

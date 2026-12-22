@@ -10,7 +10,7 @@ El handler Node `api/index.ts` atiende `/api/*`, máximo 300 segundos, con datos
 
 ## Credenciales
 
-No configurar una `ANTHROPIC_API_KEY` compartida. Cada navegador aporta la suya. El handler público ignora claves del dueño y deshabilita la escritura de configuración. `ANTHROPIC_MODEL` es opcional; por defecto `claude-sonnet-5-5`.
+No configurar una `DEEPINFRA_API_KEY` compartida. Cada navegador aporta la suya. El handler público ignora claves del dueño y deshabilita la escritura de configuración. Kimi K3.1 Pro es el modelo inicial; el visitante puede elegir GLM 5.3 o DeepSeek V4.1 Flash desde la entrada o desde Conexión IA. El servidor valida la selección contra una lista explícita y no acepta modelos arbitrarios.
 
 Recordar la clave usa AES-GCM y una clave no exportable en IndexedDB. Se puede desconectar y olvidar desde Conexión IA. No hay cuentas ni sincronización.
 

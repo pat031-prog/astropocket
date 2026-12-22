@@ -52,6 +52,7 @@
   .context-date small { font-size:7px; }
   .astropocket input:not([type="radio"]):not([type="checkbox"]),
   .astropocket select,.astropocket textarea { font-size:16px; }
+  .astropocket #demo-key { font-size:16px; }
   .astropocket input:not([type="radio"]):not([type="checkbox"]),.astropocket select { min-height:44px; min-width:0; max-width:100%; }
   .console-dialog { max-height:calc(var(--app-height,100dvh) - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
   .console-dialog .module-heading>button { min-width:44px; min-height:44px; }

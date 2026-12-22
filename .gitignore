@@ -34,3 +34,4 @@ data/geonames/*.txt
 
 .vercel
 .env*
+!.env.example
