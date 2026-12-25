@@ -65,6 +65,7 @@ export type TraditionMode =
 
 export interface ChatMessage {
   id: string;
+  companion?: string;
   role: "user" | "model";
   content: string;
   timestamp: number;

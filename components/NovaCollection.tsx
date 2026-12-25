@@ -1,10 +1,18 @@
-import React, { useLayoutEffect, useRef } from "react";
-import NovaShell, { NOVAS, type NovaDesign } from "./NovaShell";
+import React, { useLayoutEffect, useRef, useState } from "react";
+import NovaShell, { NOVAS, novaFor, type NovaDesign } from "./NovaShell";
+import NovaActor from "./NovaActor";
+import NovaScene from "./NovaScene";
+import type { SkySnapshot } from "../types";
+import { planetSignal, type NovaMood } from "../services/novaBehavior";
 import { THEMES, type Appearance, type AppearancePanel } from "../services/appearance";
 import VoiceSettings from "./VoiceSettings";
 
-export default function NovaCollection({ current, onChoose, dialog, appearance, onAppearance, panel, onPanel }: {
+export default function NovaCollection({ current, onChoose, dialog, appearance, onAppearance, panel, onPanel, sky, sound, canSuggest, onSuggest }: {
   current: NovaDesign;
+  sky: SkySnapshot | null;
+  sound: boolean;
+  canSuggest: boolean;
+  onSuggest: (prompt: string) => void;
   onChoose: (design: NovaDesign) => void;
   dialog: React.RefObject<HTMLDialogElement>;
   appearance: Appearance;
@@ -12,11 +20,15 @@ export default function NovaCollection({ current, onChoose, dialog, appearance, 
   panel: AppearancePanel;
   onPanel: (value: AppearancePanel) => void;
 }) {
-  const chosen = NOVAS.find(n => n.id === current) || NOVAS[0];
+  const chosen = novaFor(current);
+  const signal = planetSignal(chosen, sky?.transits);
+  const [star, setStar] = useState(0);
+  const [mood, setMood] = useState<NovaMood>("idle");
   const content = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { if (content.current) content.current.scrollTop = 0; }, [panel]);
   return (
     <dialog ref={dialog} className="console-dialog nova-collection appearance-dialog" aria-labelledby="appearance-title"
+      onClose={() => { if (content.current) content.current.scrollTop = 0; }}
       onClick={event => {
         if (event.target !== event.currentTarget) return;
         const r = event.currentTarget.getBoundingClientRect();
@@ -41,19 +53,36 @@ export default function NovaCollection({ current, onChoose, dialog, appearance, 
       <div ref={content} className="appearance-content" role="tabpanel" id={`appearance-panel-${panel}`} aria-labelledby={`appearance-tab-${panel}`}>
         {panel === "nova" ? <div className="nova-workshop">
           <div className={`nova-exhibit variant-${current}`}>
-            <span className="exhibit-code">UNIT / {chosen.number}</span>
-            <div className="exhibit-portrait"><span className="exhibit-orbit" /><span className="nova-robot"><NovaShell design={current} /></span></div>
+            <span className="exhibit-code">{chosen.home.toUpperCase()} · {chosen.number}</span>
+            <div className="exhibit-portrait">
+              <NovaScene key={"scene-"+current} design={current} mood={mood} />
+              <NovaActor key={current} design={current} sound={sound} onMood={setMood} starSignal={star} />
+            </div>
             <span className="exhibit-reference">{chosen.reference}</span>
             <h2>{chosen.name}<span>● ONLINE</span></h2>
             <p>{chosen.description}</p>
-            <span className="exhibit-memory">Una misma memoria. Otra forma de acompañarte.</span>
+            <button className="star-button" type="button" onClick={()=>setStar(value=>value+1)}><span aria-hidden="true">✦</span> Dar estrella</button>
+            <div className="exhibit-response" role="status">{mood === "star" ? chosen.trick : mood === "happy" ? chosen.greeting : "Tocá a tu Nova para saludar."}</div>
           </div>
+          <div className="workshop-right">
           <div className="nova-designs" aria-label="Diseños de Nova">
             {NOVAS.map(nova => <button key={nova.id} aria-pressed={nova.id === current} aria-label={`${nova.name}: ${nova.note}`} className={`nova-design variant-${nova.id}`} onClick={() => onChoose(nova.id)}>
               <span className="design-number">{nova.number}<span>{current === nova.id ? "●" : "○"}</span></span>
               <span className="design-preview"><span className="nova-robot" aria-hidden="true"><NovaShell design={nova.id} /></span></span>
               <strong>{nova.name}</strong><small>{nova.note}</small>
             </button>)}
+          </div>
+          {signal && sky && <div className="nova-signal">
+            <div>
+              <small>RADAR DE {chosen.name.toUpperCase()} · {new Date(sky.date).toLocaleDateString("es-AR",{timeZone:"Etc/GMT+3"})}</small>
+              <strong>{signal.position}</strong>
+              <p>{chosen.question}</p>
+            </div>
+            <button type="button" disabled={!canSuggest} onClick={() => {
+              dialog.current?.close();
+              onSuggest(signal.prompt);
+            }}>{canSuggest ? "Llevar al chat ↗" : "Chat en uso"}</button>
+          </div>}
           </div>
         </div> : panel === "theme" ? <>
           <div className="appearance-intro"><span>CAMBIÁ DE ATMÓSFERA</span><h2>Tu pequeña estación.</h2><p>Probá un tema. Cambian los paneles, las cartas y la conversación.</p></div>

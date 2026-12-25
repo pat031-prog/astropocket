@@ -34,7 +34,7 @@ import NovaCompanion, {
 import ConnectionDialog from "./components/ConnectionDialog";
 import NovaCollection from "./components/NovaCollection";
 import SessionGate from "./components/SessionGate";
-import { NOVAS, type NovaDesign } from "./components/NovaShell";
+import { novaFor, restoreNova, type NovaDesign } from "./components/NovaShell";
 import { restoreAppearance, type AppearancePanel } from "./services/appearance";
 import useMobileViewport from "./hooks/useMobileViewport";
 import { modelInfo } from "./services/aiModels";
@@ -44,6 +44,8 @@ import "./styles/wardrobe.css";
 import "./styles/themes.css";
 import "./styles/session.css";
 import "./styles/mobile.css";
+import "./styles/receiver.css";
+import "./styles/finish.css";
 
 const STORAGE = "astropocket.console.v2";
 function isDate(value: unknown): value is string {
@@ -200,14 +202,7 @@ function AstroConsole() {
       return false;
     }
   });
-  const [design, setDesign] = useState<NovaDesign>(() => {
-    try {
-      const saved = localStorage.getItem("astropocket.nova");
-      return NOVAS.find((nova) => nova.id === saved)?.id || "classic";
-    } catch {
-      return "classic";
-    }
-  });
+  const [design, setDesign] = useState<NovaDesign>(restoreNova);
   const collection = useRef<HTMLDialogElement>(null);
   const [appearance, setAppearance] = useState(restoreAppearance);
   const [appearancePanel, setAppearancePanel] = useState<AppearancePanel>("nova");
@@ -431,6 +426,7 @@ function AstroConsole() {
       retry && lastError?.contextDate ? lastError.contextDate : date;
     const requestMode = retry && lastError?.mode ? lastError.mode : mode;
     const answer: ChatMessage = {
+      companion: design,
       natalSource: example ? "Carta de ejemplo · cargá tu nacimiento" : natalProfile
         ? "Calculada con Swiss Ephemeris" +
           (natalProfile.birth.timeKnown
@@ -580,7 +576,7 @@ function AstroConsole() {
       messages
         .map(
           (message) =>
-            `${message.role === "user" ? name : "NOVA"} · ${new Date(message.timestamp).toLocaleString("es-AR")}\n${message.contextDate ? "Cielo: " + message.contextDate + "\n" : ""}${message.content}`,
+            `${message.role === "user" ? name : novaFor(message.companion).name.toUpperCase()} · ${new Date(message.timestamp).toLocaleString("es-AR")}\n${message.contextDate ? "Cielo: " + message.contextDate + "\n" : ""}${message.content}`,
         )
         .join("\n\n———\n\n");
     const url = URL.createObjectURL(
@@ -610,6 +606,10 @@ function AstroConsole() {
     >
       <NovaCollection
         current={design}
+        sky={sky}
+        sound={sound}
+        canSuggest={!busy && !input.trim()}
+        onSuggest={suggest}
         dialog={collection}
         appearance={appearance}
         onAppearance={setAppearance}
@@ -735,7 +735,7 @@ function AstroConsole() {
         >
           <div className="module-heading channel-heading">
             <span className="channel-title">
-              {solo ? "VOS + NOVA" : "NOVA / ORÁCULO"}
+              {solo ? "VOS + " + novaFor(design).name.toUpperCase() : novaFor(design).name.toUpperCase() + " / ORÁCULO"}
             </span>
             <div>
               <button
@@ -844,6 +844,7 @@ function AstroConsole() {
             </p>
           )}
           <Conversation
+            design={design}
             example={example}
             messages={messages}
             input={input}

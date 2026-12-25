@@ -1,0 +1,111 @@
+/* The receiver and workshop share the same six companions. */
+.gate-world { min-width:0; }
+.gate-coordinate { font:10px "Roboto Mono",monospace; color:var(--cyan); letter-spacing:2px; }
+.gate-nova { height:320px; margin:5px 0 2px; isolation:isolate; }
+.gate-nova .nova-actor { scale:1.72; pointer-events:auto; }
+.receiver-name { display:flex; align-items:center; gap:18px; justify-content:center; }
+.receiver-name h1 { display:block; font:48px/1 "VT323",monospace; margin:0; }
+.receiver-info p { font:15px/1.6 "Segoe UI",sans-serif; color:var(--muted); margin:7px 0 20px; }
+.star-button,.nova-signal button { min-height:44px; background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:0 14px; display:inline-flex; align-items:center; justify-content:center; gap:8px; color:var(--ink); font:14px "Segoe UI",sans-serif; }
+.star-button:hover,.nova-signal button:hover:not(:disabled) { border-color:var(--purple); }
+.star-button span { color:var(--amber); font-size:21px; }
+.receiver-strip { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; margin:0 auto; max-width:416px; }
+.receiver-strip button { display:flex; flex-direction:column; gap:4px; align-items:center; justify-content:center; min-width:0; color:var(--muted); padding:9px 0; font:11px "Roboto Mono",monospace; background:var(--panel); border:1px solid var(--line); border-radius:8px; transition:background .2s; }
+.receiver-strip button[aria-pressed="true"] { background:var(--raised); border-color:var(--purple); color:var(--purple); box-shadow:0 0 12px var(--glow); }
+.receiver-strip button:hover { border-color:var(--muted); }
+.mini-nova { display:flex; align-items:center; justify-content:center; width:100%; height:48px; pointer-events:none; overflow:hidden; }
+.mini-nova .nova-robot { scale:.36; filter:none; }
+.mini-nova .nova-robot,.nova-exhibit .nova-actor,.gate-nova .nova-actor { width:112px; height:116px; }
+.nova-exhibit .star-button { background:var(--panel); margin:15px 0 8px; }
+.exhibit-response { color:var(--cyan); font:13px/1.45 "Segoe UI",sans-serif; }
+.nova-signal { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:16px 18px; margin:0 22px 22px; border:1px solid var(--line); border-radius:8px; background:var(--surface); }
+.nova-signal small { display:block; font:10px/1.5 "Roboto Mono",monospace; color:var(--cyan); letter-spacing:.6px; }
+.nova-signal strong { font:26px/1.1 "VT323",monospace; color:var(--strong); display:block; margin:5px 0; }
+.nova-signal p { font:14px/1.45 "Segoe UI",sans-serif; color:var(--muted); max-width:34ch; }
+.nova-signal button { color:var(--purple); background:var(--panel); flex-shrink:0; }
+.appearance-dialog .design-preview { height:116px; }
+.appearance-dialog .design-preview .nova-robot { scale:.84; }
+.appearance-dialog .nova-design { padding-bottom:12px; }
+.appearance-dialog .nova-exhibit { padding-bottom:16px; }
+.exhibit-portrait .nova-actor { pointer-events:auto; }
+.has-messages:not(.companion-mode) .nova-actor :is(.nova-wave,.nova-radar) { right:-12px; top:10px; }
+.has-messages:not(.companion-mode) .nova-actor .nova-burst { scale:.88; }
+@media(min-width:701px) and (max-width:950px) {
+  .gate-layout { gap:18px; grid-template-columns:minmax(0,1fr) minmax(340px,1.1fr); padding-inline:12px; }
+  .gate-nova { height:265px; }
+  .gate-nova .nova-actor { scale:1.4; }
+  .receiver-strip { gap:4px; }
+  .nova-signal { flex-direction:column; align-items:flex-start; }
+}
+@media(max-width:700px) {
+  .session-gate .gate-world { display:grid; grid-template-columns:38% minmax(0,1fr); column-gap:8px; align-items:center; padding:0; max-width:500px; }
+  .gate-nova { grid-row:1; height:132px; margin:4px 0; }
+  .gate-nova .nova-actor { scale:.85; }
+  .receiver-name { gap:8px; justify-content:flex-start; }
+  .receiver-name h1 { font-size:34px; }
+  .receiver-info p { font-size:13px; line-height:1.35; margin:4px 0 0; min-height:2.7em; }
+  .receiver-info .star-button { font-size:12px; padding:0 9px; gap:5px; }
+  .receiver-strip { grid-column:1/-1; width:100%; gap:5px; margin-bottom:5px; }
+  .receiver-strip button { padding:5px 0 7px; font-size:10px; gap:1px; }
+  .mini-nova { height:38px; }
+  .mini-nova .nova-robot { scale:.29; }
+  .nova-exhibit .star-button { grid-column:1; margin:0; font-size:12px; padding:0 6px; gap:4px; }
+  .exhibit-response { grid-column:2; align-self:center; font-size:12px; }
+  .nova-exhibit p { grid-row:3/5; }
+  .appearance-dialog .design-preview { height:81px; }
+  .appearance-dialog .design-preview .nova-robot { scale:.59; }
+  .appearance-dialog .nova-design small { font-size:10px; line-height:1.3; }
+  .nova-signal { flex-wrap:wrap; margin:0 15px 16px; padding:14px; }
+  .nova-signal p { max-width:100%; }
+  .nova-signal button { width:100%; }
+}
+@media(max-width:370px) {
+  .receiver-name { flex-wrap:wrap; gap:4px; }
+  .receiver-name h1 { font-size:29px; }
+  .receiver-info .star-button { padding:0 6px; }
+  .gate-nova .nova-actor { scale:.75; }
+  .receiver-strip { gap:3px; }
+  .receiver-strip button { font-size:9px; }
+  .nova-exhibit .star-button { padding:0 3px; font-size:11px; }
+}
+
+/* Keep the controls and the portrait together on shallow displays. */
+.gate-eyebrow { font-size:10px; letter-spacing:1.4px; color:var(--cyan); }
+.gate-brand { padding-block:14px; }
+.gate-layout { padding-block:20px; }
+.gate-bottom { padding-block:12px; }
+.gate-form { padding:24px; }
+.gate-form h2 { margin-block:8px; }
+.model-choice { margin:16px 0; }
+.gate-form .key-privacy { margin-block:9px; }
+.remember-key { margin-block:13px!important; }
+.gate-footnote { margin-top:16px; padding-top:14px; }
+@media(min-width:951px) and (max-height:850px) {
+  .appearance-dialog .nova-workshop { min-height:0; }
+  .appearance-dialog .nova-designs { gap:10px; padding:14px 18px; }
+  .appearance-dialog .nova-design { padding-block:8px; }
+  .appearance-dialog .design-preview { height:clamp(74px,calc(45dvh - 250px),110px); }
+  .appearance-dialog .design-preview .nova-robot { scale:.65; }
+  .appearance-dialog .nova-design small { margin-top:2px; }
+  .appearance-dialog .nova-design strong { font-size:26px; }
+  .appearance-dialog .nova-exhibit { padding-block:16px; }
+  .exhibit-portrait { height:clamp(174px,calc(100dvh - 540px),234px); }
+  .exhibit-portrait .nova-actor { scale:1.26; }
+  .exhibit-orbit { width:174px; height:174px; }
+  .nova-signal { margin:0 18px 14px; padding:12px 16px; }
+}
+@media(max-width:700px) {
+  .gate-layout { padding-block:6px 12px; }
+  .gate-form { padding:18px; }
+  .gate-connect { margin-top:12px; }
+  .gate-brand { padding-block:10px; }
+  .gate-nova { height:121px; }
+  .gate-form h2 { margin-block:5px; }
+  .receiver-strip { margin-bottom:0; }
+  .nova-exhibit { padding-block:12px; }
+  .appearance-dialog .nova-designs { padding:12px; }
+  .appearance-dialog .nova-design { padding:7px 5px; }
+  .appearance-dialog .design-preview { height:72px; }
+  .appearance-dialog .nova-design small { margin-top:3px; }
+  .nova-signal { padding:12px; margin:0 12px 12px; gap:8px; }
+}

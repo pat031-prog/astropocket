@@ -1,7 +1,7 @@
 import React, { useId } from "react";
 import { NATAL_DATA, PLANET_GLYPHS, ZODIAC_GLYPHS } from "../constants";
 import { Aspect, NatalChart, TransitPlanet } from "../types";
-import { signIndex } from "../services/astroDisplay";
+import { planetName, signIndex } from "../services/astroDisplay";
 
 function point(angle: number, radius: number) {
   const radians = ((180 + angle) * Math.PI) / 180;
@@ -10,6 +10,26 @@ function point(angle: number, radius: number) {
     y: 200 - Math.sin(radians) * radius,
   };
 }
+type Body = { name: string; longitude: number };
+// Prefer the exact ray. Only move a label sideways if all its lanes are full.
+function layout(bodies: Body[], asc: number, lanes: number[]) {
+  const labels: (Body & { x: number; y: number; anchor?: {x:number; y:number} })[] = [];
+  for (const body of bodies) {
+    const angle = body.longitude - asc;
+    search: for (let step = 0; step <= 60; step++) {
+      for (const offset of step ? [step * 3, -step * 3] : [0]) {
+        for (const radius of lanes) {
+          const p = point(angle + offset, radius);
+          if (labels.some(other => Math.hypot(p.x - other.x, p.y - other.y) < 21)) continue;
+          labels.push({ ...body, ...p, anchor: offset ? point(angle, lanes[0] + 10) : undefined });
+          break search;
+        }
+      }
+    }
+  }
+  return labels;
+}
+
 export default function AstroWheel({
   transits = [],
   natal = false,
@@ -35,20 +55,9 @@ export default function AstroWheel({
     name,
     longitude: signIndex(data.sign) * 30 + data.deg,
   }));
-  const planets = natal ? natalPoints : transits;
-  const points: { name: string; longitude: number; x: number; y: number }[] =
-    [];
-  planets.forEach((planet) => {
-    const candidate =
-      [122, 100, 79, 57]
-        .map((radius) => toPoint(planet.longitude, radius))
-        .find((p) =>
-          points.every(
-            (other) => Math.hypot(p.x - other.x, p.y - other.y) > 21,
-          ),
-        ) || toPoint(planet.longitude, 122);
-    points.push({ ...planet, ...candidate });
-  });
+  const points = layout(natal ? natalPoints : transits, asc,
+    comparison ? [118, 96] : [118, 96, 74, 52, 30]);
+  const innerPoints = comparison ? layout(natalPoints, asc, [74, 52, 30]) : [];
   return (
     <svg
       className="astro-wheel"
@@ -69,6 +78,8 @@ export default function AstroWheel({
         </radialGradient>
       </defs>
       <circle cx="200" cy="200" r="195" fill={`url(#${id}-glow)`} />
+      <circle cx="200" cy="200" r="190" fill="none" stroke="var(--purple)" opacity=".48" strokeWidth="1.25"/>
+      <circle cx="200" cy="200" r="153.5" fill="none" stroke="var(--surface)" strokeWidth="24"/>
       <g fill="none" stroke="var(--line)">
         <circle cx="200" cy="200" r="184" strokeOpacity=".5" />
         <circle cx="200" cy="200" r="166" />
@@ -118,8 +129,8 @@ export default function AstroWheel({
               x={position.x}
               y={position.y + 5}
               textAnchor="middle"
-              fill={index % 3 === 0 ? "var(--purple)" : "var(--muted)"}
-              fontSize="15"
+              fill={["var(--pink)", "var(--green)", "var(--amber)", "var(--cyan)"][index % 4]}
+              fontSize="17"
             >
               {glyph + "\uFE0E"}
             </text>
@@ -179,8 +190,8 @@ export default function AstroWheel({
                 x2={second.x}
                 y2={second.y}
                 stroke={soft ? "var(--cyan)" : "var(--pink)"}
-                strokeWidth=".75"
-                opacity=".42"
+                strokeWidth="1"
+                opacity=".65"
               />
             ) : null;
           }),
@@ -192,11 +203,10 @@ export default function AstroWheel({
             const outer = points.find(
               (planet) => planet.name === aspect.transitingPlanet,
             );
-            const natalPoint = natalPoints.find(
+            const inner = innerPoints.find(
               (planet) => planet.name === aspect.natalPlanet,
             );
-            if (!outer || !natalPoint) return null;
-            const inner = toPoint(natalPoint.longitude, 68);
+            if (!outer || !inner) return null;
             return (
               <line
                 key={`${aspect.transitingPlanet}-${aspect.natalPlanet}-${aspect.type}`}
@@ -205,51 +215,38 @@ export default function AstroWheel({
                 x2={inner.x}
                 y2={inner.y}
                 stroke={aspect.nature === "Hard" ? "var(--pink)" : "var(--cyan)"}
-                strokeWidth=".8"
-                opacity=".6"
+                strokeWidth="1.2"
+                opacity=".76"
               />
             );
           })}
-      {comparison &&
-        natalPoints.map((planet) => {
-          const p = toPoint(planet.longitude, 68);
-          return (
-            <g key={planet.name}>
-              <circle cx={p.x} cy={p.y} r="8" fill="var(--panel)" />
-              <text
-                x={p.x}
-                y={p.y + 4}
-                textAnchor="middle"
-                fontSize="10"
-                fill="var(--purple)"
-              >
-                {(PLANET_GLYPHS[planet.name] ?? planet.name.slice(0, 1)) +
-                  "\uFE0E"}
-              </text>
-            </g>
-          );
-        })}
-      {points.map((planet) => (
+      {[...points, ...innerPoints].map(({ x, y, anchor }, i) => anchor && (
+        <line key={i} x1={x} y1={y} x2={anchor.x} y2={anchor.y}
+          stroke="var(--muted)" strokeWidth="1" />
+      ))}
+      {[points, innerPoints].map((ring, inner) => ring.map((planet) => (
         <g key={planet.name}>
+          <title>{planetName(planet.name) + (inner || natal ? " natal" : " en tránsito")}</title>
           <circle
             cx={planet.x}
             cy={planet.y}
             r="10"
-            fill="var(--panel)"
-            stroke="var(--line)"
-            strokeWidth=".65"
+            fill={inner ? "var(--purple)" : "var(--panel)"}
+            stroke="var(--purple)"
+            strokeOpacity=".65"
+            strokeWidth="1"
           />
           <text
             x={planet.x}
             y={planet.y + 4}
             textAnchor="middle"
-            fill="var(--ink)"
-            fontSize={planet.name === "Asc" ? "8" : "13"}
+            fill={inner ? "var(--panel)" : "var(--ink)"}
+            fontSize={planet.name === "Asc" ? "8" : planet.name === "MC" ? "10" : "16"}
           >
             {(PLANET_GLYPHS[planet.name] ?? planet.name.slice(0, 1)) + "\uFE0E"}
           </text>
         </g>
-      ))}
+      )))}
       <circle cx="200" cy="200" r="3" fill="var(--purple)" />
       <path
         d="M200 188v-7m0 38v-7m-12-12h-7m38 0h-7"

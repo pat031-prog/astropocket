@@ -3,8 +3,10 @@ import Markdown from "react-markdown";
 import remarkGfm from 'remark-gfm';
 import type { ChatMessage } from "../types";
 import useVoiceReader from "./useVoiceReader";
+import { novaFor, type NovaDesign } from "./NovaShell";
 
 interface Props {
+  design: NovaDesign;
   messages: ChatMessage[];
   input: string;
   onInput: (text: string) => void;
@@ -19,6 +21,7 @@ interface Props {
   example?: boolean;
 }
 export default function Conversation({
+  design,
   messages,
   input,
   onInput,
@@ -90,9 +93,13 @@ export default function Conversation({
           <div className="conversation-history" ref={history}>
             {messages.length === 0 ? (
               <div className="terminal-welcome">
-                <span className="welcome-kanji" aria-hidden="true">
-                  星間
-                </span>
+                <svg className="welcome-compass" viewBox="0 0 160 160" aria-hidden="true" fill="none" stroke="currentColor">
+                  <circle cx="80" cy="80" r="68" strokeDasharray="1 5" strokeWidth="4"/>
+                  <circle cx="80" cy="80" r="58"/>
+                  <circle cx="80" cy="80" r="42" strokeDasharray="5 5"/>
+                  <path d="M80 3 86 63 120 40 97 74 157 80 97 86 120 120 86 97 80 157 74 97 40 120 63 86 3 80 63 74 40 40 74 63Z"/>
+                  <circle cx="80" cy="80" r="11" fill="currentColor"/>
+                </svg>
                 <div className="boot-lines">
                   <p>
                     <span>01</span> {example ? "CARTA DE EJEMPLO" : "CARTA NATAL CARGADA"} <b>OK</b>
@@ -101,7 +108,7 @@ export default function Conversation({
                     <span>02</span> EFEMÉRIDES DISPONIBLES <b>OK</b>
                   </p>
                   <p>
-                    <span>03</span> UNIT-09 ESCUCHANDO
+                    <span>03</span> {novaFor(design).name.toUpperCase()} / UNIT-{novaFor(design).number} ESCUCHANDO
                     <span className="cursor-block" />
                   </p>
                 </div>
@@ -117,10 +124,10 @@ export default function Conversation({
                 </p>
                 <div className="starter-commands">
                   {[
-                    "¿Qué tránsitos están activos hoy?",
-                    "Exploremos los próximos 30 días",
-                    "Quiero entender mi carta natal",
-                  ].map((text, index) => (
+                    ["¿Qué tránsitos están activos hoy?", "Tránsitos de hoy"],
+                    ["Exploremos los próximos 30 días", "Próximos 30 días"],
+                    ["Quiero entender mi carta natal", "Mi carta natal"],
+                  ].map(([text, short], index) => (
                     <button
                       key={text}
                       onClick={() => {
@@ -129,7 +136,8 @@ export default function Conversation({
                       }}
                     >
                       <span>0{index + 1}</span>
-                      {text}
+                      <span className="starter-full">{text}</span>
+                      <span className="starter-short">{short}</span>
                       <b>↗</b>
                     </button>
                   ))}
@@ -145,7 +153,7 @@ export default function Conversation({
                     <span>
                       {message.role === "user"
                         ? "► PILOT INPUT"
-                        : "✳ NOVA / UNIT-09"}
+                        : `✳ ${novaFor(message.companion).name.toUpperCase()} / UNIT-${novaFor(message.companion).number}`}
                     </span>
                     <time dateTime={new Date(message.timestamp).toISOString()}>
                       {new Date(message.timestamp).toLocaleTimeString("es-AR", {

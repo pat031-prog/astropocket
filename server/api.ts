@@ -184,7 +184,12 @@ export function createApiMiddleware(root: string, options: ApiOptions = {}) {
     const check=await fetchProvider("https://api.deepinfra.com/v1/openai/models",{
       headers:{Authorization:"Bearer "+key}, signal:AbortSignal.timeout(12000),
     });
-    if(!check.ok) return {status:check.status===429?429:check.status>=500?502:401,error:check.status===429?"DeepInfra está limitando las consultas. Probá en un momento.":"DeepInfra no aceptó esa clave. Revisala y volvé a intentar."};
+    if (!check.ok) {
+      if (check.status === 401) return {status:401, error:"DeepInfra rechazó la clave. Verificá que esté completa y siga activa."};
+      if (check.status === 403) return {status:403, error:"DeepInfra denegó el acceso al catálogo. Revisá los permisos de la clave."};
+      if (check.status === 429) return {status:429, error:"DeepInfra está limitando las consultas. Probá en un momento."};
+      return {status:502, error:"No pudimos consultar el catálogo de DeepInfra. Probá de nuevo en un momento."};
+    }
     const catalog=await check.json();
     if(!Array.isArray(catalog.data) || !catalog.data.some((item:{id?:string})=>item.id===model))
       return {status:400,error:"Ese modelo no está disponible en DeepInfra. Elegí otro en la lista."};

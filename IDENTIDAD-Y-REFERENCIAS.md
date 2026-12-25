@@ -1,5 +1,21 @@
 # AstroPocket — consola retrofuturista y personaje principal
 
+## Taller de compañeros · diciembre de 2026
+
+Los seis diseños tienen una animación de saludo y una reacción especial al recibir una estrella. El arrastre de la consola recupera la posición original al soltar. El modo tranquilo pausa las animaciones continuas y se respeta la preferencia de movimiento reducido del sistema.
+
+Para esta revisión consultamos [RoboEyes](https://github.com/FluxGarage/RoboEyes/blob/main/src/FluxGarage_RoboEyes.h) por la separación entre dirección de la mirada, parpadeo y forma de los ojos, y [VS Code Pets](https://github.com/tonybaloney/vscode-pets/blob/main/src/panel/states.ts) por cómo interrumpir una pose y recuperar la actividad anterior. [epet](https://github.com/pliashkou/epet) aportó la idea de dar comportamientos y ritmos distintos a cada especie. Las ilustraciones SVG, gestos y sonidos de esta versión son propios. No se incluyeron recursos ni código de esos proyectos.
+
+El radar relaciona cada personaje con un astro por una elección de diseño. La posición se toma del cálculo del visor y la pregunta es una sugerencia editorial. La lectura se inicia cuando el usuario envía su mensaje. La conexión actual con DeepInfra está documentada en [README](README.md).
+
+## Club Floral
+
+El celeste de fondo, la vainilla, el rosa y el verde están inspirados en [GOLF WANG](https://golfwang.com/) y en las imágenes de le FLEUR publicadas por [Allure](https://www.allure.com/story/tyler-the-creator-golf-le-fleur-nail-polish-fragrance-interview) y [Essence](https://www.essence.com/fashion/tyler-the-creator-debuts-golf-le-fleurs-first-solo-collection/). Para AstroPocket se dibujaron flores y escenarios propios. Cada panel tiene un color de cabecera y la lectura conserva tinta oscura sobre papel claro.
+
+Los paisajes, la mirada y los gestos tienen ritmos independientes. Al abrir una conversación, el personaje se repliega en el encabezado para dejar espacio al texto. Los símbolos de la rueda comparada usan dos grupos de anillos y los contactos se trazan entre sus etiquetas. Los cambios de posición de las etiquetas solo afectan al dibujo.
+
+## Archivo de la exploración original
+
 17 de octubre de 2026.
 
 ## Corrección de dirección
