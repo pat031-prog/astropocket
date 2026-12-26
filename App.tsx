@@ -51,6 +51,9 @@ import "./styles/light.css";
 import "./styles/reading.css";
 import "./styles/worlds.css";
 import "./styles/pocket.css";
+import "./styles/club.css";
+import useClub from "./components/useClub";
+const OrbitClub=React.lazy(()=>import("./components/OrbitClub"));
 import { validDrawing } from "./services/illustration";
 import { topicForTurn } from "./services/personality";
 import { Charm } from "./components/Charm";
@@ -284,7 +287,13 @@ function AstroConsole() {
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [sky, setSky] = useState<SkySnapshot | null>(null);
   const [liveSky,setLiveSky]=useState<SkySnapshot|null>(null);
-  const needsLiveSky=solo&&!!chosenDate;
+  const club=useClub(now);
+  const needsLiveSky=(solo||!!club.page)&&!!chosenDate;
+  useEffect(()=>{
+    const sync=()=>{if(!document.hidden)setNow(new Date().toISOString());};
+    document.addEventListener("visibilitychange",sync);
+    return ()=>document.removeEventListener("visibilitychange",sync);
+  },[]);
   useEffect(()=>{
     if(!needsLiveSky){setLiveSky(null);return;}
     const controller=new AbortController();
@@ -639,6 +648,23 @@ function AstroConsole() {
       data-calm={appearance.calm}
     >
       <World backdrop/>
+      {club.page&&<React.Suspense fallback={<div role="status" className="console-toast">Abriendo el Club orbital…</div>}>
+        <OrbitClub
+          state={club} now={now} sky={todaySky&&Math.abs(Date.parse(todaySky.date)-Date.parse(now))<=65000?todaySky:null}
+          chart={lens.chart} design={design} example={example} forecast={forecast} sound={sound} calm={appearance.calm}
+          onAsk={(question,instant,guide)=>{
+            club.close();
+            if(guide){setDesign(guide);chooseDate(null);}
+            if(instant)chooseDate(instant);
+            suggest(question);
+          }}
+          onObserve={item=>{
+            club.close();
+            chooseDate(item.date);
+            setSolo(false);setView("sky");
+          }}
+        />
+      </React.Suspense>}
       <NovaCollection
         current={design}
         sky={sky}
@@ -672,6 +698,10 @@ function AstroConsole() {
           <span className="signal-bars">▂▄▆</span> {sky?.moon?.phase?.toUpperCase() || "DEEP SPACE"} · {chosenDate?"EXPLORACIÓN":"AHORA"}
         </div>
         <div className="masthead-controls">
+          <button className="open-club" aria-label="Club orbital, vínculos y avisos" title="Club orbital · Misión, vínculos y avisos" onClick={()=>club.open(club.due.length?"alerts":"today")}>
+            <Charm name={club.due.length?"bell":"orbit"} size={22}/><span>CLUB</span>
+            {club.due.length>0?<b>{club.due.length}</b>:club.book.opened!==club.day?<i/>:null}
+          </button>
           <button className="light-switch" aria-label={appearance.light==="dark"?"Usar modo claro":"Usar modo oscuro"}
             title={appearance.light==="dark"?"Usar modo claro":"Usar modo oscuro"}
             onClick={()=>setAppearance({...appearance,light:appearance.light==="dark"?"light":"dark"})}>
@@ -763,6 +793,10 @@ function AstroConsole() {
             setNatal(chart);
             setExample(false);
             setNatalProfile(nextProfile || null);
+            if(JSON.stringify(natal)!==JSON.stringify(chart)||example){
+              club.patch({alerts:club.book.alerts.filter(a=>a.kind!=="contact")});
+              if(club.book.alerts.some(a=>a.kind==="contact"))announce("Al cambiar la carta se quitaron sus avisos de tránsitos. Revisá los eventos que ya exportaste.");
+            }
             setForecast(null);
             tellNova(
               "Soulfile actualizado. Recalibré los contactos.",
@@ -909,6 +943,9 @@ function AstroConsole() {
           >
             <div className="nova-slot">
               <NovaCompanion
+                openMission={()=>club.open("today")}
+                missionDone={club.book.log.includes(club.day)}
+                pin={club.book.pin}
                 activity={activity}
                 cue={cue}
                 sound={sound}
@@ -929,6 +966,9 @@ function AstroConsole() {
           </Conversation>
         </section>
         <Chronoscope
+          example={example}
+          onAlarm={event=>club.open("alerts",event)}
+          now={now}
           moon={sky?.moon}
           onSuggest={suggest}
           date={date}
@@ -959,6 +999,7 @@ function AstroConsole() {
         </span>
         <a href="https://github.com/pat031-prog/astropocket" target="_blank" rel="noreferrer">CÓDIGO / AGPL ↗</a>
       </footer>
+      {club.notice&&!notice&&!storageError&&<button className="console-toast club-toast" onClick={()=>club.open("alerts")}><Charm name="bell"/>{club.notice} · Ver avisos</button>}
       {(notice || storageError) && (
         <div className="console-toast" role="status">
           {notice ||

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { novaFor, type NovaDesign } from "./NovaShell";
 import NovaActor from "./NovaActor";
 import { World } from "./World";
+import {Medal} from "./ClubArt";
 import { Charm, type Mark } from "./Charm";
 import type { NovaActivity, NovaMood } from "../services/novaBehavior";
 import { artDay,bondFor,profiles,todayPulse,type Care,type Topic } from "../services/personality";
@@ -10,6 +11,7 @@ import type { SkySnapshot } from "../types";
 export type { NovaActivity };
 export interface NovaCue { id:number; text:string; mood?:NovaActivity }
 interface Props {
+  openMission?:()=>void;pin?:NovaDesign;missionDone?:boolean;
   activity:NovaActivity; cue:NovaCue; sound:boolean;
   design?:NovaDesign; solo?:boolean; compact?:boolean;
   liveSky?:SkySnapshot|null; example?:boolean; topic?:Topic; turn?:string; now?:string;
@@ -29,7 +31,7 @@ export default function NovaCompanion(props:Props) {
 }
 
 function Companion({activity,cue,sound,design="classic",solo=false,compact=false,onToggleMode,onCollection,
-  liveSky=null,example=false,topic="hello",turn,now=new Date().toISOString(),onSuggest,onStyle}:Props) {
+  liveSky=null,example=false,topic="hello",turn,now=new Date().toISOString(),onSuggest,onStyle,openMission,missionDone,pin}:Props) {
   const [mood,setMood]=useState<NovaMood>(activity);
   const [expanded,expand]=useState(false);
   const [stars,setStars]=useState(0);
@@ -81,6 +83,13 @@ function Companion({activity,cue,sound,design="classic",solo=false,compact=false
     mood==="happy"?"heart":mood==="star"?"star":treat?"spark":topic==="hello"?signs[design]:feelings[topic];
   const stage=<div className={solo?"pet-stage":"nova-station"} data-topic={topic} data-pulse={sky?.kind} data-mood={mood} data-game={game!==null}>
     <World design={design} mood={mood} compact={compact&&!solo}/>
+    {openMission&&game===null&&(solo||!compact)&&<button type="button" className="mission-door" aria-label="Abrir misión e insignias" onClick={openMission}>
+      {pin?<Medal design={pin}/>:<Charm name={missionDone?"check":"star"} size={17}/>}
+      <span>{missionDone?"Insignias":"Misión"}</span>
+    </button>}
+    {pin&&game===null&&(solo||!compact)&&<div className={"pin-light pin-"+pin} aria-hidden="true">
+      <Charm name={signs[pin]} size={19}/><i/><i/>
+    </div>}
     {solo&&<span className="celestial-halo" aria-hidden="true"><i/><i/><i/></span>}
     <NovaActor design={design} activity={activity} wakeSignal={cue.id+wakeCount} sound={sound} draggable
       onToggleMode={onToggleMode} onMood={setMood} starSignal={stars} nap={nap} onWake={()=>{sleep(false);if(treat?.action==="rest")showTreat(null);}}/>

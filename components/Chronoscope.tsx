@@ -15,6 +15,8 @@ import {
   signName,
 } from "../services/astroDisplay";
 import AstroWheel from "./AstroWheel";
+import {Charm} from "./Charm";
+import {changeEvent,moonEvent,transitEvent,type Beacon} from "../services/club";
 
 const dateField = (date: string) =>
   new Date(Date.parse(date) - 3 * 3600000).toISOString().slice(0, 16);
@@ -24,6 +26,9 @@ const groups: Record<string, string[]> = {
   moon: ["Moon"],
 };
 interface Props {
+  example?:boolean;
+  now?:string;
+  onAlarm?:(event:Beacon)=>void;
   moon?:MoonCycle;
   onSuggest:(text:string)=>void;
   date: string;
@@ -44,6 +49,8 @@ interface Props {
   houseCusps?: number[];
 }
 export default function Chronoscope(props: Props) {
+  const alarm=(event:Beacon)=>props.onAlarm&&Date.parse(event.date)>Date.parse(props.now||new Date().toISOString())?
+    <button className="event-bell" type="button" title="Crear aviso" aria-label={"Crear aviso de "+event.title} onClick={()=>props.onAlarm?.(event)}><Charm name="bell" size={18}/></button>:null;
   const [view, setView] = useState<"map" | "window" | "positions" | "moon">("map");
   const [tight, setTight] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -269,7 +276,7 @@ export default function Chronoscope(props: Props) {
               <p>Arco lunar {props.moon.elongation.toFixed(1)}°</p></div>
             </div>
             <p>Próximas fases · Hora de Argentina</p>
-            {props.moon.upcoming.map(item=><button key={item.date} className="insight-row moon-date" onClick={()=>{
+            {props.moon.upcoming.map(item=><div className="schedulable" key={item.date}><button className="insight-row moon-date" onClick={()=>{
               props.onDate(item.date);
               props.onSuggest("Exploremos la fase "+item.phase.toLowerCase()+" en "+item.sign+" del "+artTime(item.date)+" ART y sus contactos con mi carta.");
             }}>
@@ -277,7 +284,7 @@ export default function Chronoscope(props: Props) {
               <span><strong>{item.phase} · {item.sign}</strong>
                 <small>{artTime(item.date)} · {formatDegree(item.signDegree)}</small></span>
               <span>↗</span>
-            </button>)}
+            </button>{alarm(moonEvent(item))}</div>)}
             <p>{props.moon.upcoming.length ? "Tocá una fase para ubicarla en el visor y preparar tu pregunta." : "El visor llega hasta diciembre de 2100."}</p>
           </> : <p>{props.skyError || "Calculando fases…"}</p>}
         </div>
@@ -394,15 +401,15 @@ export default function Chronoscope(props: Props) {
                 {props.forecast.changes.map(c=>{
                   const title=planetName(c.planet)+(c.kind==="station"?(c.retrograde?" inicia retrogradación":" vuelve directo")+" en ":
                     (c.retrograde?" retrocede a ":" entra en "))+c.sign;
-                  return <button key={c.planet+c.date} className="insight-row" onClick={()=>{
+                  return <div className="schedulable" key={c.planet+c.date}><button className="insight-row" onClick={()=>{
                     props.onDate(c.date);props.onSuggest(title+" el "+artTime(c.date)+" ART. ¿Qué cambia respecto de mi carta?");
-                  }}><strong>{title}</strong><small>{artTime(c.date)} ART ↗</small></button>;
+                  }}><strong>{title}</strong><small>{artTime(c.date)} ART ↗</small></button>{alarm(changeEvent(c))}</div>;
                 })}
               </div> : <div className="instrument-scroll event-list">
                 {props.forecast.events.map((event) => (
+                  <div className="schedulable" key={event.id}>
                   <button
                     className="event-row"
-                    key={event.id}
                     onClick={() => props.onEvent(event)}
                   >
                     <time dateTime={event.date}>
@@ -435,7 +442,7 @@ export default function Chronoscope(props: Props) {
                       </small>
                     </span>
                     <span>↗</span>
-                  </button>
+                  </button>{alarm(transitEvent(event,props.example))}</div>
                 ))}
                 {!props.forecast.total && (
                   <p className="instrument-empty">

@@ -1,5 +1,9 @@
 # Third-party notices
 
+- [QR Creator 1.0.0](https://github.com/nimiq/qr-creator) — MIT, The Nimiq Foundation. License in `licenses/qr-creator-MIT.txt`.
+- [canvas-confetti 1.9.4](https://github.com/catdad/canvas-confetti) — ISC, Kiril Vatev. License in `licenses/canvas-confetti-ISC.txt`.
+- [ical.js 2.2.1](https://github.com/kewisch/ical.js) — MPL-2.0. [Unmodified source](https://registry.npmjs.org/ical.js/-/ical.js-2.2.1.tgz) and [license](licenses/icaljs-MPL-2.0.txt).
+
 AstroPocket is licensed under AGPL-3.0-or-later. Dependency versions and integrity hashes are recorded in `package-lock.json`. Install with `npm ci` to obtain their source, notices and bundled data. No third-party attribution or license is replaced by AstroPocket's license.
 
 - Swiss Ephemeris 2.10.03 — Copyright Astrodienst AG, Dieter Koch and Alois Treindl. AGPL v3 or later. WASM bridge and data packages `@kuntay/swisseph` / `@kuntay/swisseph-data` 0.2.2. Unmodified package notices copied to `licenses/`. Corresponding source: https://github.com/kuntayerkus/swisseph-wasm and https://github.com/aloistr/swisseph .

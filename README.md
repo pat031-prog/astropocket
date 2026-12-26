@@ -2,6 +2,17 @@
 
 [Abrir la demo de AstroPocket](https://astropocket-nu.vercel.app)
 
+## Club orbital
+
+Abrí **Misión** desde el paisaje de Nova o tocá el ícono de la constelación en la barra superior. El Club funciona con la carta de ejemplo y con una carta propia.
+
+- **Misión** cambia de guía a medianoche de Argentina. Tocá las estrellas en orden para dibujar la figura. Elegí una insignia ganada para llevarla al paisaje. Charlar con el guía cambia de personaje y deja la pregunta en el borrador.
+- **Vínculos** permite compartir un pase por QR, código o enlace. El pase incluye el personaje, si la carta es de ejemplo y cinco posiciones redondeadas. Es información personal que podría permitir inferir la fecha de nacimiento. El enlace es legible por quien lo recibe y puede reenviarse. Cada participante guarda la copia que acepta. Quitarla de un equipo sólo quita esa copia.
+- **Buscar fechas en común** muestra hasta tres días distintos de los próximos 30. El cálculo busca contactos del Sol, la Luna, Mercurio, Venus o Marte con esos mismos cinco puntos de tu carta y compara las longitudes obtenidas con el otro pase en tu navegador. Los dibujos de las misiones son originales y decorativos.
+- **Avisos** permite elegir el instante, 15 minutos, una hora o un día antes. Los avisos locales aparecen con la consola abierta o al volver. Para usar el calendario externo descargá el archivo .ics e importalo. Comprobá su zona horaria y alerta. El calendario conserva una copia independiente.
+
+[Comparativa de aplicaciones, decisiones de diseño y repositorios integrados](CLUB-ORBITAL.md)
+
 Al entrar por primera vez, elegí tu modelo de DeepInfra e ingresá tu clave. La guía te acompaña para crear tu carta y empezar a conversar. Si venís de otro dominio, los datos locales no se transfieren automáticamente.
 
 Consola personal de astrología con Nova / UNIT-09. Retoma la identidad de la v9.6: terminal violeta y cian, carta natal, instrumental del cielo y el robot original como compañero.

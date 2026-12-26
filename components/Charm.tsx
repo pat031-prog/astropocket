@@ -1,6 +1,10 @@
 import React from "react";
 
 const charms={
+  orbit:<><path d="M4 4l6 1 8-2 3 8-3 8-9 2-6-8Z" fill="currentColor" fillOpacity=".1"/><path d="M12 5q1 6 6 6-5 1-6 7-1-6-6-7 5 0 6-6Z" fill="currentColor"/><circle cx="4" cy="4" r="2"/><circle cx="18" cy="19" r="2"/></>,
+  bell:<><path d="M5 10a7 7 0 0 1 14 0q0 4 2 6v1H3v-1q2-2 2-6Z" fill="currentColor" fillOpacity=".15"/><path d="M9 20q3 4 6 0M12 1v2M8 9q0-2 2-3"/></>,
+  qr:<><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h-3zm7 0v4m0 3h-4m-3 0v-1"/><path d="M6 6h1v1H6zm11 0h1v1h-1zM6 17h1v1H6z"/></>,
+  link:<><path d="m9 15 6-6m-4-2 3-3a4.5 4.5 0 1 1 6 6l-3 3m-4 4-3 3a4.5 4.5 0 0 1-6-6l3-3"/></>,
   sun:<><circle cx="12" cy="12" r="5" fill="currentColor" fillOpacity=".35"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></>,
   planet:<><circle cx="12" cy="12" r="7.3" fill="currentColor" fillOpacity=".17"/><path d="M4.8 12C-5 21 22 14 22 7q0-2-4-1"/><path d="m17 1 .7 2.3L20 4l-2.3.7L17 7l-.7-2.3L14 4l2.3-.7Z" fill="currentColor" strokeWidth=".6"/></>,
   pet:<><path d="M7 7 5 3m12 4 2-4"/><rect x="2" y="7" width="20" height="14" rx="5" fill="currentColor" fillOpacity=".14"/><path d="M8 12v3m8-3v3m-6 2q2 2 4 0"/></>,
