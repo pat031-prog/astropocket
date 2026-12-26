@@ -1,9 +1,6 @@
 import React from "react";
 import {type Companion} from "../services/personality";
 import {novaFor} from "./NovaShell";
-import NovaActor from "./NovaActor";
-import {World} from "./World";
-import {Charm} from "./Charm";
 
 const medals={
   classic:<><path d="m18 40 9-1 5-17 5 17 9 1v5H18z" fill="#aebdff"/><circle cx="32" cy="22" r="6" fill="#ffd983"/><path d="M22 17q-6 5 0 10m-5-15q-12 10 0 20m25-15q6 5 0 10m5-15q12 10 0 20" fill="none" stroke="#fff6bd" strokeWidth="2.2"/></>,
@@ -23,32 +20,3 @@ export function Medal({design,dim=false}:{design:Companion;dim?:boolean}){
     <path d="m50 7 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="white"/>
   </svg>;
 }
-const trails:Record<Companion,number[][]>={
-  classic:[[20,65],[35,33],[50,60],[73,42],[62,16]],
-  mimo:[[49,77],[27,47],[32,19],[49,34],[69,19],[75,48],[50,77]],
-  pocket:[[65,15],[33,45],[58,45],[37,78]],
-  orbit:[[23,31],[38,56],[51,20],[65,56],[79,31],[68,77],[32,77]],
-  bit:[[30,72],[30,35],[50,15],[70,35],[70,72]],
-  luma:[[15,52],[30,26],[50,62],[69,29],[83,52]],
-};
-export function ClubScene({design,step,done,catchNext,sound,solo=false}:{design:Companion;step:number;done:boolean;catchNext?:()=>void;sound:boolean;solo?:boolean}){
-  const trail=trails[design];
-  const caught=done?trail.length:step;
-  return <div className="club-scene" data-complete={done} data-solo={solo}>
-    <World design={design} mood={done?"success":"idle"}/>
-    <NovaActor design={design} sound={sound} starSignal={done?1:0}/>
-    {!solo&&<div className="star-route">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <polyline points={trail.join(" ")} fill="none" stroke="#fff" opacity=".8" strokeWidth="1.8" strokeDasharray="3 5" vectorEffect="non-scaling-stroke"/>
-        <polyline points={trail.slice(0,caught).join(" ")} fill="none" stroke="var(--art-honey)" strokeWidth="3" vectorEffect="non-scaling-stroke"/>
-      </svg>
-      {trail.map(([x,y],i)=>{
-        const style={left:x+"%",top:y+"%"};
-        return i===caught?<button className="next-star" aria-label={"Unir estrella "+(i+1)+" de "+trail.length} key={i} style={style} onClick={catchNext}>
-          <Charm name="star" size={29}/></button>:<span style={style} key={i} className="route-point" data-active={i<caught}/>;
-      })}
-      {!done&&<small>{caught+" / "+trail.length}</small>}
-    </div>}
-  </div>;
-}
-export const routeLength=(design:Companion)=>trails[design].length;

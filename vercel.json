@@ -4,6 +4,7 @@
   "buildCommand": "npm run build",
   "installCommand": "ONNXRUNTIME_NODE_INSTALL=skip npm ci",
   "outputDirectory": "dist",
+  "crons": [{"path":"/api/push/daily","schedule":"0 12 * * *"}],
   "headers": [{ "source": "/(.*)", "headers": [
     { "key": "X-Content-Type-Options", "value": "nosniff" },
     { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }

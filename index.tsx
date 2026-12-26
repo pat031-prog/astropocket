@@ -13,3 +13,10 @@ root.render(
     <App />
   </React.StrictMode>
 );
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message",event=>{
+    if(event.data?.type==="nova-open"&&["#mision","#avisos"].includes(event.data.hash)){
+      location.hash=event.data.hash;
+    }
+  });
+}

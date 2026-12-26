@@ -97,23 +97,11 @@
 .club-scene .world-layers img { object-fit:cover; }
 .club-scene .world-layers .world-planet { object-fit:contain; }
 .club-scene .world-dock { display:none; }
-.astropocket .orbit-club .club-scene .nova-actor { position:absolute; left:6%; bottom:10%; scale:1.04; width:112px; height:116px; background:none; padding:0; border:0; z-index:3; }
-.club-scene .star-route { position:absolute; left:31%; right:0; inset-block:0; z-index:2; background:radial-gradient(ellipse at 52% 47%,#1108316b,transparent 70%); }
-.star-route>svg { width:100%; height:100%; position:absolute; inset:0; }
-.orbit-club .star-route small { position:absolute; left:-40%; top:8px; color:white; background:#120b32b3; border:1px solid #ffffff78; padding:3px 10px; font:600 12px/1.2 "Roboto Mono",monospace; border-radius:24px; }
 .orbit-club .pair-dates { display:grid; gap:9px; padding-bottom:12px; border-bottom:1px solid var(--rim); }
 .orbit-club .pair-dates button { display:flex; justify-content:space-between; background:var(--panel); color:var(--cyan); }
 .orbit-club .pair-dates h4 { font-size:15px; }
 .orbit-club .mission-title small { letter-spacing:.8px; }
-.orbit-club .star-route polyline:last-child { stroke-linejoin:round; }
 .orbit-club .club-close { padding:0; }
-.star-route .route-point,.star-route .next-star { position:absolute; translate:-50% -50%; }
-.star-route .route-point { width:12px; height:12px; background:#3b365e; border:2px solid #fff; border-radius:50%; }
-.star-route .route-point[data-active=true] { background:var(--art-honey); box-shadow:0 0 11px #ffe899; }
-.orbit-club .next-star { padding:0; width:46px; height:46px; border-radius:50%; z-index:2; background:var(--night-ink); color:var(--art-honey); border:1.8px solid; box-shadow:0 0 0 4px #fff4,0 0 24px #ffe7b3; }
-.next-star .mark-star path { fill-opacity:.88; }
-.mission-status { display:flex; align-items:center; gap:8px; color:#fff; font-size:14px; padding:9px 12px 6px; }
-.mission-status svg { color:var(--art-honey); }
 .daily-reading,.club-pass,.club-connect,.club-comparison,.alert-item,.alert-editor {
   border-radius:19px; background:var(--surface); padding:15px 18px; display:grid; grid-template-columns:minmax(0,1fr); gap:11px; border:1px solid var(--faint);
 }
@@ -170,7 +158,6 @@
   .club-page { gap:13px; padding:14px 12px 18px; }
   .mission-title .club-medal { width:46px; }
   .club-scene { height:clamp(168px,23dvh,215px); }
-  .astropocket .orbit-club .club-scene .nova-actor { scale:.82; left:calc(17% - 56px); bottom:13%; }
   .orbit-club h3 { font-size:30px; }
   .mission-title small { font-size:10px; }
   .daily-reading,.club-connect,.club-comparison,.club-pass,.alert-item,.alert-editor { padding:12px; gap:9px; }
@@ -184,7 +171,6 @@
   .alert-actions { gap:5px; }
   .alert-actions button { font-size:13px; padding:5px 8px; }
   .friend-preview .club-medal { width:42px; }
-  .mission-status { font-size:13px; padding:8px 7px; }
 }
 @media (max-width:376px) {
   .astropocket .masthead-controls .connection-button { width:36px; }
@@ -203,12 +189,8 @@
   .astropocket[data-calm=false] .orbit-club .club-page { animation:pet-rise .25s ease-out; }
   .astropocket[data-calm=false] .open-club i { animation:beacon-glow 2.4s ease-in-out infinite; }
   .astropocket[data-calm=false] .orbit-club .club-medal:not([data-dim=true]) { animation:medal-pop .56s var(--spring); }
-  .astropocket[data-calm=false] .orbit-club .next-star svg { animation:beacon-glow 1.6s ease-in-out infinite; }
-  .astropocket[data-calm=false] .orbit-club .route-point[data-active=true] { animation:icon-bloom .35s var(--spring); }
-  .astropocket[data-calm=false] .orbit-club [data-complete=true] polyline:last-child { animation:constellation 2.1s ease-in-out alternate infinite; }
   .astropocket[data-calm=false] .orbit-club button { transition:color .18s,background-color .2s,border-color .2s; }
 }
 @keyframes medal-pop { from {opacity:.4; transform:perspective(300px) rotateY(80deg) scale(.76);} 60% {transform:perspective(300px) rotateY(-20deg) scale(1.06);} }
 @keyframes club-arrival { from {opacity:.25; transform:scale(.965) translateY(14px);} }
 @keyframes beacon-glow { 55% {scale:1.18;filter:drop-shadow(0 0 5px var(--art-honey));} }
-@keyframes constellation { from {opacity:.75;} to {filter:drop-shadow(0 0 3px var(--art-honey));} }

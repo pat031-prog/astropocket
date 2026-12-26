@@ -794,6 +794,9 @@ function AstroConsole() {
             setExample(false);
             setNatalProfile(nextProfile || null);
             if(JSON.stringify(natal)!==JSON.stringify(chart)||example){
+                void import("./services/pushClient").then(m=>m.clearPersonalPush()).then(changed=>{
+                  if(changed)announce("Pausé los avisos personales. Activá la nueva carta en Club → Avisos.");
+                }).catch(()=>announce("Revisá Club → Avisos. Los tránsitos pueden seguir usando la carta anterior."));
               club.patch({alerts:club.book.alerts.filter(a=>a.kind!=="contact")});
               if(club.book.alerts.some(a=>a.kind==="contact"))announce("Al cambiar la carta se quitaron sus avisos de tránsitos. Revisá los eventos que ya exportaste.");
             }

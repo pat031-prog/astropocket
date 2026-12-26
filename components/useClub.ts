@@ -33,6 +33,7 @@ export default function useClub(now:string){
     const load=()=>{
       const hash=location.hash;
       if(hash==="#avisos")open("alerts");
+      else if(hash==="#mision")open("today");
       else if(hash.startsWith("#orbita=")){invite(hash.slice(8,88));open("friends");}
       else return;
       history.replaceState(history.state,"",location.pathname+location.search);

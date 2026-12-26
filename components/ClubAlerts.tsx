@@ -2,9 +2,10 @@ import React,{useState} from "react";
 import {changeEvent,eventKey,followEvent,isDue,leads,moonEvent,ringAt,stamp,transitEvent,type Beacon,type Marked} from "../services/club";
 import {Charm} from "./Charm";
 import type {ClubProps} from "./OrbitClub";
+import PushPreferences from "./PushPreferences";
 
 const choice=["Al empezar","15 min antes","1 hora antes","1 día antes"];
-export default function ClubAlerts({state:c,now,forecast,sky,onObserve,example}:ClubProps){
+export default function ClubAlerts({state:c,now,forecast,sky,onObserve,example,chart}:ClubProps){
   const [lead,choose]=useState(60);
   const [status,report]=useState("");
   const ms=Math.max(Date.now(),Date.parse(now));
@@ -36,8 +37,9 @@ export default function ClubAlerts({state:c,now,forecast,sky,onObserve,example}:
     }catch{report("No se pudo descargar el calendario. Volvé a probar.");}
   }
   return <div className="club-page">
-    <div className="club-line"><h3>Mis avisos</h3><small>Hora de Argentina</small></div>
-    <p className="club-info">La campana te avisa mientras usás AstroPocket o al volver. Para recibirlo con la app cerrada, importá el evento en tu calendario y revisá la alerta.</p>
+    {!active&&<PushPreferences chart={chart} state={c} example={example} onObserve={onObserve}/>}
+    <div className="club-line"><h3>Mi agenda</h3><small>Hora de Argentina</small></div>
+    <p className="club-info">Los eventos que agendás acá se recuerdan al abrir la app. Para avisos a una hora exacta, exportalos al calendario.</p>
     {active&&<section className="alert-editor">
       <strong>{active.title}{active.example?" · Ejemplo":""}</strong><time>{stamp(active.date)}</time>
       {options.length>0?<><label>Cuándo avisar<select value={when} onChange={e=>choose(Number(e.target.value))}>

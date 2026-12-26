@@ -277,6 +277,16 @@ export function createApiMiddleware(root: string, options: ApiOptions = {}) {
       }
     }
     try {
+      if(route.startsWith("/api/push/")){
+        try {
+          const {pushRoute}=await import("./push.js");
+          const {status,data}=await pushRoute(route.slice("/api/push/".length),request,()=>readBody(request));
+          json(response,status,data);
+        }catch{
+          json(response,503,{error:"No pudimos conectar con el servicio de avisos. Volvé a intentar."});
+        }
+        return true;
+      }
       if (route === "/api/status" && request.method === "GET") {
         const { key, model } = config(request);
         json(response, 200, {

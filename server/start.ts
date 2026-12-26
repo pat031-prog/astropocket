@@ -7,6 +7,7 @@ const dist = path.join(root, "dist");
 const api = createApiMiddleware(root);
 const types: Record<string, string> = {
   ".html": "text/html",
+  ".webmanifest": "application/manifest+json",
   ".js": "text/javascript",
   ".mjs": "text/javascript",
   ".wasm": "application/wasm",

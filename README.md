@@ -6,10 +6,11 @@
 
 Abrí **Misión** desde el paisaje de Nova o tocá el ícono de la constelación en la barra superior. El Club funciona con la carta de ejemplo y con una carta propia.
 
-- **Misión** cambia de guía a medianoche de Argentina. Tocá las estrellas en orden para dibujar la figura. Elegí una insignia ganada para llevarla al paisaje. Charlar con el guía cambia de personaje y deja la pregunta en el borrador.
+- **Misión** cambia de guía a medianoche de Argentina. Mové al guía por las islas celestes, juntá tres cristales y llegá al portal. Usá Pista para ver el siguiente salto del recorrido más corto. Descifrá el elemento del signo que ocupa el planeta del guía y elegí una acción. El mapa y el progreso se guardan en este navegador. Elegí una insignia ganada para llevarla al paisaje. Charlar con el guía cambia de personaje y deja la pregunta en el borrador.
 - **Vínculos** permite compartir un pase por QR, código o enlace. El pase incluye el personaje, si la carta es de ejemplo y cinco posiciones redondeadas. Es información personal que podría permitir inferir la fecha de nacimiento. El enlace es legible por quien lo recibe y puede reenviarse. Cada participante guarda la copia que acepta. Quitarla de un equipo sólo quita esa copia.
 - **Buscar fechas en común** muestra hasta tres días distintos de los próximos 30. El cálculo busca contactos del Sol, la Luna, Mercurio, Venus o Marte con esos mismos cinco puntos de tu carta y compara las longitudes obtenidas con el otro pase en tu navegador. Los dibujos de las misiones son originales y decorativos.
-- **Avisos** permite elegir el instante, 15 minutos, una hora o un día antes. Los avisos locales aparecen con la consola abierta o al volver. Para usar el calendario externo descargá el archivo .ics e importalo. Comprobá su zona horaria y alerta. El calendario conserva una copia independiente.
+- **Avisos de Nova** permite activar el resumen push de la misión y los tránsitos de las próximas 24 horas. En iPhone con iOS 16.4 o posterior, agregá la página a Inicio desde Safari, abrí el ícono y elegí Club → Avisos → Activar avisos. Para recibir contactos personales autorizá el uso de las longitudes del Sol y la Luna. Podés enviar una prueba o desactivar y borrar la suscripción en esa misma pantalla.
+- **Mi agenda** permite elegir el instante, 15 minutos, una hora o un día antes. Los avisos locales aparecen con la consola abierta o al volver. Para usar el calendario externo descargá el archivo .ics e importalo. Comprobá su zona horaria y alerta. El calendario conserva una copia independiente.
 
 [Comparativa de aplicaciones, decisiones de diseño y repositorios integrados](CLUB-ORBITAL.md)
 
@@ -51,7 +52,7 @@ Modelos elegidos del catálogo público el 22/12/2026, todos con llamadas a herr
 
 Son tarifas de referencia, sujetas a cambios y promociones; los enlaces llevan a la tarifa actual. La selección es una recomendación de producto, no un benchmark de calidad astrológica. **Conexión IA** permite cambiar el modelo sin volver a pegar la clave y sin perder carta ni historial. No hay cambios automáticos a un modelo más caro.
 
-En esta PC se puede configurar `DEEPINFRA_API_KEY` y un `DEEPINFRA_MODEL` de esa lista en `.env.local`, usando `.env.example` como guía. La conexión local es opcional. En Vercel esa opción no existe y la API exige la clave del visitante, aunque el entorno tenga una clave del dueño. No se escriben credenciales del visitante en el servidor. El proveedor oficial `@ai-sdk/deepinfra` conecta directamente con DeepInfra.
+En esta PC se puede configurar `DEEPINFRA_API_KEY` y un `DEEPINFRA_MODEL` de esa lista en `.env.local`, usando `.env.example` como guía. La conexión local es opcional. En Vercel esa opción no existe y la API exige la clave del visitante, aunque el entorno tenga una clave del dueño. El servidor no persiste las claves de IA de los visitantes. El proveedor oficial `@ai-sdk/deepinfra` conecta directamente con DeepInfra.
 
 Las posiciones y las búsquedas manuales funcionan sin IA. La conversación envía los mensajes recientes, el nombre del perfil y las posiciones natales a DeepInfra. Usa el saldo de esa cuenta. La app no requiere una API de Astro-Seek.
 

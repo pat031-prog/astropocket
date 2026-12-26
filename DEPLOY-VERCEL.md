@@ -28,3 +28,10 @@ Recordar la clave usa AES-GCM y una clave no exportable en IndexedDB. Se puede d
 
 Evidencia en `VERIFICACION.md`. Las pruebas automáticas no hacen llamadas pagas.
 
+## Avisos diarios de Nova
+
+Vinculá un almacén **Blob privado** a producción con `BLOB_READ_WRITE_TOKEN`. Generá un par VAPID persistente con `web-push.generateVAPIDKeys()` y guardá `PUSH_VAPID_PUBLIC`, `PUSH_VAPID_PRIVATE` y un `CRON_SECRET` aleatorio de al menos 32 bytes en Vercel. No uses variables `VITE_*`. Actualizá el contacto HTTPS de VAPID si cambia el sitio. Rotar el par requiere volver a suscribir los navegadores.
+
+El cron llama a `/api/push/daily` a las 12 UTC con autorización Bearer, con la tolerancia horaria del plan Hobby. El intervalo calculado es de 9 a 9 ART. Se envía a lo sumo un resumen diario por suscripción, además de las pruebas manuales. Entre los contactos exactos de Marte a Plutón con Sol o Luna natales se prioriza el planeta más lento por orden orbital, excluyendo sextiles. En su ausencia se evalúan lunas nuevas o llenas y cambios de dirección o signo, exceptuando la Luna para estos últimos. Sin un evento ni misión habilitada se omite el aviso. La entrega depende del dispositivo, su conexión y sus permisos.
+
+El almacén privado contiene la suscripción Web Push, preferencias, fecha del último envío, foco del aviso y opcionalmente dos longitudes natales. Eliminar la app o revocar permisos en el sistema no equivale a borrarlo de inmediato. Usá Desactivar antes de desinstalar. Los envíos con respuesta 404 o 410 depuran suscripciones vencidas. El worker no guarda chats ni intercepta solicitudes. La clave de DeepInfra es independiente y no se usa para programar ni recibir avisos.

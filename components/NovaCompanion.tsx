@@ -85,7 +85,7 @@ function Companion({activity,cue,sound,design="classic",solo=false,compact=false
     <World design={design} mood={mood} compact={compact&&!solo}/>
     {openMission&&game===null&&(solo||!compact)&&<button type="button" className="mission-door" aria-label="Abrir misión e insignias" onClick={openMission}>
       {pin?<Medal design={pin}/>:<Charm name={missionDone?"check":"star"} size={17}/>}
-      <span>{missionDone?"Insignias":"Misión"}</span>
+      <span>{missionDone?"Insignias":"Jugar misión"}</span>
     </button>}
     {pin&&game===null&&(solo||!compact)&&<div className={"pin-light pin-"+pin} aria-hidden="true">
       <Charm name={signs[pin]} size={19}/><i/><i/>

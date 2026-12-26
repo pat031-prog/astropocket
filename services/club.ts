@@ -1,6 +1,6 @@
-import {artDay,companions,profiles,type Companion} from "./personality";
-import {aspectName,planetName,signName,SIGNS} from "./astroDisplay";
-import {calculateAspects,natalLongitude} from "./astroMath";
+import {artDay,companions,profiles,type Companion} from "./personality.js";
+import {aspectName,planetName,signName,SIGNS} from "./astroDisplay.js";
+import {calculateAspects,natalLongitude} from "./astroMath.js";
 import type {Aspect,NatalChart,SkyChange,SkySnapshot,TransitEvent} from "../types";
 
 export const inner=["Sol","Luna","Mercurio","Venus","Marte"] as const;

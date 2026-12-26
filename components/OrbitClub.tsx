@@ -4,7 +4,8 @@ import {type ClubState,type Page} from "./useClub";
 import {profiles,companions,type Companion} from "../services/personality";
 import {dailyMission,missions,type Beacon} from "../services/club";
 import {Charm} from "./Charm";
-import {ClubScene,Medal,routeLength} from "./ClubArt";
+import {Medal} from "./ClubArt";
+import Expedition from "./Expedition";
 import ClubFriends from "./ClubFriends";
 import ClubAlerts from "./ClubAlerts";
 
@@ -48,50 +49,16 @@ export default function OrbitClub(props:ClubProps){
   </dialog>;
 }
 
-function Mission({state:c,sky,example,now,onAsk,sound,calm}:ClubProps){
-  const mission=dailyMission(now,sky,example);
-  const {guide,design,day}=mission;
-  const already=c.book.log.includes(day);
-  const [step,setStep]=useState(0);
+function Mission(props:ClubProps){
+  const {state:c,now,sky,example}=props;
+  const {design,day}=dailyMission(now,sky,example);
   const [active,select]=useState<Companion>(design);
-  const [award,setAward]=useState(false);
-  const canvas=useRef<HTMLCanvasElement>(null);
   const collection=new Set(c.book.log.map(d=>dailyMission(d+"T12:00:00Z",null,false).design));
-  function collect(){
-    if(already)return;
-    if(step+1<routeLength(design)){setStep(step+1);return;}
-    c.patch({log:[...c.book.log,day],opened:day});
-    select(design);
-    setAward(true);
-    if(calm||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    void import("canvas-confetti").then(({default:confetti})=>{
-      const el=canvas.current;
-      if(!el)return;
-      const colors=["--art-honey","--art-ice","--art-rose"].map(key=>getComputedStyle(el).getPropertyValue(key).trim());
-      const burst=confetti.create(el,{resize:true,disableForReducedMotion:true});
-      void burst({particleCount:44,spread:86,colors,shapes:["star","circle"],ticks:78,scalar:.84,startVelocity:24,origin:{x:.49,y:.58}});
-    }).catch(()=>{});
-  }
   return <div className="club-page">
-    <div className="mission-title">
-      <div><small>{new Date(now).toLocaleDateString("es-AR",{day:"numeric",month:"long",timeZone:"Etc/GMT+3"})} · {guide.name}</small>
-      <h3>{mission.title}</h3></div>
-      <Medal design={design} dim={!already}/>
-    </div>
-    <div className="mission-game">
-      <ClubScene design={design} step={step} done={already} catchNext={collect} sound={sound}/>
-      <canvas aria-hidden="true" ref={canvas}/>
-      <div role="status" className="mission-status">
-        <Charm name={already?"check":"star"} size={17}/>
-        {already?(award?"¡Insignia conseguida! ":"Misión de hoy completa · ")+mission.pin:"Tocá la estrella encendida para unir la figura."}
-      </div>
-    </div>
-    <div className="daily-reading">
-      <div><strong>{mission.label||"Cielo de hoy"}</strong><span>{mission.detail||"Sin datos en este momento"}</span></div>
-      <p>{mission.action}</p>
-      <button className="club-primary" onClick={()=>onAsk(mission.prompt,undefined,design)}><Charm name="bubble"/>Charlar con {guide.name}<Charm name="right" size={16}/></button>
-      {example&&<small>Carta de ejemplo · El cielo de hoy es real. Creá tu carta para ver contactos personales.</small>}
-    </div>
+    <Expedition {...props} award={()=>{
+      if(!c.book.log.includes(day))c.patch({log:[...c.book.log,day],opened:day});
+      select(design);
+    }}/>
     <div className="stamp-book">
       <div className="club-line"><h4>Mis insignias</h4><span>{collection.size} de 6 · {c.book.log.length} {c.book.log.length===1?"día":"días"}</span></div>
       <div className="stamp-row">{companions.map(id=><button aria-label={profiles[id].name+" · "+missions[id][0]} aria-pressed={active===id} key={id} onClick={()=>select(id)}>
@@ -100,7 +67,7 @@ function Mission({state:c,sky,example,now,onAsk,sound,calm}:ClubProps){
       {collection.has(active)&&<button className="wear-pin" aria-pressed={c.book.pin===active} onClick={()=>c.patch({pin:c.book.pin===active?undefined:active})}>
         <Charm name={c.book.pin===active?"check":"spark"} size={17}/>{c.book.pin===active?"Quitar de mi paisaje":"Llevar "+missions[active][0]+" a mi paisaje"}
       </button>}
-      <small>{missions[active][0]} · {collection.has(active)?missions[active][1]+".":active===design?"Uní las estrellas para conseguirla.":"Volvé cuando "+profiles[active].name+" guíe la misión."} La figura cambia a las 00 h de Argentina.</small>
+      <small>{missions[active][0]} · {collection.has(active)?missions[active][1]+".":active===design?"Completá la misión para conseguirla.":"Volvé cuando "+profiles[active].name+" guíe la misión."} La misión cambia a las 00 h de Argentina.</small>
     </div>
   </div>;
 }
