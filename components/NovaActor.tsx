@@ -130,10 +130,20 @@ export default function NovaActor({
         target.style.setProperty("--gaze-x", (x * 6).toFixed(2) + "px");
         target.style.setProperty("--gaze-y", (y * 3).toFixed(2) + "px");
         target.style.setProperty("--lean", (x * 4).toFixed(2) + "deg");
+        const stage=target.parentElement;
+        if(stage){
+          stage.style.setProperty("--depth-x",(-x*7).toFixed(1)+"px");
+          stage.style.setProperty("--depth-y",(-y*3).toFixed(1)+"px");
+        }
       });
     };
     document.addEventListener("pointermove", look, { passive: true });
-    return () => { document.removeEventListener("pointermove", look); cancelAnimationFrame(frame); };
+    return () => {
+      document.removeEventListener("pointermove", look);
+      cancelAnimationFrame(frame);
+      target.parentElement?.style.removeProperty("--depth-x");
+      target.parentElement?.style.removeProperty("--depth-y");
+    };
   }, [privateMode]);
   useEffect(() => () => { clearTimeout(holdTimer.current); void audio.current?.close(); }, []);
 

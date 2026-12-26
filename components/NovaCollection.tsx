@@ -2,6 +2,7 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 import NovaShell, { NOVAS, novaFor, type NovaDesign } from "./NovaShell";
 import NovaActor from "./NovaActor";
 import NovaScene from "./NovaScene";
+import { World } from "./World";
 import type { SkySnapshot } from "../types";
 import { planetSignal, type NovaMood } from "../services/novaBehavior";
 import { THEMES, type Appearance, type AppearancePanel } from "../services/appearance";
@@ -94,7 +95,7 @@ export default function NovaCollection({ current, onChoose, dialog, appearance, 
           <div className="theme-options" role="radiogroup" aria-label="Tema de la consola">
             {THEMES.map(theme => <label key={theme.id} className={`theme-card preview-${theme.id}`} data-selected={appearance.theme === theme.id}>
               <input type="radio" name="console-theme" aria-label={theme.name} checked={appearance.theme === theme.id} onChange={() => onAppearance({ ...appearance, theme: theme.id })} />
-              <span className="theme-mini" aria-hidden="true"><span className="mini-top">✳ ASTROPOCKET<i /><i /><i /></span><span className="mini-layout"><span className="mini-wheel">☉</span><span className="mini-chat"><i /><i /><i /><span>Hablemos del cielo… ↵</span></span></span></span>
+              <World preview={theme.id}/>
               <span className="theme-info"><span>{theme.label}</span><strong>{theme.name}<b>{appearance.theme === theme.id ? "✓" : "↗"}</b></strong><small>{theme.note}</small><span className="theme-swatches">{theme.colors.map(color => <i key={color} style={{background:color}} />)}<span>{appearance.theme === theme.id ? "EN USO" : "PROBAR TEMA"}</span></span></span>
             </label>)}
           </div>

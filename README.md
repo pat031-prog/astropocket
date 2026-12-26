@@ -46,6 +46,10 @@ Las posiciones y las búsquedas manuales funcionan sin IA. La conversación env�
 
 ## Usar la consola
 
+- **Paisajes de Nova**. Cambiá de tema y de iluminación para visitar el Puerto orbital, el Lago Esmeralda, la Sierra del Cobre y Bahía Dalia. Los fondos de la portada y del chat siguen el tema. El taller conserva la ilustración de origen de cada personaje. En el chat activo se detiene el movimiento del paisaje en miniatura. El modo tranquilo también desactiva la profundidad del puntero.
+- **Preguntarle a tu compañero**. El acceso junto a la bienvenida muestra la posición de su planeta en la fecha del visor. Al tocarlo se prepara una pregunta editable. Se envía únicamente al pulsar Enviar.
+- Las capas PNG originales de `public/worlds` se regeneran con `node scripts/paint-worlds.mjs` desde la raíz del proyecto. No hace falta instalar un editor gráfico.
+
 - **Lectura helenística** trabaja con casas de signo entero, regencias tradicionales y secta diurna o nocturna. En Carta → Claves podés consultar los lotes de Fortuna y Espíritu cuando hay hora conocida y la secta está definida. Si tu carta guardada es anterior a esta versión, revisá y recalculá el nacimiento para obtener la secta.
 - **Cielo** muestra las próximas fases principales de la Luna. La búsqueda de tránsitos distingue contactos que se acercan o se separan, cambios de signo y estaciones.
 - **Lectura y navegación** incluye una búsqueda en la conversación y un acceso a la última pregunta. Cada uno de los cuatro temas cuenta con modo claro y oscuro.

@@ -6,8 +6,11 @@ import { MODES } from "../services/astroDisplay";
 import { preferredVoice } from "../services/naturalVoice";
 import useVoiceReader from "./useVoiceReader";
 import { novaFor, type NovaDesign } from "./NovaShell";
+import { PocketGlyph } from "./World";
 
 interface Props {
+  solo:boolean;
+  signal:{position:string;prompt:string}|null;
   personal?:NatalChart;
   mode:TraditionMode;
   onRetry:()=>void;
@@ -30,6 +33,7 @@ interface Props {
   example?: boolean;
 }
 export default function Conversation({
+  solo,signal,
   personal,mode,onRetry,onSaveReading,onOpenBirth,onOpenStyle,onOpenSky,
   design,
   messages,
@@ -145,32 +149,19 @@ export default function Conversation({
           <div className="conversation-history" ref={history}>
             {messages.length === 0 ? (
               <div className="terminal-welcome">
-                <svg className="welcome-compass" viewBox="0 0 160 160" aria-hidden="true" fill="none" stroke="currentColor">
-                  <circle cx="80" cy="80" r="68" strokeDasharray="1 5" strokeWidth="4"/>
-                  <circle cx="80" cy="80" r="58"/>
-                  <circle cx="80" cy="80" r="42" strokeDasharray="5 5"/>
-                  <path d="M80 3 86 63 120 40 97 74 157 80 97 86 120 120 86 97 80 157 74 97 40 120 63 86 3 80 63 74 40 40 74 63Z"/>
-                  <circle cx="80" cy="80" r="11" fill="currentColor"/>
-                </svg>
-                <div className="boot-lines">
-                  <p>
-                    <span>01</span> {example ? "CARTA DE EJEMPLO" : "CARTA NATAL CARGADA"} <b>OK</b>
-                  </p>
-                  <p>
-                    <span>02</span> EFEMÉRIDES DISPONIBLES <b>OK</b>
-                  </p>
-                  <p>
-                    <span>03</span> {novaFor(design).name.toUpperCase()} / UNIT-{novaFor(design).number} ESCUCHANDO
-                    <span className="cursor-block" />
-                  </p>
-                </div>
+                {!solo && children}
+                <div className="welcome-copy">
                 <h1>{personal?"Tu carta está lista.":"¿Qué miramos hoy?"}</h1>
                 <p className="welcome-caption">
                   {example ? <>Estás viendo una carta de ejemplo. <button className="inline-link" onClick={onOpenBirth}>Crear mi carta ↗</button></> :
                    personal?.Sol && personal.Luna ? "Sol en "+personal.Sol.sign+" · Luna en "+personal.Luna.sign+(personal.Asc?" · Ascendente en "+personal.Asc.sign:" · sin hora exacta") :
                     "Explorá el cielo de hoy o contame qué te está pasando."}
                 </p>
-                <p className="guide-caption">{personal?"Elegí un punto de partida o escribí tu propia pregunta.":"Podés empezar por el cielo o preguntarme lo que quieras."}</p>
+                {signal && <button className="signal-prompt" type="button" onClick={()=>{
+                  onSuggest(signal.prompt);
+                  textarea.current?.focus();
+                }} title={signal.prompt}><span aria-hidden="true">✦</span> {signal.position} <b>Preguntar ↗</b></button>}
+                </div>
                 <div className="starter-commands">
                   {[
                     ["¿Qué tránsitos están activos hoy?", "Tránsitos de hoy"],
@@ -184,8 +175,7 @@ export default function Conversation({
                         textarea.current?.focus();
                       }}
                     >
-                      <span>0{index + 1}</span>
-                      <span className="starter-full">{index===2?"Entender mi carta natal":text}</span>
+                      <PocketGlyph index={index}/>
                       <span className="starter-short">{short}</span>
                       <b>↗</b>
                     </button>
@@ -343,7 +333,7 @@ export default function Conversation({
           {voice.playback.error?<p role="alert">{voice.playback.error}</p>:<div className="voice-progress" role="progressbar" aria-label="Progreso de lectura" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(voice.playback.progress*100)}><span style={{width:`${voice.playback.progress*100}%`}}/></div>}
         </div>}
       </div>
-      {children}
+      {(messages.length>0 || solo) && children}
       <form
         className="terminal-composer"
         onSubmit={(event) => {

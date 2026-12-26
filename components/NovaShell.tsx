@@ -262,6 +262,8 @@ export default function NovaShell({
       <span className="nova-antenna left" />
       <span className="nova-antenna right" />
       <span className="nova-orbital-ring" />
+      <span aria-hidden="true" className="nova-mitt left"/>
+      <span aria-hidden="true" className="nova-mitt right"/>
       <span className="nova-shell">
         <span className="nova-screen">
           <span className="nova-eyes">

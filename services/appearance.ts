@@ -1,8 +1,8 @@
 export const THEMES = [
-  { id: "nebula", name: "Nebulosa", label: "LA SEÑAL ORIGINAL", note: "Violeta profundo, cian y vidrio de nave.", colors: ["#100b19", "#deb5fa", "#83d4e8"] },
-  { id: "garden", name: "Jardín LCD", label: "UNA CONSOLA AL SOL", note: "Marfil, verde bosque y memoria de bolsillo.", colors: ["#f3f0e4", "#245346", "#c7d6b7"] },
-  { id: "observatory", name: "Observatorio", label: "TURNO DE NOCHE", note: "Grafito, ámbar y un cielo de cobre.", colors: ["#15191a", "#f3c180", "#8fc9c2"] },
-  { id: "bloom", name: "Club Floral", label: "EDICIÓN DE VERANO", note: "Celeste, vainilla, rosa y verde cancha.", colors: ["#a6d5fc", "#ffe58c", "#ff9fba", "#126642"] },
+  { id: "nebula", name: "Nebulosa", place:"Puerto orbital", label: "01 / PUERTO ORBITAL", note: "Cristal violeta, neón y cielo de algodón.", colors: ["#7665fe", "#f99bd4", "#83f4ff"] },
+  { id: "garden", name: "Jardín LCD", place:"Lago Esmeralda", label: "02 / LAGO ESMERALDA", note: "Verde bosque, lima y luciérnagas.", colors: ["#12493d", "#b6ec6d", "#69e4c8"] },
+  { id: "observatory", name: "Observatorio", place:"Sierra del Cobre", label: "03 / SIERRA DEL COBRE", note: "Latón, tinta azul y roca volcánica.", colors: ["#173450", "#ffa15b", "#79ccc9"] },
+  { id: "bloom", name: "Club Floral", place:"Bahía Dalia", label: "04 / BAHÍA DALIA", note: "Celeste, vainilla y rosa de verano.", colors: ["#a6d5fc", "#ffe58c", "#ff9fba", "#126642"] },
 ] as const;
 export type AppTheme = (typeof THEMES)[number]["id"];
 export type ReadingSize = "comfortable" | "large" | "extra";

@@ -33,12 +33,16 @@ test("los seis paisajes tienen flores y referencias SVG locales sin colisiones",
   for (const ref of html.matchAll(/(?:url\(#|href="#)([^")]+)/g)) assert.ok(ids.includes(ref[1]));
 });
 
-test("la cabecera compacta libera el paisaje hasta volver al modo Sólo Nova", () => {
+test("la cabecera conserva la miniatura con un solo personaje y reactiva los efectos en Sólo Nova", () => {
   for (const solo of [true,false]) {
     const html = renderToStaticMarkup(createElement(NovaCompanion, {
       activity:"idle", sound:false, cue:{id:1,text:"Hola"}, compact:true, solo, design:"luma",
     }));
-    assert.equal(html.includes("scene-luma"),solo);
+    assert.equal(html.includes("world-compact"),!solo);
+    assert.equal(html.includes("world-live"),solo);
+    assert.equal(html.includes("world-dust"),solo);
+    assert.equal(html.includes("world-meteor"),solo);
+    assert.equal(html.match(/<img /g)?.length,4);
     assert.equal(html.match(/Saludar a Luma/g)?.length,1);
   }
 });

@@ -1,0 +1,470 @@
+/* Landscape art is painted at 544×272. The visible window and individual
+   layers move independently of controls, focus targets and message flow. */
+.world {
+  display:block; position:absolute; inset:0; overflow:hidden; isolation:isolate;
+  pointer-events:none; background:var(--surface); color:#fff; border-radius:inherit;
+}
+.world-layers,.world-layers img,.world-dust { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.world-layers { inset:-4px -8px; width:calc(100% + 16px); height:calc(100% + 8px); }
+.world-layers img { image-rendering:pixelated; transition:transform .88s cubic-bezier(.16,.85,.29,1); }
+.world-live .world-sky { transform:translate(calc(var(--depth-x,0px) * -.32),calc(var(--depth-y,0px) * -.5)); }
+.world-live .world-shore { transform:translate(calc(var(--depth-x,0px) * .44),calc(var(--depth-y,0px) * .5)); }
+.world-live .world-front { transform:translate(var(--depth-x,0px),var(--depth-y,0px)); }
+.world-live:after {
+  content:""; position:absolute; inset:0; border-radius:inherit;
+  box-shadow:inset 0 2px 4px #11082d99,inset 0 0 0 1px #ffffff66,inset 0 -12px 25px #19083044;
+  background:linear-gradient(124deg,#fff2,transparent 22% 65%,#ffffff09 65% 71%,transparent 71%);
+}
+.world-dock {
+  position:absolute; width:45%; height:13%; left:27.5%; top:77%; border-radius:100%;
+  background:radial-gradient(ellipse,#191746bb 24%,#251948 64%,#5baadf 70%);
+  border:2px solid #bdfaff; box-shadow:0 3px #534385,0 7px #191333,0 8px #8676d7,0 10px 12px #190932b0;
+}
+.world-dock i { border-radius:50%; position:absolute; inset:12% 4%; border:1px dashed #85ffffaa; }
+.world-dock:after { content:""; position:absolute; inset:3% 15%; background:radial-gradient(ellipse,#120b2aaa,#56efff22 63%,transparent 70%); }
+[data-world="observatory"] .world-dock { border-color:#ffe8a8; background:#703927; box-shadow:0 3px #bb7553,0 6px #392224,0 8px 10px #19093280; }
+[data-world="garden"] .world-dock { border-color:#daff96; background:#265949; box-shadow:0 3px #69a666,0 6px #173434,0 8px 10px #11183280; }
+[data-world="bloom"] .world-dock { border-color:#fff5ae; background:#ff97b2; box-shadow:0 3px #fff7cd,0 6px #ec6589,0 9px 9px #310f3285; }
+.world-meteor { position:absolute; left:28%; top:7%; width:16%; height:2px; background:linear-gradient(90deg,transparent,#ffedd0); transform:rotate(32deg); opacity:0; }
+.world-dust i { position:absolute; font:16px/1 monospace; color:#fff9ba; text-shadow:0 0 7px #fff2a6; }
+.world-dust i:nth-child(3n) { color:#eefcff; font-size:12px; }
+.world-live[data-response="sleeping"] .world-layers { filter:brightness(.68) saturate(.8); }
+.world-stars i { position:absolute; font:21px/1 monospace; color:#fff5ae; text-shadow:0 0 12px #ff9a00; left:48%; top:49%; opacity:0; }
+.world-sweep { position:absolute; inset:0; background:linear-gradient(0deg,transparent 20%,#80fcff33 49%,#b7ffff 50%,transparent 51%); }
+.world-water {
+  position:absolute; bottom:19%; left:14%; width:6%; height:2px; background:#fffce5;
+  box-shadow:38px 8px #fff5b4,14px -15px #cdfaff,205px 12px #f8ffff,255px -15px #ffffda,275px 2px #ffffc1;
+}
+.world-back {
+  position:fixed; z-index:-1; opacity:.28; inset:0; border-radius:0;
+  mask-image:linear-gradient(180deg,#0002,#000a 68%,#000);
+}
+.world-back .world-layers { filter:saturate(1.16); }
+.world-back img { object-fit:cover; }
+.session-gate .world-back { opacity:.58; mask-image:linear-gradient(#0001,#0008 48%,#000 90%); }
+[data-light="light"].session-gate .world-back { opacity:.5; }
+.astropocket[data-theme][data-light] {
+  --round:17px; --edge:color-mix(in srgb, var(--line) 66%,var(--panel));
+  --finish:linear-gradient(155deg,color-mix(in srgb,var(--surface) 82%,var(--purple)),var(--surface) 30%,var(--panel) 68%);
+  --plate:inset 0 1px var(--shine),inset 0 0 0 3px var(--panel),inset 0 0 0 4px var(--faint),0 4px 0 var(--edge),0 6px 0 var(--void),0 15px 30px var(--shadow);
+}
+.astropocket[data-theme="nebula"][data-light="dark"] {
+  --void:#090b22; --panel:#10142c; --surface:#1d2244; --raised:#302d58; --input:#0b1026;
+  --line:#595c91; --faint:#2e335d; --purple:#d5b7ff; --cyan:#83f5fd; --amber:#ffda8c; --pink:#ff9bcd;
+  --key:#baa6ff; --on-key:#161438; --user-bg:#25295b; --user-line:#7472bc;
+  background:radial-gradient(ellipse at 30% 35%,#332266,transparent 57%),#080d22;
+}
+.astropocket[data-theme="nebula"][data-light="light"] { --key:#5542aa; --purple:#49338c; --line:#8984bd; --user-bg:#e4d9ff; }
+.astropocket[data-theme="garden"][data-light] {
+  --round:11px; --finish:linear-gradient(135deg,var(--raised),var(--panel) 73%);
+}
+.astropocket[data-theme="garden"][data-light="dark"] { --panel:#092624; --void:#041d20; --line:#497964; --surface:#103731; --key:#c7f46c; }
+.astropocket[data-theme="garden"][data-light="light"] { --void:#d5e8bf; --panel:#f5f9dc; --surface:#e0eecb; --line:#769366; --key:#174f35; }
+.astropocket[data-theme="observatory"][data-light] { --round:7px; --edge:color-mix(in srgb,var(--amber) 44%,var(--panel)); }
+.astropocket[data-theme="observatory"][data-light="dark"] {
+  --void:#081828; --panel:#102131; --surface:#1f3244; --raised:#293d4c; --line:#907558; --faint:#364557;
+  --input:#091927; --key:#ffbc75; --user-bg:#263947;
+}
+.astropocket[data-theme="bloom"][data-light] { --round:23px; }
+.astropocket[data-theme="bloom"][data-light="dark"] { --panel:#201938; --surface:#33264d; --void:#131439; --line:#917896; --faint:#463053; }
+.astropocket[data-theme][data-light] :is(.gate-brand,.console-masthead) { color:var(--strong); min-height:58px; padding-block:9px; border:0; }
+.astropocket[data-theme][data-light] .gate-brand { height:auto; flex:none; font-size:33px; }
+.astropocket[data-theme][data-light] :is(.brand-mark,.gate-brand>span:first-child) {
+  color:var(--purple); display:grid; place-items:center; background:none; border:none; box-shadow:none; width:42px; height:42px; flex:none;
+}
+.astropocket .brand-mark svg,.gate-brand>span svg { width:100%; height:100%; }
+.astropocket .gate-brand small { font:600 11px "Roboto Mono",monospace; letter-spacing:1.4px; }
+.astropocket .gate-brand select { background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding-inline:12px; height:42px; }
+.astropocket .gate-layout { max-width:1112px; padding:16px 20px 21px; gap:clamp(22px,3vw,55px); grid-template-columns:1.17fr 1fr; }
+.astropocket.session-gate[data-theme] :is(.gate-world,.gate-form) {
+  position:relative; background:var(--finish); color:var(--ink); border:1px solid var(--line);
+  border-radius:var(--round); box-shadow:var(--plate); padding:clamp(20px,2.2vw,34px);
+}
+.astropocket.session-gate[data-theme] .gate-world { padding:19px 22px 24px; border-radius:30px; }
+.astropocket .gate-world .gate-coordinate,.astropocket .gate-eyebrow {
+  display:flex; justify-content:space-between; align-items:center; gap:8px; font:600 11px/1.4 "Roboto Mono",monospace;
+  text-transform:uppercase; letter-spacing:1.4px; color:var(--cyan); margin:0 5px;
+}
+.gate-coordinate b,.gate-eyebrow { display:flex; align-items:center; gap:9px; }
+.gate-coordinate i,.gate-eyebrow i { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--cyan); box-shadow:0 0 9px var(--cyan); }
+.gate-coordinate span { color:var(--muted); }
+.astropocket .gate-eyebrow { justify-content:flex-start; margin:0; }
+.gate-eyebrow b { margin-left:auto; width:41px; height:14px; transform:skewX(-23deg); background:repeating-linear-gradient(90deg,var(--edge) 0 3px,transparent 3px 7px); }
+.astropocket .gate-nova,.astropocket .nova-station {
+  background:var(--input); overflow:hidden; border-radius:16px; border:2px solid var(--void); isolation:isolate;
+  box-shadow:0 1px var(--shine),0 0 0 2px var(--line),0 5px 10px var(--shadow);
+}
+.astropocket .gate-nova { margin:15px 0 18px; aspect-ratio:1.94; height:auto; width:100%; }
+.astropocket .gate-nova .nova-actor { scale:1.46; pointer-events:auto; }
+.astropocket .receiver-info { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:10px; padding:1px 0 14px; }
+.astropocket .receiver-name { display:contents; }
+.astropocket .receiver-name h1 { grid-column:1; grid-row:1; font-size:39px; line-height:1; margin:0; color:var(--strong); }
+.astropocket .receiver-name .star-button { grid-column:3; grid-row:1; font-size:13px; font-weight:600; white-space:nowrap; padding:0 11px; min-height:40px; }
+.astropocket[data-theme] .receiver-info p { grid-row:1; grid-column:2; text-align:left; font:14px/1.35 "Segoe UI",sans-serif; color:var(--ink); margin:0; min-height:0; }
+.astropocket .receiver-strip { width:100%; max-width:none; gap:9px; }
+.astropocket .receiver-strip button { min-width:0; border:1px solid var(--edge); background:var(--input); box-shadow:0 2px var(--edge); border-radius:12px; color:var(--muted); font-size:12px; padding:7px 0; }
+.astropocket .receiver-strip button[aria-pressed="true"] { color:var(--cyan); border-color:var(--cyan); background:color-mix(in srgb,var(--cyan) 12%,var(--panel)); box-shadow:0 2px 0 var(--cyan),inset 0 0 10px var(--glow); }
+.astropocket .mini-nova .nova-robot { scale:.405; }
+.astropocket .gate-form h2 { font:clamp(37px,3.5vw,49px)/1 "VT323",monospace; margin:15px 0 8px; letter-spacing:-.5px; }
+.astropocket .gate-form>p { font-size:16px; line-height:1.48; }
+.astropocket .gate-form .model-choice { margin:20px 0 13px; }
+.astropocket .gate-form .model-choice>label,.key-line label { font:600 14px/1.4 "Segoe UI",sans-serif; color:var(--strong); }
+.astropocket .gate-form :is(#demo-key,select) { border-radius:10px; min-height:48px; box-shadow:inset 0 2px 4px var(--shadow); color:var(--ink); background:var(--input); font:16px "Segoe UI",sans-serif; }
+.model-price summary { cursor:pointer; color:var(--cyan); font:13px/1.4 "Segoe UI",sans-serif; padding:7px 0; }
+.key-line { display:flex; align-items:center; justify-content:space-between; column-gap:7px; flex-wrap:wrap; }
+.astropocket .gate-key-link { margin:0; font:600 13px/1.5 "Segoe UI",sans-serif; }
+.astropocket .gate-form .key-privacy { font-size:13px; margin:9px 0; }
+.astropocket .gate-form .remember-key { margin:14px 0!important; min-height:28px; cursor:pointer; font-size:14px; }
+.astropocket[data-light] .gate-form .gate-connect { border-radius:11px; background:var(--key); color:var(--on-key); border:1px solid var(--key); font:700 16px/1.2 "Segoe UI",sans-serif; margin-top:15px; min-height:50px; box-shadow:0 4px var(--edge), inset 0 2px #fff3; }
+.astropocket[data-theme][data-light] .gate-form .gate-connect:disabled { background:var(--raised); color:var(--ink); border:1px solid var(--line); box-shadow:inset 0 1px var(--shine); cursor:not-allowed; }
+.astropocket .gate-connect span { font-size:21px; }
+.astropocket[data-theme][data-light] :is(.gate-bottom,.console-bottom) { font-size:10px; color:var(--ink); text-shadow:0 1px 3px var(--panel); }
+.astropocket[data-theme][data-light] .gate-bottom { padding:13px; background:color-mix(in srgb,var(--panel) 77%,transparent); align-self:center; border-radius:16px 16px 0 0; }
+.astropocket[data-theme][data-light] .gate-bottom a { color:var(--cyan); }
+.astropocket[data-theme][data-light] .theme-card { display:grid; grid-template-columns:42% minmax(0,1fr); min-height:137px; border-radius:14px; }
+.astropocket .theme-card .world-preview { position:relative; min-width:0; border-radius:0; }
+.world-preview .world-layers { inset:0; width:100%; height:100%; }
+.world-preview img { object-fit:cover; }
+.world-preview[data-world="nebula"] img,.world-preview[data-world="observatory"] img { object-position:82% 50%; }
+.world-preview[data-world="garden"] img,.world-preview[data-world="bloom"] img { object-position:18% 50%; }
+.astropocket .theme-card:hover .world-layers img { transform:scale(1.07); }
+.astropocket .theme-info { min-width:0; }
+.astropocket .theme-info strong { font-size:25px; }
+.astropocket .theme-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+/* The initial landscape shares the scroll area with the welcome.
+   Once a turn begins, Nova docks in the channel header. */
+.astropocket[data-theme][data-light] .console-panel {
+  border-radius:var(--round);
+  border:1px solid var(--edge);
+  box-shadow:inset 0 0 0 1px var(--faint),0 3px var(--edge),0 5px 0 var(--void),0 10px 25px var(--shadow);
+}
+.astropocket[data-theme="nebula"] .module-heading,
+.astropocket[data-theme="garden"] .module-heading,
+.astropocket[data-theme="observatory"] .module-heading {
+  color:var(--heading-color,var(--purple)); border-color:var(--edge);
+  background:linear-gradient(105deg,color-mix(in srgb,var(--heading-color,var(--purple)) 13%,var(--surface)),var(--surface) 74%);
+  box-shadow:inset 0 1px var(--shine);
+}
+.astropocket .soul-panel { --heading-color:var(--pink); }
+.astropocket .sky-panel { --heading-color:var(--cyan); }
+.astropocket .channel-panel { --heading-color:var(--purple); }
+.astropocket .console-panel>.module-heading { letter-spacing:.7px; }
+.astropocket .console-panel>.module-heading>span:first-child { font-size:13px; font-weight:600; }
+.astropocket .console-panel .instrument-tabs { border-color:var(--faint); background:color-mix(in srgb,var(--panel) 50%,var(--surface)); }
+.astropocket .instrument-tabs button.selected { color:var(--heading-color); background:var(--surface); box-shadow:inset 0 -2px var(--heading-color); }
+.astropocket .pilot-identity { background:linear-gradient(140deg,var(--surface),transparent 78%); }
+.astropocket .pilot-identity h2 { color:var(--strong); font-size:33px; }
+.astropocket .pilot-identity button.birth-open { color:var(--cyan); }
+.astropocket .astro-wheel {
+  background:radial-gradient(closest-side,var(--panel) 48%,var(--surface) 70%,var(--panel) 82%,var(--raised) 92%,var(--panel) 93%,transparent 95%);
+  filter:drop-shadow(0 4px 7px var(--shadow)); border-radius:50%;
+}
+.astropocket [class*="wheel"]:has(>.astro-wheel) { isolation:isolate; }
+.astropocket .astro-row { border-color:var(--faint); }
+.astropocket .astro-row .hard,.astropocket .astro-row .soft { font-size:21px; }
+.astropocket .astro-row:hover { background:var(--surface); }
+.astropocket .channel-context { background:var(--panel); border-color:var(--faint); }
+.astropocket .channel-context select { color:var(--ink); background:var(--surface); border-color:var(--line); border-radius:8px; }
+.astropocket .channel-panel .lens-note { color:var(--muted); border-color:var(--faint); }
+.astropocket .channel-panel .terminal-composer { background:linear-gradient(var(--surface),var(--panel)); border-color:var(--edge); }
+.astropocket .channel-panel .composer-field { background:var(--input); border-radius:13px; border:1px solid var(--line); box-shadow:inset 0 2px 3px var(--shadow); }
+.astropocket .channel-panel .composer-field:focus-within { border-color:var(--cyan); box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 12%,transparent); }
+.astropocket .transmit-button { border-radius:12px; }
+.astropocket .composer-foot>button { color:var(--muted); }
+.astropocket .channel-panel .prompt-marker { color:var(--cyan); }
+.astropocket .transmission.model header>span { display:inline-flex; align-items:center; gap:7px; }
+.astropocket .transmission.user { background:linear-gradient(135deg,var(--user-bg),color-mix(in srgb,var(--user-bg) 82%,var(--purple))); border-color:var(--user-line); box-shadow:inset 0 1px var(--shine),0 2px 5px var(--shadow); }
+.astropocket .transmission-log { background:radial-gradient(ellipse at 15% -15%,var(--glow),transparent 48%),var(--panel); }
+.astropocket:not(.has-messages) .transmission-log { padding-inline:clamp(12px,1.4vw,24px); scrollbar-gutter:auto; }
+.astropocket:not(.has-messages) .conversation-history {
+  display:flex; flex-direction:column; justify-content:center; max-width:812px; padding-block:14px;
+}
+.astropocket:not(.has-messages) .terminal-welcome {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(10px,1.8vh,20px);
+  width:100%; padding:0; margin:auto; max-width:none; text-align:left;
+}
+.astropocket:not(.has-messages) .terminal-welcome .nova-slot { width:100%; position:relative; }
+.astropocket:not(.has-messages) .terminal-welcome .nova-bay {
+  position:relative; display:grid; grid-template-columns:minmax(0,1fr); gap:0; margin:0; height:auto; padding:0;
+  border:0; background:transparent;
+}
+.astropocket:not(.has-messages) .terminal-welcome .nova-station {
+  margin:0; position:relative; width:100%; height:clamp(160px,28dvh,300px);
+  border-radius:15px; display:grid; place-items:center; container-type:size;
+}
+.astropocket:not(.has-messages) .terminal-welcome .nova-station .nova-actor {
+  scale:1.2; width:112px; height:116px;
+}
+.astropocket .nova-station .nova-actor { pointer-events:auto; }
+.astropocket .terminal-welcome .nova-dialogue {
+  display:flex; flex-direction:column; align-items:flex-start; text-align:left; padding:0;
+  border:0; position:absolute; inset:12px 13px auto; pointer-events:none; z-index:3; max-width:none;
+}
+.astropocket .terminal-welcome .nova-dialogue:before,
+.astropocket .terminal-welcome .nova-dialogue :is(.nova-hint,.nova-actions,.nova-id small){display:none;}
+.astropocket .terminal-welcome .nova-id {
+  display:flex; align-items:center; gap:7px; color:#fff9eb; background:#0c0c28d9; border:1px solid #ffffff50;
+  border-radius:8px; font:600 11px "Roboto Mono",monospace; padding:5px 10px; letter-spacing:1px;
+}
+.astropocket .terminal-welcome .nova-id:before { content:""; width:6px; height:6px; border-radius:50%; background:#73ffd0; box-shadow:0 0 7px #65ffa0; }
+.astropocket .terminal-welcome .nova-dialogue p {
+  display:block; margin:5px 0 0; font:500 13px/1.4 "Segoe UI",sans-serif; background:#0c0c28de; color:#fffaf3;
+  border:1px solid #ffffff44; border-radius:2px 11px 11px; padding:7px 10px; max-width:30%; text-wrap:pretty;
+}
+.astropocket .welcome-copy { display:grid; gap:4px; align-items:center; grid-template-columns:1fr auto; }
+.astropocket .terminal-welcome .welcome-copy h1 { font:clamp(31px,2.65vw,42px)/1 "VT323",monospace; color:var(--strong); margin:0; padding:0; }
+.astropocket .terminal-welcome .welcome-caption { grid-column:1; margin:0; font:15px/1.4 "Segoe UI",sans-serif; color:var(--muted); }
+.astropocket .welcome-copy .signal-prompt {
+  background:var(--surface); border:1px solid var(--edge); border-radius:12px; color:var(--ink); grid-area:1/2/3/3;
+  padding:9px 13px; text-align:left; font:600 13px/1.45 "Segoe UI",sans-serif;
+}
+.signal-prompt span { color:var(--amber); }
+.signal-prompt b { display:block; color:var(--cyan); font-weight:500; }
+.astropocket .welcome-copy .signal-prompt:hover { border-color:var(--cyan); }
+.astropocket .terminal-welcome .starter-commands { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; padding:0; gap:10px; }
+.astropocket[data-light] .starter-commands button {
+  --glyph:var(--amber); display:flex; align-items:center; gap:10px; min-width:0;
+  padding:10px 12px; min-height:58px; background:linear-gradient(135deg,color-mix(in srgb,var(--glyph) 9%,var(--surface)),var(--panel));
+  border-radius:12px; border:1px solid color-mix(in srgb,var(--glyph) 36%,var(--edge)); box-shadow:0 3px var(--edge),inset 0 1px var(--shine);
+  color:var(--ink); font:600 14px/1.27 "Segoe UI",sans-serif;
+}
+.astropocket .starter-commands button:nth-child(2) { --glyph:var(--cyan); }
+.astropocket .starter-commands button:nth-child(3) { --glyph:var(--pink); }
+.astropocket .starter-commands button .starter-short { display:block; }
+.astropocket .pocket-glyph { flex:none; color:var(--glyph); }
+.astropocket .starter-commands button b { margin-left:auto; font:16px "Segoe UI",sans-serif; color:var(--glyph); }
+.astropocket:is(.has-messages):not(.companion-mode) .nova-slot { top:4px; left:9px; height:48px; width:78px; }
+.astropocket.has-messages:not(.companion-mode) :is(.nova-bay,.nova-station) { height:48px; width:78px; }
+.astropocket.has-messages:not(.companion-mode) .nova-station { border-radius:10px; box-shadow:0 0 0 1px var(--line); border:0; }
+.astropocket.has-messages:not(.companion-mode) .nova-station .nova-actor { scale:.34; }
+.astropocket.has-messages:not(.companion-mode) .channel-heading { padding-left:98px; }
+.world-compact .world-layers { inset:0; width:100%; height:100%; }
+.astropocket.companion-mode .nova-slot .nova-station { border-radius:22px; }
+.astropocket.companion-mode .nova-slot .nova-bay { background:var(--finish); }
+.astropocket.companion-mode .nova-slot .nova-station .nova-robot { scale:1.3; }
+.astropocket.companion-mode .welcome-copy { grid-template-columns:1fr; }
+.astropocket.companion-mode .welcome-copy .signal-prompt { grid-area:auto; justify-self:start; }
+.astropocket.companion-mode .welcome-copy .signal-prompt b { display:inline; padding-left:12px; }
+.astropocket[data-theme="bloom"][data-light="light"] .gate-world .gate-coordinate { color:var(--purple); }
+.astropocket[data-theme="bloom"][data-light="light"] .gate-world .receiver-strip button[aria-pressed="true"] { background:#ffceda; color:#372816; box-shadow:0 3px 0 #64452f; }
+.astropocket .nova-shell {
+  background:linear-gradient(135deg,#bbaefc 2%,#8270d4 20%,#544196 65%,#382a72);
+  border:2px solid #1c1448; box-shadow:inset 2px 3px 1px #fff9, inset -3px -4px 1px #2c1758aa,0 3px 0 #151238;
+}
+.astropocket .nova-screen {
+  background:radial-gradient(ellipse at 50% 15%,#253966,#101436 60%,#090b25);
+  border:2px solid #21133b; box-shadow:inset 0 3px 2px #0009,0 1px 1px #dad6ff;
+}
+.astropocket .nova-screen:after {
+  content:""; position:absolute; inset:3px; border-radius:11px; background:linear-gradient(122deg,#fff2,transparent 35% 60%,#fff1 60% 69%,transparent 69%);
+}
+.astropocket .nova-leds i { width:6px; height:5px; border-radius:3px; }
+.astropocket .nova-antenna:before { box-shadow:0 0 0 2px #402575,0 0 8px #fff2ae; background:#ffde98; }
+.astropocket .nova-robot .nova-antenna { width:3px; background:#baa7ff; box-shadow:0 0 0 1px #251654; }
+.astropocket .nova-feet i { background:#8474ce; border:2px solid #241949; }
+.astropocket .nova-robot .nova-cheek { display:block; background:#ff9bc6; opacity:.55; }
+.astropocket .nova-station .nova-actor,.astropocket .gate-nova .nova-actor { filter:drop-shadow(0 3px 1px #110a4066) drop-shadow(0 0 7px #fff4c933); }
+@media (prefers-reduced-motion:no-preference) {
+  .astropocket[data-calm="false"] .world-live .world-layers { animation:world-arrive .65s cubic-bezier(.12,.78,.18,1); transition:filter .9s; }
+  .astropocket[data-calm="false"] .world-meteor { animation:world-meteor 11s ease-in -3s infinite; }
+  .astropocket[data-calm="false"] .world-dust i { animation:world-drift ease-in-out infinite; }
+  .astropocket[data-calm="false"] .world-stars i { animation:world-rays 1.28s .35s cubic-bezier(.2,.7,.34,1) both; }
+  .astropocket[data-calm="false"] .world-water { animation:world-shimmer 3.2s steps(6) alternate infinite; }
+  .astropocket[data-calm="false"] .world-sweep { animation:world-radar 1.94s linear infinite; }
+  .astropocket[data-calm="false"] .world-dock:after { animation:world-breath 5s ease-in-out infinite; }
+  .astropocket[data-calm="false"] :is(.receiver-info p,.terminal-welcome .nova-dialogue p){ animation:voice-in .3s ease-out; }
+  .astropocket[data-calm="false"].has-messages:not(.companion-mode) .nova-slot { animation:portrait-in .46s cubic-bezier(.16,.76,.23,1.2); }
+  .astropocket[data-calm="false"] .gate-nova .nova-actor { animation:portrait-in .49s cubic-bezier(.15,.85,.33,1.1); }
+  .astropocket[data-calm="false"] .pocket-glyph { transition:rotate .4s, scale .4s; }
+  .astropocket[data-calm="false"] .starter-commands button:hover .pocket-glyph { rotate:-14deg; scale:1.12; }
+  .astropocket[data-calm="false"] .starter-commands button:first-child:hover .pocket-glyph { rotate:40deg; }
+  .astropocket[data-calm="false"] .receiver-strip button:hover .mini-nova { animation:voice-in .4s; }
+  .astropocket[data-calm="false"] .nova-actor.variant-classic.mood-idle .nova-leds i { animation:led 4.5s ease-in-out infinite; }
+  .astropocket[data-calm="false"] .nova-actor.variant-classic.mood-idle .nova-leds i:nth-child(2){animation-delay:.23s}
+  .astropocket[data-calm="false"] .nova-actor.variant-classic.mood-idle .nova-leds i:nth-child(3){animation-delay:.46s}
+}
+@keyframes led { 0%,25%,100%{opacity:.75} 13%{opacity:1;filter:brightness(1.65)} }
+@keyframes world-arrive { from{opacity:.32; scale:1.045} }
+@keyframes world-meteor {
+  0%,71%{opacity:0;translate:0 -30px} 72%{opacity:.9} 78%,100%{opacity:0;translate:152% 150px}
+}
+@keyframes world-drift { 0%,100%{opacity:.22;translate:0 1px} 40%{opacity:1;translate:6px -8px} 65%{opacity:.6;translate:8px -3px} }
+@keyframes world-rays { 0%{opacity:0;transform:rotate(var(--ray)) translateY(-16px) scale(.1)} 35%,65%{opacity:1} 100%{opacity:0;transform:rotate(var(--ray)) translateY(-11vh) scale(1.4)} }
+@keyframes world-breath { 50% {scale:.84; opacity:.66} }
+@keyframes world-shimmer { from{opacity:.12} 52%{opacity:.74} to{opacity:.1; translate:17px 2px} }
+@keyframes world-radar { from{translate:0 -65%} to{translate:0 65%} }
+@keyframes voice-in { from{opacity:.3; translate:0 4px} }
+@keyframes portrait-in { from{opacity:.3; translate:0 14px; transform:scale(.76)} }
+.astropocket[data-calm="true"] .world img { transform:none; transition:none; }
+@media (prefers-reduced-motion:reduce) { .astropocket .world img { transform:none; transition:none; } }
+
+@media(min-width:951px) and (max-height:828px) {
+  .astropocket:not(.has-messages) .terminal-welcome { gap:11px; }
+  .astropocket:not(.has-messages) .terminal-welcome .nova-station { height:clamp(130px,calc(100dvh - 525px),219px); }
+  .astropocket:not(.has-messages) .conversation-history { padding:11px 0 13px; }
+  .astropocket .terminal-welcome .starter-commands button { min-height:51px; padding:7px 9px; }
+  .astropocket .welcome-copy .welcome-caption { font-size:14px; }
+  .astropocket .terminal-welcome .welcome-copy h1 { font-size:33px; }
+  .astropocket .terminal-welcome .nova-dialogue p { font-size:12px; }
+  .astropocket .terminal-welcome .nova-station .nova-actor { scale:.98; }
+  .astropocket .gate-layout { padding-block:12px 17px; }
+}
+@media(min-width:951px) and (max-width:1199px) {
+  .astropocket .terminal-welcome .starter-commands button { padding:7px; gap:4px; font-size:13px; }
+  .astropocket .starter-commands button b { display:none; }
+  .astropocket .pocket-glyph { width:21px; }
+  .astropocket .welcome-copy .signal-prompt { padding:7px; font-size:12px; }
+  .astropocket .terminal-welcome .welcome-copy h1 { font-size:28px; }
+  .astropocket .terminal-welcome .nova-dialogue p { font-size:11px; }
+  .astropocket .channel-heading>div { gap:5px; }
+}
+@media(max-width:950px) {
+  .astropocket .gate-layout { grid-template-columns:minmax(0,1fr) minmax(327px,1fr); gap:17px; padding-inline:3px; }
+  .astropocket.session-gate[data-theme] .gate-world { padding:14px 12px 16px; border-radius:20px; }
+  .astropocket .receiver-strip { gap:5px; }
+  .astropocket .receiver-strip button { font-size:10px; }
+  .astropocket .receiver-name .star-button { font-size:12px; padding-inline:8px; }
+  .astropocket[data-theme] .receiver-info p { font-size:13px; }
+  .astropocket .gate-nova .nova-actor { scale:.99; }
+  .astropocket .mini-nova .nova-robot { scale:.31; }
+  .astropocket .mini-nova { height:37px; }
+  .astropocket .gate-form>p { font-size:15px; }
+  .astropocket .terminal-welcome .nova-station .nova-actor { scale:1.1; }
+  .astropocket.companion-mode .nova-slot .nova-station .nova-robot { scale:.94; }
+  .astropocket.companion-mode.has-messages .nova-slot .nova-station .nova-robot { scale:.48; }
+  .astropocket[data-theme][data-light] :is(.console-masthead,.gate-brand) { padding-block:4px; min-height:49px; }
+  .astropocket[data-theme][data-light] .brand-mark { width:32px; height:32px; }
+  .astropocket .channel-panel .channel-heading .channel-title { font-size:11px; }
+}
+@media(max-width:760px) {
+  .astropocket .theme-options { grid-template-columns:1fr; }
+  .astropocket[data-theme][data-light] .theme-card { grid-template-columns:36% minmax(0,1fr); min-height:117px; }
+  .astropocket .theme-card .theme-info { padding:12px; }
+  .astropocket .theme-info strong { font-size:23px; }
+  .astropocket .theme-card .theme-info>span:first-child { font-size:9px; padding-right:20px; }
+}
+@media(max-width:700px) {
+  .astropocket.session-gate .gate-layout { display:flex; flex-direction:column; align-items:stretch; gap:18px; max-width:478px; margin:0 auto; padding:8px 2px 15px; }
+  .astropocket[data-theme][data-light] .gate-brand { font-size:25px; gap:5px; }
+  .astropocket[data-theme][data-light] .gate-brand>span:first-child { width:32px; height:32px; }
+  .astropocket .gate-brand select { padding-inline:6px; min-height:38px; height:38px; font-size:16px; }
+  .astropocket .gate-brand small { display:none; }
+  .astropocket.session-gate[data-theme] .gate-world { display:block; padding:12px 14px 16px; width:100%; }
+  .astropocket.session-gate .gate-world .gate-coordinate { display:flex; font-size:10px; }
+  .astropocket .gate-nova { margin:10px 0 9px; aspect-ratio:2.35; height:auto; border-radius:11px; }
+  .astropocket .gate-nova .nova-actor { scale:.88; }
+  .astropocket .receiver-info { padding:2px 0 8px; gap:7px; min-height:53px; }
+  .astropocket .receiver-name h1 { font-size:30px; }
+  .astropocket .receiver-name .star-button { min-height:41px; }
+  .astropocket .receiver-strip button { font-size:10px; padding:3px 0 6px; gap:2px; }
+  .astropocket.session-gate[data-theme] .gate-form { padding:19px; }
+  .astropocket .gate-form h2 { font-size:35px; margin:8px 0 6px; }
+  .astropocket .gate-form>p { font-size:14px; }
+  .astropocket .gate-form .model-choice { margin:14px 0 8px; }
+  .astropocket .gate-form :is(select,#demo-key) { min-height:46px; }
+  .astropocket .gate-form .remember-key { margin:8px 0!important; font-size:13px; }
+  .astropocket .gate-form .gate-connect { margin:10px 0 2px; }
+  .astropocket .channel-panel .channel-heading .channel-title { font-size:10px; letter-spacing:0; }
+  .astropocket .channel-panel .channel-heading>div { gap:2px; }
+  .astropocket:not(.has-messages) .conversation-history { padding:10px 0 14px; }
+  .astropocket:not(.has-messages) .terminal-welcome { gap:12px; }
+  .astropocket:not(.has-messages) .terminal-welcome .nova-station { height:clamp(127px,21dvh,217px); }
+  .astropocket .terminal-welcome .nova-dialogue { inset:7px auto auto 7px; }
+  .astropocket .terminal-welcome .nova-id { font-size:10px; padding:4px 6px; }
+  .astropocket .terminal-welcome .nova-dialogue p { display:none; }
+  .astropocket .welcome-copy { grid-template-columns:1fr; gap:7px; }
+  .astropocket .welcome-copy .signal-prompt { grid-area:auto; justify-self:stretch; padding:8px 11px; min-height:41px; }
+  .astropocket .signal-prompt b { float:right; }
+  .astropocket .terminal-welcome .welcome-copy h1 { font-size:32px; }
+  .astropocket .terminal-welcome .welcome-caption { font-size:14px; }
+  .astropocket .terminal-welcome .starter-commands { gap:6px; }
+  .astropocket .terminal-welcome .starter-commands button { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:5px; font-size:13px; padding:8px 3px; text-align:center; }
+  .astropocket .starter-commands button b { display:none; }
+  .astropocket .pocket-glyph { width:25px; height:25px; }
+  .astropocket.has-messages:not(.companion-mode) .nova-slot { width:54px; left:5px; top:5px; height:41px; }
+  .astropocket.has-messages:not(.companion-mode) :is(.nova-bay,.nova-station) { width:54px; height:41px; }
+  .astropocket.has-messages:not(.companion-mode) .channel-heading { min-height:51px; padding-left:66px; }
+  .astropocket.has-messages:not(.companion-mode) .nova-station .nova-actor { scale:.29; }
+}
+@media(max-width:375px) {
+  .astropocket[data-theme][data-light] .gate-brand { font-size:21px; gap:3px; }
+  .astropocket[data-theme][data-light] :is(.brand-mark,.gate-brand>span:first-child) { display:none; }
+  .astropocket .receiver-strip { gap:3px; }
+  .astropocket .receiver-strip button { font-size:9px; }
+  .astropocket .mini-nova .nova-robot { scale:.265; }
+  .astropocket .gate-nova .nova-actor { scale:.71; }
+  .astropocket .gate-form .model-choice select { padding:8px 4px; }
+  .astropocket .terminal-welcome .welcome-caption { font-size:13px; }
+  .astropocket .terminal-welcome .starter-commands button { font-size:12px; }
+}
+@container (height < 170px) { .astropocket:not(.has-messages) .terminal-welcome .nova-station .nova-actor { scale:.78; } }
+@container (170px <= height < 210px) { .astropocket:not(.has-messages) .terminal-welcome .nova-station .nova-actor { scale:1.05; } }
+@container (210px <= height < 265px) { .astropocket:not(.has-messages) .terminal-welcome .nova-station .nova-actor { scale:1.32; } }
+@container (height >= 265px) { .astropocket:not(.has-messages) .terminal-welcome .nova-station .nova-actor { scale:1.6; } }
+@media(max-width:950px) and (max-height:500px) {
+  .astropocket.has-messages:not(.companion-mode) .channel-heading { padding-left:9px; }
+  .astropocket .terminal-welcome .nova-slot { display:none; }
+  .astropocket .terminal-welcome .starter-commands button { flex-direction:row; min-height:42px; }
+  .astropocket .starter-commands .pocket-glyph { display:none; }
+}
+/* Keep circular bodies round even in the panoramic chat and portrait views. */
+.world-live .world-planet { object-fit:contain; object-position:73% 28%; transform:translate(calc(var(--depth-x,0px) * -.32),calc(var(--depth-y,0px) * -.5)); }
+.world-live[data-world="garden"] .world-planet,.world-live[data-world="bloom"] .world-planet { object-position:28% 31%; }
+.world-live[data-world="observatory"] .world-planet { object-position:70% 33%; }
+.world-live .visitor { display:block; position:absolute; width:8%; max-width:46px; top:18%; left:11%; }
+.world-live[data-world="bloom"] .visitor { top:60%; left:75%; width:6%; }
+.world-live[data-world="observatory"] .visitor { left:24%; top:16%; }
+.world-live .fireflies { position:absolute; inset:40% 5% 9%; }
+.fireflies i { position:absolute; width:4px; height:4px; border-radius:50%; background:#fcffd3; box-shadow:0 0 5px 2px #f2ff79,0 0 11px #b3ff66; }
+.astropocket .nova-mitt {
+  position:absolute; width:16px; height:24px; top:66px; border-radius:50% 50% 60% 60%;
+  border:2px solid #211644; background:linear-gradient(155deg,#fff6e8,#baa4ff 46%,#775bc5); transform-origin:50% 15%;
+  box-shadow:0 2px #211644;
+}
+.nova-mitt.left { left:-8px; rotate:18deg; }
+.nova-mitt.right { right:-8px; rotate:-18deg; }
+.astropocket .nova-actor:is(.mood-listening,.mood-curious) .nova-mitt.left { rotate:51deg; }
+.astropocket .nova-actor.mood-sleeping .nova-mitt { rotate:0deg; }
+.astropocket .nova-robot .nova-leds i { background:#83fbff; }
+.astropocket .nova-robot .nova-leds i:nth-child(2) { background:#ffdf76; }
+.astropocket .nova-robot .nova-leds i:nth-child(3) { background:#ff98cc; }
+.astropocket .nova-actor.mood-idle:not(.eyes-closed) .nova-mouth {
+  width:13px; height:6px; left:calc(50% - 6.5px); bottom:8px; border-radius:0 0 12px 12px;
+  border:2px solid #e4ddff; border-top:0; background:transparent;
+}
+.astropocket .terminal-welcome .nova-station .world-dock { max-width:260px; left:50%; translate:-50% 0; }
+.astropocket .terminal-welcome .nova-station .world-layers img:not(.world-planet) { image-rendering:pixelated; }
+.astropocket.companion-mode .nova-slot .nova-station .world-layers img { object-fit:cover; }
+.astropocket.companion-mode .nova-slot .nova-station .world-planet { object-position:center; }
+.astropocket .terminal-welcome .nova-dialogue p { opacity:1; }
+.astropocket .terminal-welcome .nova-id { text-shadow:none; }
+.astropocket[data-theme][data-light] .gate-form .gate-connect:not(:disabled) { color:var(--on-key); }
+.astropocket .terminal-welcome .world-live .visitor { top:30%; left:35%; }
+.astropocket .terminal-welcome .world-live[data-world="bloom"] .visitor { top:63%; left:69%; }
+.astropocket .terminal-welcome .world-live[data-world="observatory"] .visitor { top:6%; }
+.astropocket .gate-form>p:first-of-type { display:block; }
+@media(max-width:700px) {
+  .astropocket .gate-form>p:first-of-type { font-size:14px; }
+  .astropocket .gate-form .remember-key { margin-block:9px!important; }
+  .astropocket .terminal-welcome .world-live .visitor { left:22%; }
+  .astropocket .terminal-welcome .world-live[data-world="bloom"] .visitor { left:75%; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .astropocket[data-calm="false"] .nova-actor.mood-happy .nova-mitt.right { animation:mitt-wave 1.4s ease-in-out; }
+  .astropocket[data-calm="false"] .nova-actor.mood-star .nova-mitt { animation:mitt-reach 1.84s ease-in-out; }
+  .astropocket[data-calm="false"] .nova-actor.mood-star .nova-mitt.left { scale:-1 1; }
+  .astropocket[data-calm="false"] .nova-actor.mood-idle .nova-mitt { transition:rotate .5s; animation:mitt-idle 5s ease-in-out infinite; }
+  .astropocket[data-calm="false"] .fireflies i { animation:firefly ease-in-out infinite; }
+  .astropocket[data-calm="false"] .visitor { animation:flyby 17s ease-in-out infinite alternate; }
+  .astropocket[data-calm="false"] .world-live[data-world="bloom"] .visitor { animation:sailing 15s linear alternate infinite; }
+  .astropocket[data-calm="false"] .world-live[data-world="observatory"] .visitor { animation:air-balloon 13s ease-in-out infinite alternate; }
+}
+@keyframes mitt-wave {
+  0%,100%{rotate:-18deg} 12%,39%,66%{rotate:-102deg} 25%,53%,77%{rotate:-155deg}
+}
+@keyframes mitt-reach { 0%,100%{rotate:-20deg} 30%{rotate:-145deg} 60%{rotate:-91deg} }
+@keyframes mitt-idle { 50%{translate:0 3px} }
+@keyframes firefly { 0%,100% {opacity:.15;translate:-8px 8px} 36%{opacity:1;translate:7px -18px} 63%{opacity:.4;translate:-9px -26px} }
+@keyframes flyby { 0% {transform:translate(-65%,55%) rotate(-12deg)} 52% {transform:translate(24%,-8%) rotate(16deg)} 100%{ transform:translate(66%,-47%) rotate(-8deg)} }
+@keyframes sailing { 0%{translate:-125% 2px} 26%,73%{rotate:-6deg} 49%{rotate:4deg} 100%{translate:100% -2px} }
+@keyframes air-balloon { 0%{translate:-50% 7px} 40%{translate:-4% -7px} 100%{translate:70% 5px} }

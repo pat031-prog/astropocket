@@ -114,10 +114,16 @@ export default function AstroWheel({
       })}
       {ZODIAC_GLYPHS.map((glyph, index) => {
         const position = toPoint(index * 30 + 15, 153);
+        const tint = ["var(--pink)", "var(--green)", "var(--amber)", "var(--cyan)"][index % 4];
+        const arcStart = toPoint(index*30+0.6,153.5);
+        const arcEnd = toPoint(index*30+29.4,153.5);
         const start = toPoint(index * 30, 141);
         const end = toPoint(index * 30, 166);
         return (
           <g key={glyph}>
+            <path d={`M${arcStart.x} ${arcStart.y} A153.5 153.5 0 0 0 ${arcEnd.x} ${arcEnd.y}`}
+              fill="none" stroke={tint} strokeWidth="23" opacity=".14"/>
+            <circle cx={end.x} cy={end.y} r="2.2" fill={tint}/>
             <line
               x1={start.x}
               y1={start.y}
@@ -129,8 +135,8 @@ export default function AstroWheel({
               x={position.x}
               y={position.y + 5}
               textAnchor="middle"
-              fill={["var(--pink)", "var(--green)", "var(--amber)", "var(--cyan)"][index % 4]}
-              fontSize="17"
+              fill={tint}
+              fontSize="19"
             >
               {glyph + "\uFE0E"}
             </text>
@@ -247,7 +253,7 @@ export default function AstroWheel({
           </text>
         </g>
       )))}
-      <circle cx="200" cy="200" r="3" fill="var(--purple)" />
+      <path d="M200 188 202 198 212 200 202 202 200 212 198 202 188 200 198 198Z" fill="var(--amber)" />
       <path
         d="M200 188v-7m0 38v-7m-12-12h-7m38 0h-7"
         stroke="var(--purple)"

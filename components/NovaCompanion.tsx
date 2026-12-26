@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { novaFor, type NovaDesign } from "./NovaShell";
 import NovaActor from "./NovaActor";
-import NovaScene from "./NovaScene";
+import { World } from "./World";
 import type { NovaActivity, NovaMood } from "../services/novaBehavior";
 
 export type { NovaActivity };
@@ -38,7 +38,7 @@ export default function NovaCompanion({
   return (
     <div className={`nova-bay variant-${design}`}>
       <div className="nova-station">
-        {(!compact || solo) && <NovaScene key={"scene-"+design} design={design} mood={mood} />}
+        <World design={design} mood={mood} compact={compact&&!solo}/>
         <NovaActor key={design} design={design} activity={activity} wakeSignal={cue.id}
           sound={sound} draggable onToggleMode={onToggleMode} onMood={setMood} />
       </div>
@@ -54,7 +54,7 @@ export default function NovaCompanion({
             <span>{solo ? "↙" : "↗"}</span>
           </button>
         </div>
-        <p>{phrases[mood] || cue.text}</p>
+        <p key={phrases[mood] || cue.text}>{phrases[mood] || cue.text}</p>
         {(!compact || solo) && <span className="nova-hint">Mantené pulsado para darme una estrella.</span>}
       </div>
     </div>

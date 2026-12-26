@@ -4,6 +4,7 @@ import { getConnection, type ConnectionStatus } from "../services/terminalApi";
 import { restoreAppearance, THEMES } from "../services/appearance";
 import NovaShell from "./NovaShell";
 import NovaReceiver from "./NovaReceiver";
+import { OrbitMark, World, WorldContext } from "./World";
 import { recallConnection } from "../services/credentialVault";
 import ModelChoice from "./ModelChoice";
 import { DEFAULT_MODEL, isAIModel, type AIModelId } from "../services/aiModels";
@@ -48,8 +49,9 @@ export default function SessionGate({ children }: { children: React.ReactNode })
   }
   if (connected) return <>{children}{notice&&<div className="console-toast" role="status">{notice}</div>}</>;
   if (loading) return <div className="astropocket gate-loading" data-light={appearance.light} data-theme={appearance.theme}><span className="nova-robot"><NovaShell /></span><p>Retomando la señal…</p></div>;
-  return <div className="astropocket session-gate" data-theme={appearance.theme} data-light={appearance.light} data-calm={appearance.calm}>
-    <header className="gate-brand"><span>✳</span> ASTROPOCKET <small>DEMO / PERSONAL ORBIT SYSTEM</small>
+  return <WorldContext.Provider value={appearance}><div className="astropocket session-gate" data-theme={appearance.theme} data-light={appearance.light} data-calm={appearance.calm}>
+    <World backdrop/>
+    <header className="gate-brand"><span><OrbitMark/></span> ASTROPOCKET <small>DEMO / AP—09</small>
       <select aria-label="Tema de la consola" value={appearance.theme} onChange={event=>{
         const theme=THEMES.find(t=>t.id===event.target.value);
         if (!theme) return;
@@ -68,21 +70,20 @@ export default function SessionGate({ children }: { children: React.ReactNode })
         <NovaReceiver privateMode={typingKey} activity={busy ? "scanning" : error ? "warning" : "idle"} />
       </div>
       <form className="gate-form" onSubmit={event => {event.preventDefault(); void connect();}}>
-        <span className="gate-eyebrow">✳ DEEPINFRA / TU CLAVE</span>
-        <h2>Conectá con Nova.</h2>
-        <p>Explorá tu carta natal y los tránsitos con el compañero y el modelo que elijas.</p>
+        <span className="gate-eyebrow"><i/> CONEXIÓN / DEEPINFRA <b aria-hidden="true"/></span>
+        <h2>Abrí tu consola</h2>
+        <p>Creá tu carta natal y charlá sobre tus tránsitos con el compañero que elijas.</p>
         <ModelChoice value={model} onChange={setModel} disabled={busy} id="entry-model" />
-        <label htmlFor="demo-key">Tu clave API de DeepInfra</label>
-        <input id="demo-key" type="password" autoComplete="off" spellCheck={false} required={!busy} minLength={16} maxLength={512} placeholder="Pegá tu API key de DeepInfra" value={key} onFocus={()=>setTypingKey(true)} onBlur={()=>setTypingKey(false)} onChange={event => { setKey(event.target.value); setError(""); }} disabled={busy} aria-describedby="key-privacy" />
-        <p className="key-privacy" id="key-privacy">La clave se usa para consultar DeepInfra y no se guarda en el servidor. Las lecturas consumen tu saldo de API.</p>
-        <label className="remember-key"><input type="checkbox" checked={remember} onChange={event=>setRemember(event.target.checked)} /><span>Recordar en este navegador<small>Guardada cifrada y separada de tus conversaciones.</small></span></label>
+        <div className="key-line"><label htmlFor="demo-key">Clave API de DeepInfra</label>
+          <a className="gate-key-link" href="https://deepinfra.com/dash/keys" target="_blank" rel="noreferrer">Obtener clave ↗</a></div>
+        <input id="demo-key" type="password" autoComplete="off" spellCheck={false} required={!busy} minLength={16} maxLength={512} placeholder="Pegá tu clave acá" value={key} onFocus={()=>setTypingKey(true)} onBlur={()=>setTypingKey(false)} onChange={event => { setKey(event.target.value); setError(""); }} disabled={busy} aria-describedby="key-privacy" />
+        <p className="key-privacy" id="key-privacy">Las lecturas usan tu saldo de DeepInfra. El servidor no guarda tu clave.</p>
+        <label className="remember-key"><input type="checkbox" checked={remember} onChange={event=>setRemember(event.target.checked)} /><span>Recordar mi clave cifrada en este navegador</span></label>
         {error && <p className="gate-error" role="alert">{error}</p>}
         <button className="gate-connect" disabled={loading || busy || key.trim().length < 16}>{loading?"Recuperando conexión…":busy ? "Comprobando conexión…" : "Entrar a AstroPocket"}<span>↗</span></button>
         {status?.localAvailable && <button type="button" className="gate-local" disabled={busy||loading} onClick={() => void connect(true)}>Usar la conexión local de esta PC <span>↗</span></button>}
-        <a className="gate-key-link" href="https://deepinfra.com/dash/keys" target="_blank" rel="noreferrer">Obtener una clave en DeepInfra ↗</a>
-        <div className="gate-footnote"><span>☉ Efemérides reales</span><span>◈ Memoria en tu navegador</span></div>
       </form>
     </main>
     <footer className="gate-bottom">LAS ESTRELLAS INCLINAN. VOS DECIDÍS. <a href="https://github.com/pat031-prog/astropocket" target="_blank" rel="noreferrer">Código fuente · AGPL ↗</a></footer>
-  </div>;
+  </div></WorldContext.Provider>;
 }

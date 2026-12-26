@@ -8,11 +8,11 @@ import {normalizeAppearance,THEMES} from "../services/appearance";
 import {readFileSync} from "node:fs";
 
 test("cada tema tiene dos modos, con contraste de texto sobre fondos principales ≥ 4.5",()=>{
-  const css=readFileSync(new URL("../styles/light.css",import.meta.url),"utf8");
+  const css=["light","worlds"].map(file=>readFileSync(new URL("../styles/"+file+".css",import.meta.url),"utf8")).join("\n");
   for(const {id} of THEMES) for(const mode of ["light","dark"] as const) {
-    const block=css.split('[data-theme="'+id+'"][data-light="'+mode+'"] {')[1].split("}")[0];
+    const block=css.split('[data-theme="'+id+'"][data-light="'+mode+'"] {').slice(1).map(s=>s.split("}")[0]).join(" ");
     const lum=(token:string)=>{
-      const color=block.split("--"+token+":#")[1].slice(0,6);
+      const color=block.split("--"+token+":#").at(-1)!.slice(0,6);
       return 0.05+color.match(/../g)!.reduce((sum,c,i)=>{
         const x=parseInt(c,16)/255;
         return sum+[0.2126,0.7152,0.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
@@ -27,6 +27,15 @@ test("cada tema tiene dos modos, con contraste de texto sobre fondos principales
   }
   assert.equal(normalizeAppearance({theme:"bloom"}).light,"light");
   assert.equal(normalizeAppearance({theme:"nebula"}).light,"dark");
+});
+test("las ocho versiones del paisaje incluyen los cuatro planos del mismo tamaño",()=>{
+  for (const theme of THEMES) for (const mode of ["light","dark"]) for (const layer of ["sky","planet","shore","front"]){
+    const file = new URL(`../public/worlds/${theme.id}-${mode}-${layer}.png`,import.meta.url);
+    const png = readFileSync(file);
+    assert.equal(png.toString("ascii",1,4),"PNG");
+    assert.equal(png.readUInt32BE(16),544);
+    assert.equal(png.readUInt32BE(20),272);
+  }
 });
 test("la fase de un aspecto usa la velocidad instantánea aunque la Luna esté a segundos de la exactitud",()=>{
   const check=(longitude:number,speed:number)=>calculateAspects([{longitude,speed,name:"Moon",isRetrograde:speed<0,sign:"Aries",signDegree:0}],{Sol:{sign:"Aries",deg:0}})[0];

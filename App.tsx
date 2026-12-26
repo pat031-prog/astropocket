@@ -49,6 +49,9 @@ import "./styles/receiver.css";
 import "./styles/finish.css";
 import "./styles/light.css";
 import "./styles/reading.css";
+import "./styles/worlds.css";
+import { OrbitMark, World, WorldContext } from "./components/World";
+import { planetSignal } from "./services/novaBehavior";
 
 const STORAGE = "astropocket.console.v2";
 function isDate(value: unknown): value is string {
@@ -606,13 +609,14 @@ function AstroConsole() {
         ? "listening"
         : cue.mood || "idle";
   return (
-    <div
+    <WorldContext.Provider value={appearance}><div
       className={`astropocket view-${view} ${messages.length ? "has-messages" : ""} ${solo ? "companion-mode" : ""}`}
       data-theme={appearance.theme}
       data-light={appearance.light}
       data-reading={appearance.reading}
       data-calm={appearance.calm}
     >
+      <World backdrop/>
       <NovaCollection
         current={design}
         sky={sky}
@@ -634,17 +638,16 @@ function AstroConsole() {
       </a>
       <header className="console-masthead">
         <div className="brand-mark" aria-hidden="true">
-          ✳
+          <OrbitMark/>
         </div>
         <div className="brand">
           <strong>
             ASTRO<span>POCKET</span>
-            <sup>®</sup>
           </strong>
           <small>PERSONAL ASTROLOGY CONSOLE / UNIT—09</small>
         </div>
         <div className="masthead-frequency">
-          <span className="signal-bars">▂▄▆</span> DEEP SPACE / LOCAL SIGNAL
+          <span className="signal-bars">▂▄▆</span> {sky?.moon?.phase?.toUpperCase() || "DEEP SPACE"} · {chosenDate?"EXPLORACIÓN":"AHORA"}
         </div>
         <div className="masthead-controls">
           <button className="light-switch" aria-label={appearance.light==="dark"?"Usar modo claro":"Usar modo oscuro"}
@@ -860,6 +863,8 @@ function AstroConsole() {
             </p>
           )}
           <Conversation
+            solo={solo}
+            signal={sky?.date===date?planetSignal(novaFor(design),sky.transits):null}
             design={design}
             onSaveReading={(id)=>setMessages(current=>current.map(m=>m.id===id?{...m,saved:!m.saved}:m))}
             onRetry={()=>void send(true)}
@@ -931,6 +936,6 @@ function AstroConsole() {
             "El navegador no pudo guardar la sesión. Podés exportarla desde ↓ TXT."}
         </div>
       )}
-    </div>
+    </div></WorldContext.Provider>
   );
 }
