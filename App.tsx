@@ -17,6 +17,7 @@ import {
   signIndex,
 } from "./services/astroDisplay";
 import { validDate } from "./services/astroMath";
+import { chartForLens } from "./services/tradition";
 import {
   converse,
   getConnection,
@@ -46,6 +47,8 @@ import "./styles/session.css";
 import "./styles/mobile.css";
 import "./styles/receiver.css";
 import "./styles/finish.css";
+import "./styles/light.css";
+import "./styles/reading.css";
 
 const STORAGE = "astropocket.console.v2";
 function isDate(value: unknown): value is string {
@@ -95,7 +98,7 @@ function restore() {
     name: "Tu carta",
     natal: NATAL_DATA,
     messages: [] as ChatMessage[],
-    mode: "MODERN" as TraditionMode,
+    mode: "HELLENISTIC" as TraditionMode,
     chosenDate: null as string | null,
     forecast: null as TransitSearch | null,
     natalProfile: null as NatalProfile | null,
@@ -187,6 +190,7 @@ function AstroConsole() {
   const [example, setExample] = useState(initial.example);
   const [messages, setMessages] = useState<ChatMessage[]>(initial.messages);
   const [mode, setMode] = useState<TraditionMode>(initial.mode);
+  const lens = useMemo(()=>chartForLens(natal,natalProfile,mode),[natal,natalProfile,mode]);
   const [input, setInput] = useState(() => {
     try { return (localStorage.getItem("astropocket.draft") || "").slice(0, 8000); } catch { return ""; }
   });
@@ -275,19 +279,20 @@ function AstroConsole() {
   useEffect(() => {
     const controller = new AbortController();
     setSkyError("");
-    setSky(null);
-    void getSky(natal, date, controller.signal)
-      .then(setSky)
+    void getSky(lens.chart, date, controller.signal,lens.cusps)
+      .then(next=>{ if(!controller.signal.aborted)setSky(next); })
       .catch((error) => {
-        if (!controller.signal.aborted)
+        if (!controller.signal.aborted) {
+          setSky(null);
           setSkyError(
             error instanceof Error
               ? error.message
               : "El cielo no está disponible.",
           );
+        }
       });
     return () => controller.abort();
-  }, [date, natal]);
+  }, [date, lens]);
   const refreshConnection = () => {
     void getConnection()
       .then(setConnection)
@@ -355,7 +360,8 @@ function AstroConsole() {
     }
   };
   const suggest = (text: string) => {
-    setInput(text);
+    setInput(previous=>previous.trim() && previous.trim()!==text ?
+      (previous.trimEnd()+"\n\n"+text).slice(0,8000) : text);
     setView("chat");
     tellNova("Lo dejamos en el canal. Cuando quieras, enviá.");
     setTimeout(() => document.getElementById("pilot-input")?.focus(), 0);
@@ -425,6 +431,7 @@ function AstroConsole() {
     const requestDate =
       retry && lastError?.contextDate ? lastError.contextDate : date;
     const requestMode = retry && lastError?.mode ? lastError.mode : mode;
+    const requestLens = requestMode===mode?lens:chartForLens(natal,natalProfile,requestMode);
     const answer: ChatMessage = {
       companion: design,
       natalSource: example ? "Carta de ejemplo · cargá tu nacimiento" : natalProfile
@@ -467,13 +474,14 @@ function AstroConsole() {
           ]
             .slice(-24)
             .map(({ role, content }) => ({ role, content })),
-          natal,
+          natal:requestLens.chart,
           ...(natalProfile
             ? {
                 natalContext: {
-                  houseSystem: natalProfile.birth.houseSystem,
+                  houseSystem: requestLens.system!,
                   nodeType: natalProfile.birth.nodeType || "true",
-                  cusps: natalProfile.cusps,
+                  cusps: requestLens.cusps,
+                  sect:natalProfile.sect,
                   warning: natalProfile.warning,
                 },
               }
@@ -601,6 +609,7 @@ function AstroConsole() {
     <div
       className={`astropocket view-${view} ${messages.length ? "has-messages" : ""} ${solo ? "companion-mode" : ""}`}
       data-theme={appearance.theme}
+      data-light={appearance.light}
       data-reading={appearance.reading}
       data-calm={appearance.calm}
     >
@@ -638,6 +647,11 @@ function AstroConsole() {
           <span className="signal-bars">▂▄▆</span> DEEP SPACE / LOCAL SIGNAL
         </div>
         <div className="masthead-controls">
+          <button className="light-switch" aria-label={appearance.light==="dark"?"Usar modo claro":"Usar modo oscuro"}
+            title={appearance.light==="dark"?"Usar modo claro":"Usar modo oscuro"}
+            onClick={()=>setAppearance({...appearance,light:appearance.light==="dark"?"light":"dark"})}>
+            {appearance.light==="dark"?"☀︎":"☾"}
+          </button>
           <button className="appearance-open" aria-label="Personalizar Nova, temas y lectura" title="Personalizar tu AstroPocket" onClick={() => openAppearance("theme")}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.6 1.6 0 0 1 1.1-2.7h1A4 4 0 0 0 21 11c0-4.5-4-8-9-8Z" stroke="currentColor" strokeWidth="1.5"/><circle cx="7" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7" r="1" fill="currentColor"/></svg><span>ESTILO</span>
           </button>
@@ -714,7 +728,10 @@ function AstroConsole() {
         <Soulfile
           example={example}
           name={name}
-          natal={natal}
+          natal={lens.chart}
+          mode={mode}
+          cusps={lens.cusps}
+          onMode={setMode}
           profile={natalProfile}
           onSave={(nextName, chart, nextProfile) => {
             setName(nextName);
@@ -838,13 +855,19 @@ function AstroConsole() {
           </div>
           {mode !== "MODERN" && (
             <p className="lens-note">
-              Perspectiva simbólica{" "}
-              {MODES.find((option) => option.id === mode)?.name.toLowerCase()} ·
-              datos tropicales, sin conversión de sistema.
+              {mode==="HELLENISTIC" ? lens.cusps ? "Signos enteros · regencias tradicionales" : "Sin hora verificada · lectura sin casas ni secta" :
+                MODES.find(option=>option.id===mode)?.description+" · Zodíaco tropical"}
             </p>
           )}
           <Conversation
             design={design}
+            onSaveReading={(id)=>setMessages(current=>current.map(m=>m.id===id?{...m,saved:!m.saved}:m))}
+            onRetry={()=>void send(true)}
+            onOpenBirth={()=>document.querySelector<HTMLDialogElement>(".birth-dialog")?.showModal()}
+            onOpenStyle={()=>openAppearance("reading")}
+            onOpenSky={()=>{setSolo(false);setView("sky");requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>(".sky-panel .instrument-tabs button.selected")?.focus());}}
+            mode={mode}
+            personal={natalProfile ? lens.chart : undefined}
             example={example}
             messages={messages}
             input={input}
@@ -858,14 +881,6 @@ function AstroConsole() {
             onVoiceActivity={setReadingAloud}
           >
             <div className="nova-slot">
-              {!busy && messages.at(-1)?.error && (
-                <button
-                  className="retry-button"
-                  onClick={() => void send(true)}
-                >
-                  ↻ REINTENTAR ÚLTIMA TRANSMISIÓN
-                </button>
-              )}
               <NovaCompanion
                 activity={activity}
                 cue={cue}
@@ -880,15 +895,17 @@ function AstroConsole() {
           </Conversation>
         </section>
         <Chronoscope
+          moon={sky?.moon}
+          onSuggest={suggest}
           date={date}
           live={!chosenDate}
           onDate={chooseDate}
-          natal={natal}
+          natal={lens.chart}
           transits={sky?.transits || []}
           aspects={sky?.aspects || []}
           engine={sky?.engine}
           skyError={skyError}
-          houseCusps={natalProfile?.cusps || undefined}
+          houseCusps={lens.cusps || undefined}
           forecast={forecast}
           loading={forecastBusy}
           error={forecastError}

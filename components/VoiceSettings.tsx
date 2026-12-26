@@ -1,6 +1,35 @@
-import React,{useState}from"react";
-import {NATURAL_VOICES,preferredVoice,type NaturalVoice}from"../services/naturalVoice";
+import React,{useEffect,useState} from "react";
+import {NATURAL_VOICES,preferredVoice,type NaturalVoice} from "../services/naturalVoice";
+import useVoiceReader from "./useVoiceReader";
+
 export default function VoiceSettings(){
   const [voice,setVoice]=useState(preferredVoice);
-  return <div className="voice-settings"><label htmlFor="reading-voice">La voz de tus lecturas</label><select id="reading-voice" value={voice} onChange={e=>{setVoice(e.target.value as NaturalVoice);try{localStorage.setItem("astropocket.voice",e.target.value);}catch{/* Preference is optional. */}}}><option value="ef_dora">{NATURAL_VOICES[0].name}</option><option value="em_alex">{NATURAL_VOICES[1].name}</option></select><p>Voces neuronales en español, generadas por AstroPocket. Al tocar Escuchar, el texto de esa lectura se envía al servidor para convertirlo en audio. No necesita otra clave. La primera escucha puede tardar mientras se prepara el motor.</p></div>;
+  const player=useVoiceReader();
+  const ref=React.useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const dialog=ref.current?.closest("dialog");
+    dialog?.addEventListener("close",player.stop);
+    return ()=>dialog?.removeEventListener("close",player.stop);
+  },[]);
+  const playing=player.playback && player.playback.state!=="error";
+  return <div className="voice-settings" ref={ref}>
+    <label htmlFor="reading-voice">La voz de tus lecturas</label>
+    <select id="reading-voice" value={voice} onChange={e=>{
+      player.stop();
+      setVoice(e.target.value as NaturalVoice);
+      try{localStorage.setItem("astropocket.voice",e.target.value);}catch{}
+      window.dispatchEvent(new Event("astropocket:voice"));
+    }}>
+      {NATURAL_VOICES.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}
+    </select>
+    {voice==="rio" ? <p>Río usa <a href="https://deepinfra.com/Qwen/Qwen3-TTS-VoiceDesign" target="_blank" rel="noreferrer">Qwen3 VoiceDesign</a> con un tono cálido de Buenos Aires. Al probar o escuchar, el texto viaja a DeepInfra y consume saldo de tu clave. El timbre puede variar entre fragmentos.</p>
+      : <p>La voz se genera con Kokoro en el servidor de AstroPocket. No consume saldo de DeepInfra. La primera carga puede tardar.</p>}
+    <button className="sample-audio" disabled={!player.supported} onClick={()=>{
+      if(player.playback?.state==="paused") player.toggle();
+      else if(playing) player.stop();
+      else void player.read("sample","Hola, soy Nova. Mirá cómo cambia el cielo. ¿Querés que veamos tu carta y lo que se viene esta semana?");
+    }}>{player.playback?.state==="paused"?"Reproducir muestra":playing?"Detener muestra":"Probar voz"+(voice==="rio"?" · usa saldo":"")}</button>
+    {player.playback?.state==="starting" && <p role="status">Preparando muestra…</p>}
+    {player.playback?.error && <p role="alert">{player.playback.error}</p>}
+  </div>;
 }

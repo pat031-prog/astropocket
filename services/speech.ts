@@ -8,6 +8,12 @@ export function speechChunks(text: string, limit=350) {
   let current="";
   for(const sentence of text.split(/(?<=[.!?…])\s+/)) {
     for(const word of sentence.split(/\s+/)) {
+      if(word.length>limit) {
+        if(current)chunks.push(current);
+        current="";
+        for(let i=0;i<word.length;i+=limit) chunks.push(word.slice(i,i+limit));
+        continue;
+      }
       if(current.length+word.length+1>limit&&current) {chunks.push(current);current="";}
       current+=(current?" ":"")+word;
     }

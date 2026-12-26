@@ -1,0 +1,185 @@
+/* The conversation stays anchored while only the content grows. */
+.astropocket .terminal-composer { padding:12px 16px 6px; gap:5px 9px; grid-template-columns:minmax(0,1fr) 72px; }
+.astropocket .composer-field { align-items:center; padding:9px 12px; }
+.astropocket .composer-field textarea { min-height:32px; line-height:1.55; padding-block:3px; font-size:var(--reading-size); color:var(--ink); }
+.astropocket .prompt-marker { padding:0; font-size:13px; }
+.astropocket .composer-foot { display:flex; flex-wrap:wrap; justify-content:flex-start; align-items:center; padding:0; gap:4px 12px; letter-spacing:0; font:12px/1.3 "Segoe UI",sans-serif; }
+.astropocket .composer-foot button { font:500 13px "Segoe UI",sans-serif; color:var(--ink); border-radius:6px; min-height:32px; }
+.astropocket .composer-foot>span:last-child { display:inline; margin-left:auto; }
+.astropocket .transmit-button { font:600 11px/1 "Segoe UI",sans-serif; gap:3px; align-items:center; }
+.astropocket .transmit-button>span { font-size:19px; }
+.astropocket .transmission-log { scrollbar-gutter:stable; }
+.astropocket .conversation-history { max-width:690px; padding:10px 0 22px; }
+.astropocket .transmission.model:last-of-type { min-height:0; }
+.astropocket .transmission.model { padding:20px 0 17px; }
+.astropocket .transmission.user { padding:12px 17px; margin:8px 0 4px auto; border-radius:16px 16px 3px 16px; }
+.astropocket .transmission.user:not(:first-child) { margin-top:24px; }
+.astropocket .transmission header { font:600 15px/1.35 "Segoe UI",sans-serif; letter-spacing:.2px; gap:18px; margin-bottom:8px; }
+.astropocket .transmission.user header { font-size:13px; margin-bottom:5px; }
+.astropocket .transmission header time { font:12px "Roboto Mono",monospace; }
+.astropocket .transmission.model header>span { font-weight:700; color:var(--purple); }
+.astropocket .message-markdown { line-height:1.69; max-width:100%; text-wrap:pretty; overflow-wrap:anywhere; }
+.astropocket .message-markdown :is(h1,h2,h3,h4) { font:650 1.15em/1.35 "Segoe UI",sans-serif; margin:1.25em 0 .5em; color:var(--strong); }
+.astropocket .message-markdown>:first-child { margin-top:0; }
+.astropocket .message-markdown p+p { margin-top:.94em; }
+.astropocket .message-markdown li { margin:.42em 0; }
+.astropocket .message-markdown table { display:block; overflow:auto; white-space:normal; max-width:100%; font:inherit; }
+.astropocket .message-markdown th { background:var(--surface); color:var(--strong); }
+.astropocket .message-markdown a,.inline-link { text-decoration:underline; text-underline-offset:3px; }
+.user-text { white-space:pre-wrap; }
+.astropocket .transmission.user .message-markdown { font-size:var(--reading-size); line-height:1.5; }
+.astropocket .reading-provenance { border:0; padding:0; margin:3px 0; }
+.astropocket .reading-provenance summary { color:var(--muted); font:13px "Segoe UI",sans-serif; min-height:36px; }
+.astropocket .reading-provenance footer { display:flex; flex-direction:column; gap:2px; padding:12px; border-radius:8px; background:var(--surface); font:13px/1.6 "Segoe UI",sans-serif; }
+.astropocket .reading-actions { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin-top:17px; padding-top:10px; border-top:1px solid var(--faint); }
+.astropocket .reading-actions button,.sample-audio,.text-action,.skip-birth { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:39px; padding:5px 10px; border:1px solid var(--line); border-radius:9px; font:500 13px "Segoe UI",sans-serif; margin:0; color:var(--ink); background:var(--surface); }
+.astropocket .reading-actions button:last-child { font-size:22px; min-width:40px; }
+.astropocket .reading-actions button[aria-pressed=true],.index-tools button[aria-pressed=true] { color:var(--on-key); background:var(--key); }
+.astropocket :is(.reading-actions button,.sample-audio,.skip-birth,.text-action,.composer-foot button,.index-results button,.insight-row):hover { background:var(--raised); color:var(--ink); }
+.astropocket .computation-line { color:var(--cyan); font:13px/1.4 "Segoe UI",sans-serif; padding:4px 0; }
+.astropocket .jump-to-latest { padding:7px 13px; bottom:9px; min-height:40px; right:14px; font-size:13px; }
+.astropocket .log-frame[data-voice=true] .jump-to-latest { bottom:106px; }
+.astropocket .chat-index { width:min(560px,94vw); max-height:75dvh; }
+.chat-index .module-heading { position:sticky; top:0; }
+.index-tools { display:flex; padding:12px; gap:8px; }
+.index-tools input { flex:1; min-width:0; font:16px "Segoe UI",sans-serif; }
+.index-tools button { font:13px "Segoe UI",sans-serif; padding-inline:9px; border-radius:6px; background:var(--surface); color:var(--ink); }
+.index-results { overflow:auto; max-height:48dvh; }
+.index-results button,.index-results p { text-align:left; width:100%; padding:14px 18px; font:15px/1.55 "Segoe UI",sans-serif; border-top:1px solid var(--line); color:var(--ink); overflow-wrap:anywhere; }
+.index-results small { display:block; color:var(--purple); font-weight:600; }
+.index-results button~p { display:none; }
+.sample-audio,.text-action,.skip-birth { margin:12px 0 0; color:var(--purple); min-height:44px; }
+.astropocket .inline-link { font:inherit; color:var(--cyan); }
+.astropocket .terminal-welcome .welcome-caption { font:500 16px/1.5 "Segoe UI",sans-serif; color:var(--ink); }
+.astropocket .guide-caption { font:15px/1.45 "Segoe UI",sans-serif; color:var(--muted); margin-top:6px; }
+.astropocket .channel-heading .channel-title { font-size:12px; letter-spacing:.4px; }
+.astropocket .channel-context .context-date,.astropocket .channel-context select { font-size:13px; }
+.astropocket .context-date small { font-size:10px; }
+.astropocket .channel-heading button { font-size:12px; padding-inline:4px; }
+.astropocket .lens-note { padding:5px 18px; font:13px/1.4 "Segoe UI",sans-serif; background:var(--surface); }
+.astropocket .channel-heading .solo-toggle span { font-size:10px; }
+.astropocket .module-heading { font-size:12px; letter-spacing:.35px; }
+.astropocket .instrument-tabs { padding:0 5px; gap:3px; }
+.astropocket .instrument-tabs button { font:600 11px "Segoe UI",sans-serif; min-height:42px; letter-spacing:.1px; }
+.astropocket .instrument-tabs button.selected { box-shadow:inset 0 -1px var(--purple); }
+.astropocket .astro-row strong,.astropocket .event-row strong { font:600 14px/1.35 "Segoe UI",sans-serif; }
+.astropocket .astro-row small,.astropocket .event-row small { font:13px/1.4 "Segoe UI",sans-serif; }
+.astropocket .astro-row { min-height:54px; }
+.astropocket .list-heading label { display:flex; align-items:center; gap:4px; min-height:34px; font:13px "Segoe UI",sans-serif; cursor:pointer; }
+.astropocket .list-heading { flex-shrink:0; padding:4px 11px; gap:4px; flex-wrap:wrap; }
+.astropocket .list-heading input { width:16px; height:16px; min-height:16px; }
+.astropocket .sky-wheel { padding:7px 10px; max-width:min(273px,32dvh); }
+.astropocket .instrument-legend { padding:4px 0; }
+.astropocket .sky-panel { overflow-y:auto; }
+.astropocket .window-panel,.astropocket .aspect-list { min-height:100px; }
+.astropocket .window-panel { min-height:390px; }
+.astropocket .window-controls { grid-template-columns:90px minmax(0,1fr); padding:12px; }
+.astropocket .window-controls select { font:14px "Segoe UI",sans-serif; }
+.astropocket .scan-button { font-size:12px; min-height:40px; }
+.astropocket .forecast-scope,.astropocket .instrument-note { font:12px/1.4 "Segoe UI",sans-serif; }
+.forecast-tabs { margin:4px 10px; }
+.forecast-tabs button { padding-inline:5px; flex:1; min-height:34px; font-size:13px; }
+.astropocket button.natal-wheel { position:relative; flex:none; cursor:zoom-in; }
+.expand-hint { position:absolute; bottom:5px; right:6px; font:12px "Segoe UI",sans-serif; color:var(--cyan); padding:3px 6px; border:1px solid var(--line); background:var(--panel); border-radius:6px; }
+.chart-insights,.moon-cycle { padding:17px 16px; flex:1; min-height:250px; font:14px/1.5 "Segoe UI",sans-serif; }
+.chart-insights h3,.moon-phase h3 { font:32px/1 "VT323",monospace; color:var(--strong); }
+.chart-insights summary,.chart-insights h4 { font:600 15px/1.45 "Segoe UI",sans-serif; color:var(--purple); padding-block:12px; }
+.chart-insights summary { cursor:pointer; }
+.chart-insights p,.moon-cycle p { margin:10px 0; color:var(--muted); }
+.chart-insights p strong { color:var(--ink); }
+.insight-row { display:block; width:100%; padding:11px 4px; text-align:left; border-top:1px solid var(--line); color:var(--ink); font:15px/1.4 "Segoe UI",sans-serif; }
+.insight-row strong,.insight-row small { display:block; }
+.insight-row small { margin-top:3px; color:var(--muted); font-size:13px; }
+.moon-phase,.moon-date { display:flex; align-items:center; gap:12px; }
+.moon-phase { background:var(--surface); padding:16px 10px; border-radius:12px; border:1px solid var(--line); }
+.moon-phase p { margin:4px 0 0; font-size:13px; }
+.moon-phase small { color:var(--purple); font:11px "Roboto Mono",monospace; }
+.moon-disc { width:68px; height:68px; color:var(--purple); flex:none; }
+.moon-date .moon-disc { width:34px; height:34px; }
+.moon-date span:last-child { margin-left:auto; color:var(--purple); }
+.birth-steps { display:flex; list-style:none; gap:5px; margin:12px 0; padding:0; }
+.birth-steps li { flex:1; color:var(--muted); padding:9px 0; border-bottom:2px solid var(--line); font:600 13px "Segoe UI",sans-serif; }
+.birth-steps li[data-ready="true"] { color:var(--green); border-color:var(--green); }
+.birth-dialog .dialog-content .house-explanation { font-size:14px; margin:8px 0; color:var(--muted); }
+.astropocket .birth-dialog .dialog-content>p { font:15px/1.55 "Segoe UI",sans-serif; }
+.astropocket .birth-dialog .primary-button { font-size:13px; }
+.astropocket .birth-dialog .birth-privacy { font-size:13px!important; }
+.astropocket .birth-dialog .skip-birth { width:100%; }
+@media(min-width:951px) and (max-width:1250px) {
+  .astropocket .instrument-tabs button { font-size:10px; }
+  .astropocket .channel-heading>div { gap:4px; }
+  .astropocket .channel-heading .tool-word,.astropocket .channel-heading .solo-toggle span,.astropocket .composer-foot>span:last-child { display:none; }
+  .astropocket .channel-heading button { min-width:32px; }
+  .astropocket .channel-heading .channel-title { font-size:11px; }
+  .astropocket .composer-foot { gap:10px; }
+  .astropocket .sky-wheel { max-width:min(247px,29dvh); }
+  .astropocket .chronometer form { gap:3px; }
+}
+@media(max-width:950px) {
+  .astropocket .channel-context select { font-size:16px; }
+  .astropocket .channel-heading .channel-title { font-size:11px; }
+  .astropocket .channel-heading button { font-size:14px; }
+  .astropocket .channel-heading .solo-toggle span { display:none; }
+  .astropocket .chat-index .module-heading button { font-size:22px; }
+  .astropocket .composer-foot>span:last-child { display:none; }
+  .astropocket .composer-foot { justify-content:space-between; gap:3px; }
+  .astropocket .composer-foot button { font-size:13px; min-height:38px; }
+  .astropocket .terminal-composer { padding:8px 10px 3px; grid-template-columns:minmax(0,1fr) 54px; }
+  .astropocket .composer-field { padding:7px 9px; }
+  .astropocket .composer-field textarea { min-height:32px; }
+  .astropocket .transmission-log { padding-inline:16px; }
+  .astropocket .reading-actions button { padding:4px 8px; min-height:44px; font-size:13px; }
+  .astropocket .reading-actions button:last-child { min-width:44px; font-size:20px; }
+  .astropocket .instrument-tabs button { font-size:12px; min-height:44px; }
+  .astropocket .instrument-tabs { gap:3px; }
+  .astropocket .chronometer form { gap:3px; }
+  .astropocket .chronometer button { min-height:42px; min-width:30px; }
+  .astropocket .window-controls select { font-size:16px; }
+  .astropocket .nova-actions button { font-size:9px; }
+  .astropocket .nova-actions { gap:3px 8px; }
+  .astropocket .mobile-navigation button { font-size:12px; }
+  .astropocket .sky-wheel { max-width:min(325px,35dvh); }
+  .astropocket .natal-wheel { max-width:min(345px,37dvh); }
+  .astropocket .terminal-welcome h1 { font-size:38px; }
+  .astropocket .guide-caption { font-size:14px; }
+}
+@media(max-width:395px) {
+  .astropocket .composer-foot button { font-size:12px; }
+  .astropocket .channel-context .context-date { font-size:11px; }
+  .astropocket .context-date small,.astropocket .prompt-marker { display:none; }
+  .astropocket .channel-heading .channel-title { font-size:10px; }
+  .astropocket .reading-actions button { padding-inline:6px; font-size:12px; }
+}
+@media(max-width:355px) {
+  .astropocket .channel-heading { padding-right:3px; }
+  .astropocket .channel-heading button { min-width:37px; }
+  .astropocket .composer-foot button { font-size:11px; }
+  .astropocket .reading-actions button { min-width:0; }
+}
+@media(max-height:500px) and (max-width:950px) {
+  .astropocket .composer-foot { display:none; }
+  .astropocket .mobile-navigation { min-height:38px; height:38px; }
+  .astropocket .channel-context { min-height:38px; }
+  .astropocket .channel-context select { min-height:33px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .astropocket[data-calm="false"] :is(.chart-insights,.moon-cycle,.position-list,.window-panel,.natal-positions,.aspect-list) { animation:panel-in .22s ease-out both; }
+  .astropocket[data-calm="false"] :is(.light-switch,.composer-foot button,.reading-actions button,.insight-row,.forecast-tabs button,.light-pair button) { transition:color .16s,background-color .18s,box-shadow .16s; }
+}
+.astropocket .birth-dialog .dialog-content label {
+  font:600 12px/1.45 "Segoe UI",sans-serif;
+  letter-spacing:.4px;
+}
+.astropocket .birth-dialog .dialog-content label.unknown-time {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:10px;
+  font-size:14px;
+}
+.astropocket .birth-dialog .unknown-time input {
+  width:18px;
+  min-height:18px;
+  margin:0;
+  flex:none;
+}

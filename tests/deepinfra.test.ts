@@ -15,6 +15,31 @@ function completion(model: string, delta: unknown, finishReason: string) {
   });
 }
 
+test("Río solicita español rioplatense con la clave del visitante y devuelve audio sin caché", async () => {
+  const sample = Buffer.from("ID3" + "test".repeat(80));
+  const middleware = createApiMiddleware(process.cwd(), {remote:true, fetch:(async (url, options) => {
+    assert.equal(String(url),"https://api.deepinfra.com/v1/inference/Qwen/Qwen3-TTS-VoiceDesign");
+    assert.equal(new Headers(options?.headers).get("Authorization"), "Bearer test-only-visitor-key");
+    const data = JSON.parse(String(options?.body));
+    assert.equal(data.language,"Spanish");
+    assert.match(data.voice,/Rioplatense/);
+    assert.equal(data.input,"Hola");
+    return Response.json({audio:"data:audio/mpeg;base64,"+sample.toString("base64")});
+  }) as typeof fetch});
+  const server = createServer((req,res) => void middleware(req,res));
+  await new Promise<void>(resolve => server.listen(0,"127.0.0.1",resolve));
+  try {
+    const response = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/api/voice`,{
+      method:"POST",headers:{"Content-Type":"application/json","x-astropocket-key":"test-only-visitor-key"},
+      body:JSON.stringify({text:"Hola",voice:"rio"}),
+    });
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get("content-type"),"audio/mpeg");
+    assert.equal(response.headers.get("cache-control"),"no-store");
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()),sample);
+  } finally {await new Promise<void>(resolve => server.close(() => resolve()));}
+});
+
 for (const selected of AI_MODELS) test(`${selected.name}: el proveedor recibe la clave del visitante y cierra la lectura después de Swiss`, async () => {
   const calls: Record<string, any>[] = [];
   const middleware = createApiMiddleware(process.cwd(), { remote: true, fetch: (async (url, options) => {

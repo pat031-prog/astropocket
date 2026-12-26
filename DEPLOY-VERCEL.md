@@ -1,6 +1,6 @@
 # AstroPocket en Vercel
 
-Proyecto: `astropocket`, equipo `pat031-progs-projects`. Código AGPL-3.0 o posterior autorizado por el titular y accesible desde la app en https://github.com/pat031-prog/astropocket .
+El proyecto `astropocket` de DeepInfra se publica en el equipo `patricio-nuevos`. La revisión anterior pertenece a otro equipo. El [código AGPL-3.0 o posterior](https://github.com/pat031-prog/astropocket) es accesible desde la app.
 
 ## Construcción
 
@@ -22,8 +22,8 @@ Recordar la clave usa AES-GCM y una clave no exportable en IndexedDB. Se puede d
 2. Rechazar una clave inválida; conectar una válida y recargar con Recordar activado.
 3. Pedir una búsqueda anual: debe entregar la lectura después de consultar el motor, en el mismo turno.
 4. Calcular un nacimiento de prueba y comprobar doce casas cuando la hora es conocida.
-5. Escuchar, pausar, reanudar y detener. La primera escucha prepara Kokoro; el audio se genera en el servidor y no se guarda.
-6. Probar los tres temas, cinco personajes, modo sólo Nova y pantalla pequeña.
+5. Escuchar, pausar, reanudar y detener. Río utiliza el saldo de DeepInfra del visitante. Dora y Alex preparan Kokoro en la primera escucha.
+6. Probar los cuatro temas en claro y oscuro, los seis personajes, modo sólo Nova y pantalla pequeña.
 7. Confirmar `/api/status` en modo demo, sin clave compartida, y acceso al código AGPL.
 
 Evidencia en `VERIFICACION.md`. Las pruebas automáticas no hacen llamadas pagas.

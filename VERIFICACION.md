@@ -1,8 +1,15 @@
-# Verificación de AstroPocket — 18/10/2026
+# Verificación de AstroPocket
+
+## Publicación de DeepInfra y lectura helenística — 25/12/2026
+
+- [Demo publicada](https://astropocket-nu.vercel.app) en el equipo Patricio Nuevos. El dominio de octubre sigue asociado a la versión anterior.
+- La portada pública devolvió HTTP 200 y los mismos archivos JS y CSS que el build local. En producción, `/api/status` devolvió DeepInfra en modo demo sin clave compartida.
+- Una carta de prueba en Buenos Aires dio doce casas de signo entero y secta diurna. Las cuatro fases principales de enero de 2026 coincidieron con el resultado local. La prueba de regresión usa las [tablas del USNO](https://aa.usno.navy.mil/calculated/moon/phases?year=2026) con tolerancia de 90 segundos.
+- TypeScript y Vite compilaron. Pasaron 49 pruebas, incluidas las de contraste de las paletas principales, estaciones y pasos retrógrados, secta, lotes y voz. La petición y el audio de Río se probaron con una respuesta simulada de DeepInfra, sin inferencias pagas ni evaluación auditiva. La vista móvil se comprobó con ancho simulado.
 
 ## Revisión DeepInfra — 22/12/2026
 
-El código actual cambia la conversación a DeepInfra. La publicación de esta revisión está pendiente de reautorizar el acceso al proyecto existente; las verificaciones de producción de octubre que siguen corresponden a la revisión anterior.
+Esta revisión cambió la conversación a DeepInfra. Las verificaciones de producción de octubre que siguen corresponden a la revisión anterior.
 
 - Tres modelos comprobados en el catálogo público de DeepInfra: `moonshotai/Kimi-K3.1-Pro` (inicial), `zai-org/GLM-5.3` y `deepseek-ai/DeepSeek-V4.1-Flash-1214`. Fuentes y tarifas de referencia en README; la selección no constituye un benchmark astrológico.
 - Entrada con clave del visitante y selector. Conexión IA permite cambiar modelo conservando la clave, la carta y el historial. La bóveda cifrada del proveedor tiene un nombre diferente: no importa claves antiguas de Anthropic. La selección también se recuerda.

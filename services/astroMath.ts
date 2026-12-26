@@ -1,5 +1,5 @@
-import type {Aspect,NatalChart,TransitEvent,TransitPlanet,TransitSearch} from "../types.js";
-import {signIndex} from "./astroDisplay.js";
+import type {Aspect,NatalChart,TransitEvent,TransitPlanet,TransitSearch,SkyChange} from "../types.js";
+import {SIGNS,signIndex} from "./astroDisplay.js";
 
 export const BODIES = [
   "Sun",
@@ -57,12 +57,12 @@ export function calculateAspects(
       for (const definition of ASPECTS) {
         const orb = Math.abs(distance - definition.angle);
         if (orb <= definition.orb) {
-          const nextOrb = Math.abs(
-            angularDistance(
-              transit.longitude + (transit.speed ?? 0) / 100,
-              longitude,
-            ) - definition.angle,
-          );
+          // Instantaneous derivative of | |Δλ| − aspect |, including the 0° seam.
+          const speed = transit.speed;
+          const direction = Math.sign(signedAngle(transit.longitude - longitude));
+          const phase = orb < 1e-5 ? "exact" : speed == null ? undefined :
+            Math.abs(speed) < 1e-7 ? "stationary" :
+            (distance - definition.angle) * direction * speed < 0 ? "applying" : "separating";
           result.push({
             transitingPlanet: transit.name,
             natalPlanet: name,
@@ -70,7 +70,8 @@ export function calculateAspects(
             orb: Number(orb.toFixed(4)),
             nature: definition.nature,
             angleDiff: distance,
-            applying: nextOrb < orb,
+            ...(phase ? {phase} : {}),
+            ...(phase === "applying" || phase === "separating" ? {applying:phase === "applying"} : {}),
           });
           break;
         }
@@ -78,6 +79,28 @@ export function calculateAspects(
     }
   return result.sort((a, b) => a.orb - b.orb);
 }
+
+export function natalAspects(natal: NatalChart) {
+  const entries = Object.entries(natal);
+  return entries.flatMap(([name,p],i) => calculateAspects([{
+    name, sign:p.sign, signDegree:p.deg, longitude:natalLongitude(p.sign,p.deg),
+    isRetrograde:!!p.retrograde,
+  }], Object.fromEntries(entries.slice(i + 1)))).sort((a,b)=>a.orb-b.orb);
+}
+
+// The caller supplies a bracket containing a single continuous crossing.
+export function refineCrossing(a:number, b:number, value:(time:number)=>number) {
+  const start = value(a);
+  if (start === 0) return a;
+  if (value(b) === 0) return b;
+  while (b-a > 100) {
+    const mid = Math.floor((a+b)/2);
+    if (start * value(mid) <= 0) b = mid;
+    else a = mid;
+  }
+  return Math.round((a+b)/2);
+}
+
 export async function searchContacts(
   natal: NatalChart,
   from: string,
@@ -85,6 +108,7 @@ export async function searchContacts(
   planets: string[] = ["Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"],
   signal: AbortSignal | undefined,
   longitudeAt: (name: string, date: Date) => number,
+  speedAt?: (name: string, date: Date) => number,
 ): Promise<TransitSearch> {
   const first = validDate(from).getTime();
   const last = validDate(to).getTime();
@@ -103,19 +127,42 @@ export async function searchContacts(
     longitude: natalLongitude(p.sign, p.deg),
   }));
   const events: TransitEvent[] = [];
+  const changes: SkyChange[] = [];
   const step = 6 * 3600000;
-  for (const planet of planets) {
+  for (const planet of new Set(planets)) {
+    const longitude = (time:number) => longitudeAt(planet,new Date(time));
+    const speed = (time:number) => speedAt ? speedAt(planet,new Date(time)) :
+      signedAngle(longitude(time+60000)-longitude(time-60000))*720;
     const samples: { time: number; longitude: number }[] = [];
+    let previousSpeed = speed(first);
     for (let time = first; time <= last + step; time += step) {
       if (signal?.aborted) throw new DOMException("Cancelado", "AbortError");
       const instant = Math.min(last, time);
-      samples.push({
-        time: instant,
-        longitude: longitudeAt(planet, new Date(instant)),
-      });
+      const currentSpeed = instant === first ? previousSpeed : speed(instant);
+      const previous = samples.at(-1);
+      if (previous && (previousSpeed * currentSpeed < 0 || (currentSpeed === 0 && previousSpeed !== 0))) {
+        const station = refineCrossing(previous.time, instant, speed);
+        const lon = longitude(station);
+        // Split the interval here so two passages on opposite sides of a station survive.
+        if (station > previous.time && station < instant) samples.push({time:station,longitude:lon});
+        changes.push({date:new Date(station).toISOString(),planet,kind:"station",longitude:lon,
+          sign:SIGNS[Math.floor(lon/30)],retrograde:previousSpeed > 0});
+      }
+      previousSpeed = currentSpeed;
+      samples.push({time:instant,longitude:longitude(instant)});
       if (instant === last) break;
       if (samples.length % 120 === 0)
         await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    for (let i=1; i<samples.length; i++) {
+      const a = samples[i-1], b = samples[i];
+      const before = Math.floor(a.longitude/30), after = Math.floor(b.longitude/30);
+      if (before === after) continue;
+      const retrograde = signedAngle(b.longitude-a.longitude)<0;
+      const boundary = (retrograde ? before : after)*30;
+      const ingress = refineCrossing(a.time,b.time,t=>signedAngle(longitude(t)-boundary));
+      changes.push({date:new Date(ingress).toISOString(), planet, kind:"ingress",
+        sign:SIGNS[after], retrograde, longitude:boundary});
     }
     for (const natalPoint of natalPoints)
       for (const definition of ASPECTS) {
@@ -127,40 +174,24 @@ export async function searchContacts(
           for (let i = 1; i < samples.length; i++) {
             const error = (longitude: number) =>
               signedAngle(longitude - natalPoint.longitude - target);
-            let a = samples[i - 1].time;
-            let b = samples[i].time;
-            let ea = error(samples[i - 1].longitude);
+            const a = samples[i - 1].time;
+            const b = samples[i].time;
+            const ea = error(samples[i - 1].longitude);
             const eb = error(samples[i].longitude);
             if (ea * eb > 0 || Math.abs(ea - eb) > 180) continue;
-            for (
-              let refinement = 0;
-              refinement < 24 && b - a > 1000;
-              refinement++
-            ) {
-              const mid = (a + b) / 2;
-              const em = error(longitudeAt(planet, new Date(mid)));
-              if (ea * em <= 0) b = mid;
-              else {
-                a = mid;
-                ea = em;
-              }
-            }
-            const time = Math.round((a + b) / 2);
+            const time = refineCrossing(a,b,t=>error(longitudeAt(planet,new Date(t))));
             if (
               events.some(
                 (event) =>
                   event.transitingPlanet === planet &&
                   event.natalPlanet === natalPoint.name &&
                   event.type === definition.type &&
-                  Math.abs(Date.parse(event.date) - time) < 3600000,
+                  Date.parse(event.date) === time,
               )
             )
               continue;
             const longitude = longitudeAt(planet, new Date(time));
-            const velocity = signedAngle(
-              longitudeAt(planet, new Date(time + 3600000)) -
-                longitudeAt(planet, new Date(time - 3600000)),
-            );
+            const velocity = speed(time);
             events.push({
               id: `${planet}-${natalPoint.name}-${definition.type}-${time}`,
               date: new Date(time).toISOString(),
@@ -183,5 +214,6 @@ export async function searchContacts(
     events: events.slice(0, 100),
     total: events.length,
     truncated: events.length > 100,
+    changes: changes.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)),
   };
 }

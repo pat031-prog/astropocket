@@ -4,6 +4,7 @@ import type {
   TransitEvent,
   TransitPlanet,
   TransitSearch,
+  MoonCycle,
 } from "../types";
 import { PLANET_GLYPHS } from "../constants";
 import {
@@ -23,6 +24,8 @@ const groups: Record<string, string[]> = {
   moon: ["Moon"],
 };
 interface Props {
+  moon?:MoonCycle;
+  onSuggest:(text:string)=>void;
   date: string;
   live: boolean;
   onDate: (date: string | null) => void;
@@ -41,8 +44,11 @@ interface Props {
   houseCusps?: number[];
 }
 export default function Chronoscope(props: Props) {
-  const [view, setView] = useState<"map" | "window" | "positions">("map");
+  const [view, setView] = useState<"map" | "window" | "positions" | "moon">("map");
   const [tight, setTight] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const [changes, setChanges] = useState(false);
+  const filtered=props.aspects.filter(a=>(!tight||a.orb<=1)&&(!applying||a.applying||a.phase==="exact"));
   const [days, setDays] = useState(30);
   const [planetSet, setPlanetSet] = useState("slow");
   const [draftDate, setDraftDate] = useState(dateField(props.date));
@@ -54,6 +60,7 @@ export default function Chronoscope(props: Props) {
   useEffect(() => {
     if (!props.forecast) return;
     setView("window");
+    setChanges(false);
     const key = [...props.forecast.planets].sort().join(",");
     setPlanetSet(
       Object.keys(groups).find(
@@ -73,6 +80,8 @@ export default function Chronoscope(props: Props) {
   const searchPlanets =
     groups[planetSet] || props.forecast?.planets || groups.slow;
   const [dateError, setDateError] = useState("");
+  const lunar = searchPlanets.includes("Moon");
+  const span=lunar?Math.min(days,31):days;
   const changeDate = (value: string) => {
     if (!value) return;
     const instant = new Date(
@@ -173,6 +182,7 @@ export default function Chronoscope(props: Props) {
             ["map", "MAPA"],
             ["window", "VENTANA"],
             ["positions", "POSICIONES"],
+            ["moon","LUNA"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -202,8 +212,9 @@ export default function Chronoscope(props: Props) {
           </div>
           <div className="list-heading">
             <span>
-              ASPECTOS A TU CARTA <b>{props.aspects.length}</b>
+              ASPECTOS <b>{filtered.length}</b>
             </span>
+            <label><input type="checkbox" checked={applying} onChange={e=>setApplying(e.target.checked)}/> Aplicando</label>
             <label>
               <input
                 type="checkbox"
@@ -214,8 +225,7 @@ export default function Chronoscope(props: Props) {
             </label>
           </div>
           <div className="instrument-scroll aspect-list">
-            {props.aspects
-              .filter((aspect) => !tight || aspect.orb <= 1)
+            {filtered
               .map((aspect) => (
                 <button
                   className="astro-row"
@@ -237,19 +247,40 @@ export default function Chronoscope(props: Props) {
                     </strong>
                     <small>
                       {aspectName(aspect.type)} ·{" "}
-                      {aspect.applying ? "aplicando" : "separando"}
+                      {aspect.phase==="exact"?"exacto":aspect.phase==="stationary"?"estacionario":aspect.applying ? "aplicando" : "separando"}
                     </small>
                   </span>
                   <span className="numeric">{aspect.orb.toFixed(2)}°</span>
                 </button>
               ))}
-            {tight && !props.aspects.some((aspect) => aspect.orb <= 1) && (
+            {!filtered.length && !!props.aspects.length && (
               <p className="instrument-empty">
-                Sin contactos de hasta 1°. Ampliá el filtro para ver los demás.
+                No hay contactos con esos filtros. Desmarcá una opción para ampliar la lista.
               </p>
             )}
           </div>
         </>
+      ) : view==="moon" ? (
+        <div className="instrument-scroll moon-cycle">
+          {props.moon ? <>
+            <div className="moon-phase">
+              <MoonDisc angle={props.moon.elongation}/>
+              <div><small>FASE DEL VISOR</small><h3>{props.moon.phase}</h3>
+              <p>Arco lunar {props.moon.elongation.toFixed(1)}°</p></div>
+            </div>
+            <p>Próximas fases · Hora de Argentina</p>
+            {props.moon.upcoming.map(item=><button key={item.date} className="insight-row moon-date" onClick={()=>{
+              props.onDate(item.date);
+              props.onSuggest("Exploremos la fase "+item.phase.toLowerCase()+" en "+item.sign+" del "+artTime(item.date)+" ART y sus contactos con mi carta.");
+            }}>
+              <MoonDisc angle={item.angle}/>
+              <span><strong>{item.phase} · {item.sign}</strong>
+                <small>{artTime(item.date)} · {formatDegree(item.signDegree)}</small></span>
+              <span>↗</span>
+            </button>)}
+            <p>{props.moon.upcoming.length ? "Tocá una fase para ubicarla en el visor y preparar tu pregunta." : "El visor llega hasta diciembre de 2100."}</p>
+          </> : <p>{props.skyError || "Calculando fases…"}</p>}
+        </div>
       ) : view === "positions" ? (
         <div className="instrument-scroll position-list">
           {props.transits.map((planet) => (
@@ -257,16 +288,7 @@ export default function Chronoscope(props: Props) {
               key={planet.name}
               className="astro-row"
               onPointerEnter={() => props.onHover(planetName(planet.name))}
-              onClick={() => {
-                const aspect = props.aspects.find(
-                  (value) => value.transitingPlanet === planet.name,
-                );
-                if (aspect) props.onAspect(aspect);
-                else
-                  props.onHover(
-                    `${planetName(planet.name)} en ${signName(planet.sign)}`,
-                  );
-              }}
+              onClick={()=>props.onSuggest("Analicemos el tránsito de "+planetName(planet.name)+" en "+signName(planet.sign)+(planet.natalHouse?", casa "+planet.natalHouse:"")+" del "+artTime(props.date)+" ART y sus aspectos con mi carta.")}
             >
               <span className="planet-code">
                 {PLANET_GLYPHS[planet.name] + "\uFE0E"}
@@ -276,6 +298,7 @@ export default function Chronoscope(props: Props) {
                 <small>
                   {signName(planet.sign)} {formatDegree(planet.signDegree)}
                 </small>
+                <small>{planet.natalHouse?"Casa "+planet.natalHouse+" · ":""}{planet.speed?.toFixed(3)}°/día</small>
               </span>
               <span
                 className={planet.isRetrograde ? "retro-tag" : "direct-tag"}
@@ -292,15 +315,17 @@ export default function Chronoscope(props: Props) {
               INTERVALO
               <select
                 aria-label="Duración de la ventana"
-                value={days}
+                value={span}
                 onChange={(event) => setDays(Number(event.target.value))}
               >
                 <option value={7}>7 días</option>
                 <option value={30}>30 días</option>
-                <option value={90}>90 días</option>
-                <option value={365}>1 año</option>
-                {![7, 30, 90, 365].includes(days) && (
-                  <option value={days}>{days} días</option>
+                {lunar ? <option value={31}>31 días</option>: <>
+                  <option value={90}>90 días</option>
+                  <option value={365}>1 año</option>
+                </>}
+                {![7, 30, 90, 365,...(lunar?[31]:[])].includes(span) && (
+                  <option value={span}>{span} días</option>
                 )}
               </select>
             </label>
@@ -313,7 +338,7 @@ export default function Chronoscope(props: Props) {
               >
                 <option value="slow">Lentos · Júpiter a Plutón</option>
                 <option value="personal">Sol, Mercurio, Venus, Marte</option>
-                <option value="moon">Luna · hasta 30 días</option>
+                <option value="moon">Luna · hasta 31 días</option>
                 {planetSet === "custom" && (
                   <option value="custom">Selección del resultado</option>
                 )}
@@ -324,7 +349,7 @@ export default function Chronoscope(props: Props) {
               disabled={props.loading}
               onClick={() =>
                 props.onForecast(
-                  searchPlanets.includes("Moon") ? Math.min(days, 30) : days,
+                  span,
                   searchPlanets,
                 )
               }
@@ -360,7 +385,20 @@ export default function Chronoscope(props: Props) {
               <p className="forecast-scope">
                 {props.forecast.planets?.map(planetName).join(" · ")}
               </p>
-              <div className="instrument-scroll event-list">
+              {props.forecast.changes && <div className="forecast-tabs">
+                <button aria-pressed={!changes} onClick={()=>setChanges(false)}>Contactos</button>
+                <button aria-pressed={changes} onClick={()=>setChanges(true)}>Cambios · {props.forecast.changes.length}</button>
+              </div>}
+              {changes && props.forecast.changes ? <div className="instrument-scroll event-list">
+                {!props.forecast.changes.length && <p className="instrument-empty">Sin cambios de signo ni de dirección en este intervalo.</p>}
+                {props.forecast.changes.map(c=>{
+                  const title=planetName(c.planet)+(c.kind==="station"?(c.retrograde?" inicia retrogradación":" vuelve directo")+" en ":
+                    (c.retrograde?" retrocede a ":" entra en "))+c.sign;
+                  return <button key={c.planet+c.date} className="insight-row" onClick={()=>{
+                    props.onDate(c.date);props.onSuggest(title+" el "+artTime(c.date)+" ART. ¿Qué cambia respecto de mi carta?");
+                  }}><strong>{title}</strong><small>{artTime(c.date)} ART ↗</small></button>;
+                })}
+              </div> : <div className="instrument-scroll event-list">
                 {props.forecast.events.map((event) => (
                   <button
                     className="event-row"
@@ -405,8 +443,8 @@ export default function Chronoscope(props: Props) {
                     ampliar la ventana o cambiar los planetas.
                   </p>
                 )}
-              </div>
-              {props.forecast.truncated && (
+              </div>}
+              {!changes && props.forecast.truncated && (
                 <p className="instrument-note">
                   Se muestran los primeros 100 contactos. Acotá el intervalo
                   para ver el resto.
@@ -441,4 +479,16 @@ export default function Chronoscope(props: Props) {
       </div>
     </aside>
   );
+}
+
+function artTime(date:string) {
+  return new Date(date).toLocaleString("es-AR",{timeZone:"Etc/GMT+3",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+}
+function MoonDisc({angle}:{angle:number}) {
+  const edge=Math.cos(angle*Math.PI/180);
+  const side=angle<=180?1:0;
+  return <svg className="moon-disc" viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="24" cy="24" r="21" fill="#29223e" stroke="currentColor"/>
+    <path d={`M24 4A20 20 0 0 ${side} 24 44 A${Math.abs(20*edge)} 20 0 0 ${edge<0?side:1-side} 24 4Z`} fill="#ffe69c"/>
+  </svg>;
 }

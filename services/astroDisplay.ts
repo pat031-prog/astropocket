@@ -50,7 +50,7 @@ const PLANETS: Record<string, string> = {
   Saturn: "Saturno",
   Uranus: "Urano",
   Neptune: "Neptuno",
-  Pluto: "Plutón",
+  Pluto: "Plutón", Pluton: "Plutón",
   Asc: "Ascendente", MC: "Medio Cielo",
   NodoN: "Nodo norte",
 };
@@ -85,7 +85,7 @@ export const MODES: { id: TraditionMode; name: string; description: string }[] =
     {
       id: "HELLENISTIC",
       name: "Helenística",
-      description: "Una lectura desde la tradición clásica.",
+      description: "Signos enteros, regentes, secta y lotes cuando se conoce la hora.",
     },
     {
       id: "VEDIC",

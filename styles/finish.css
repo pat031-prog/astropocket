@@ -20,7 +20,7 @@
 }
 .astropocket[data-theme="garden"] { --quiet:#506049; --line:#a2b29a; --green:#23563e; --key:#285c46; --on-key:#fffef1; }
 .astropocket[data-theme="observatory"] { --quiet:#b3b3a3; --line:#555448; --round:6px; }
-.astropocket[data-theme="bloom"] {
+.astropocket[data-theme="bloom"][data-light="light"] {
   color-scheme:light;
   --void:#a8d6f6; --panel:#fff9e9; --surface:#f9eed0; --raised:#ffdf8c; --input:#fffdf6;
   --line:#c7b595; --faint:#e8dcc1; --muted:#53493e; --quiet:#645745; --purple:#18573e;
@@ -146,49 +146,49 @@
 }
 
 /* Club Floral keeps the instrument geometry with enamel, stitched edges and a summer sky. */
-.astropocket[data-theme="bloom"] :is(.console-masthead,.gate-brand) {
+.astropocket[data-theme="bloom"][data-light="light"] :is(.console-masthead,.gate-brand) {
   border:0; position:relative; color:var(--strong);
   background:linear-gradient(to right,#1c5d42 0 32%,#fff1b3 32% 54%,#ff99b4 54% 76%,#3057a4 76%) left bottom / 100% 4px no-repeat;
 }
-.astropocket[data-theme="bloom"] :is(.gate-brand>span,.brand-mark) {
+.astropocket[data-theme="bloom"][data-light="light"] :is(.gate-brand>span,.brand-mark) {
   position:relative; display:inline-grid; place-items:center; color:#174c35; width:38px; height:38px; font:30px/1 "Segoe UI",sans-serif;
   background:#ffda60; border:1.5px solid #67462e; border-radius:50%; box-shadow:2px 2px 0 #5f402e;
 }
-.astropocket[data-theme="bloom"] :is(.brand small,.gate-brand small,.console-bottom,.console-bottom a,.masthead-frequency,.masthead-controls time small,.sound-toggle,.mobile-navigation button:not(.selected)) { color:#3d3833; }
-.astropocket[data-theme="bloom"] :is(.gate-form,.console-panel,.console-dialog) { box-shadow:inset 0 0 0 3px #fffef0,0 4px 0 #684c39,0 9px 22px #3e5e7742; border:1.5px solid #593a2b; }
-.astropocket[data-theme="bloom"] .module-heading { background:#ffe48c; border-color:var(--rim); color:#543825; }
-.astropocket[data-theme="bloom"] .soul-panel>.module-heading { background:#ffb3c4; }
-.astropocket[data-theme="bloom"] .sky-panel>.module-heading { background:#b9e3bb; }
-.astropocket[data-theme="bloom"] .module-heading :is(button,span) { color:#3c3025; }
-.astropocket[data-theme="bloom"] .module-heading .solo-toggle { color:#134734!important; }
-.astropocket[data-theme="bloom"] :is(.starter-commands button,.star-button,.receiver-strip button,.pilot-identity>.birth-open,.theme-card,.nova-design,.nova-signal button,.nova-signal,.gate-brand select) { border:1.5px solid var(--rim); box-shadow:0 3px 0 #624334; border-radius:12px; }
-.astropocket[data-theme="bloom"] .receiver-strip button { background:#fff4d8; color:#3d281a; }
-.astropocket[data-theme="bloom"] .receiver-strip button:nth-child(even) { background:#e1f0cd; }
-.astropocket[data-theme="bloom"] .receiver-strip button[aria-pressed="true"],.astropocket[data-theme="bloom"] .nova-design[aria-pressed="true"] { background:#ffb2c6; color:#402319; box-shadow:0 4px 0 #63462d,inset 0 0 0 2px #fff9e9; }
-.astropocket[data-theme="bloom"] .receiver-strip button[aria-pressed="true"] { translate:0 -4px; }
-.astropocket[data-theme="bloom"] .gate-form { background:linear-gradient(110deg,#fffbee,#fff6dd); }
-.astropocket[data-theme="bloom"] .gate-coordinate,.astropocket[data-theme="bloom"] .receiver-info p { color:#183c50; }
-.astropocket[data-theme="bloom"] .gate-coordinate { font-size:11px; font-weight:600; }
-.astropocket[data-theme="bloom"] :is(.gate-bottom,.gate-bottom a) { color:#233942; }
-.astropocket[data-theme="bloom"] .receiver-name h1 { color:#144f38; text-shadow:2px 2px #fff2b9; }
-.astropocket[data-theme="bloom"] :is(.gate-form,.terminal-welcome,.appearance-intro,.nova-exhibit,.pilot-identity) :is(h1,h2) { color:#205336; }
-.astropocket[data-theme="bloom"] :is(.starter-commands button:nth-child(1),.star-button) { background:#ffe38a; }
-.astropocket[data-theme="bloom"] .starter-commands button:nth-child(2) { background:#bce5cb; }
-.astropocket[data-theme="bloom"] .starter-commands button:nth-child(3) { background:#ffc4d2; }
-.astropocket[data-theme="bloom"] :is(.starter-commands button,.star-button,.star-button span) { color:#3d3025; }
-.astropocket[data-theme="bloom"] .starter-commands { gap:11px; }
-.astropocket[data-theme="bloom"] .mobile-navigation button.selected { color:var(--strong); background:#ffdf8d; border-radius:12px 12px 0 0; }
-.astropocket[data-theme="bloom"] .channel-context { background:#fff5d9; }
-.astropocket[data-theme="bloom"] .terminal-composer { background:linear-gradient(100deg,#ffdf96,#ffd7c0); border-color:var(--rim); }
-.astropocket[data-theme="bloom"] .terminal-composer .composer-foot { color:#4c392e; }
-.astropocket[data-theme="bloom"] .transmit-button:disabled { background:#fff1cc; opacity:1; color:#6b5544; }
-.astropocket[data-theme="bloom"] .transmission.user { border-color:var(--rim); box-shadow:0 2px 0 var(--rim); }
-.astropocket[data-theme="bloom"] .status-dot.ready { background:#145234; box-shadow:none; }
-.astropocket[data-theme="bloom"] .terminal-welcome h1 { text-shadow:1px 2px #ffdc8e; }
-.astropocket[data-theme="bloom"] .gate-nova .nova-scene { border:2px solid var(--rim); box-shadow:0 4px 0 var(--rim),0 0 0 5px var(--panel),0 3px 0 6px var(--rim); border-radius:34px; }
-.astropocket[data-theme="bloom"] .nova-scene { border-color:var(--rim); }
-.astropocket[data-theme="bloom"] .scene-bloom { display:block; }
-.astropocket[data-theme="bloom"] .astro-wheel { background:radial-gradient(circle,#fff9e9 40%,#ffeeb6 65%,#fff9e9 67%); }
+.astropocket[data-theme="bloom"][data-light="light"] :is(.brand small,.gate-brand small,.console-bottom,.console-bottom a,.masthead-frequency,.masthead-controls time small,.sound-toggle,.mobile-navigation button:not(.selected)) { color:#3d3833; }
+.astropocket[data-theme="bloom"][data-light="light"] :is(.gate-form,.console-panel,.console-dialog) { box-shadow:inset 0 0 0 3px #fffef0,0 4px 0 #684c39,0 9px 22px #3e5e7742; border:1.5px solid #593a2b; }
+.astropocket[data-theme="bloom"][data-light="light"] .module-heading { background:#ffe48c; border-color:var(--rim); color:#543825; }
+.astropocket[data-theme="bloom"][data-light="light"] .soul-panel>.module-heading { background:#ffb3c4; }
+.astropocket[data-theme="bloom"][data-light="light"] .sky-panel>.module-heading { background:#b9e3bb; }
+.astropocket[data-theme="bloom"][data-light="light"] .module-heading :is(button,span) { color:#3c3025; }
+.astropocket[data-theme="bloom"][data-light="light"] .module-heading .solo-toggle { color:#134734!important; }
+.astropocket[data-theme="bloom"][data-light="light"] :is(.starter-commands button,.star-button,.receiver-strip button,.pilot-identity>.birth-open,.theme-card,.nova-design,.nova-signal button,.nova-signal,.gate-brand select) { border:1.5px solid var(--rim); box-shadow:0 3px 0 #624334; border-radius:12px; }
+.astropocket[data-theme="bloom"][data-light="light"] .receiver-strip button { background:#fff4d8; color:#3d281a; }
+.astropocket[data-theme="bloom"][data-light="light"] .receiver-strip button:nth-child(even) { background:#e1f0cd; }
+.astropocket[data-theme="bloom"][data-light="light"] .receiver-strip button[aria-pressed="true"],.astropocket[data-theme="bloom"][data-light="light"] .nova-design[aria-pressed="true"] { background:#ffb2c6; color:#402319; box-shadow:0 4px 0 #63462d,inset 0 0 0 2px #fff9e9; }
+.astropocket[data-theme="bloom"][data-light="light"] .receiver-strip button[aria-pressed="true"] { translate:0 -4px; }
+.astropocket[data-theme="bloom"][data-light="light"] .gate-form { background:linear-gradient(110deg,#fffbee,#fff6dd); }
+.astropocket[data-theme="bloom"][data-light="light"] .gate-coordinate,.astropocket[data-theme="bloom"][data-light="light"] .receiver-info p { color:#183c50; }
+.astropocket[data-theme="bloom"][data-light="light"] .gate-coordinate { font-size:11px; font-weight:600; }
+.astropocket[data-theme="bloom"][data-light="light"] :is(.gate-bottom,.gate-bottom a) { color:#233942; }
+.astropocket[data-theme="bloom"][data-light="light"] .receiver-name h1 { color:#144f38; text-shadow:2px 2px #fff2b9; }
+.astropocket[data-theme="bloom"][data-light="light"] :is(.gate-form,.terminal-welcome,.appearance-intro,.nova-exhibit,.pilot-identity) :is(h1,h2) { color:#205336; }
+.astropocket[data-theme="bloom"][data-light="light"] :is(.starter-commands button:nth-child(1),.star-button) { background:#ffe38a; }
+.astropocket[data-theme="bloom"][data-light="light"] .starter-commands button:nth-child(2) { background:#bce5cb; }
+.astropocket[data-theme="bloom"][data-light="light"] .starter-commands button:nth-child(3) { background:#ffc4d2; }
+.astropocket[data-theme="bloom"][data-light="light"] :is(.starter-commands button,.star-button,.star-button span) { color:#3d3025; }
+.astropocket[data-theme="bloom"][data-light="light"] .starter-commands { gap:11px; }
+.astropocket[data-theme="bloom"][data-light="light"] .mobile-navigation button.selected { color:var(--strong); background:#ffdf8d; border-radius:12px 12px 0 0; }
+.astropocket[data-theme="bloom"][data-light="light"] .channel-context { background:#fff5d9; }
+.astropocket[data-theme="bloom"][data-light="light"] .terminal-composer { background:linear-gradient(100deg,#ffdf96,#ffd7c0); border-color:var(--rim); }
+.astropocket[data-theme="bloom"][data-light="light"] .terminal-composer .composer-foot { color:#4c392e; }
+.astropocket[data-theme="bloom"][data-light="light"] .transmit-button:disabled { background:#fff1cc; opacity:1; color:#6b5544; }
+.astropocket[data-theme="bloom"][data-light="light"] .transmission.user { border-color:var(--rim); box-shadow:0 2px 0 var(--rim); }
+.astropocket[data-theme="bloom"][data-light="light"] .status-dot.ready { background:#145234; box-shadow:none; }
+.astropocket[data-theme="bloom"][data-light="light"] .terminal-welcome h1 { text-shadow:1px 2px #ffdc8e; }
+.astropocket[data-theme="bloom"][data-light="light"] .gate-nova .nova-scene { border:2px solid var(--rim); box-shadow:0 4px 0 var(--rim),0 0 0 5px var(--panel),0 3px 0 6px var(--rim); border-radius:34px; }
+.astropocket[data-theme="bloom"][data-light="light"] .nova-scene { border-color:var(--rim); }
+.astropocket[data-theme="bloom"][data-light="light"] .scene-bloom { display:block; }
+.astropocket[data-theme="bloom"][data-light="light"] .astro-wheel { background:radial-gradient(circle,#fff9e9 40%,#ffeeb6 65%,#fff9e9 67%); }
 
 /* Small, purposeful transitions. Nothing animates on each streamed token. */
 @media(hover:hover) {
@@ -318,8 +318,8 @@
   .astropocket .gate-world { grid-template-columns:40% minmax(0,1fr); gap:8px 13px; }
   .gate-nova { aspect-ratio:auto; height:116px; margin:7px 0 5px; }
   .gate-nova .nova-actor { scale:.69; }
-  .gate-nova .nova-scene,.astropocket[data-theme="bloom"] .gate-nova .nova-scene { border-radius:14px; }
-  .astropocket[data-theme="bloom"] .gate-nova .nova-scene { box-shadow:0 3px 0 var(--rim); }
+  .gate-nova .nova-scene,.astropocket[data-theme="bloom"][data-light="light"] .gate-nova .nova-scene { border-radius:14px; }
+  .astropocket[data-theme="bloom"][data-light="light"] .gate-nova .nova-scene { box-shadow:0 3px 0 var(--rim); }
   .receiver-name { gap:6px; flex-wrap:wrap; }
   .receiver-name h1 { font-size:31px; }
   .receiver-info .star-button { padding-inline:7px; font-size:12px; }
@@ -355,7 +355,7 @@
 }
 @media(max-width:380px) {
   .astropocket .gate-brand { font-size:21px; }
-  .astropocket[data-theme="bloom"] .brand-mark { display:none; }
+  .astropocket[data-theme="bloom"][data-light="light"] .brand-mark { display:none; }
   .astropocket .nova-station:has(.nova-scene) .nova-actor { scale:.64; }
   .astropocket .nova-actions button { font-size:8px; }
   .astropocket .channel-heading .solo-toggle span { display:none; }

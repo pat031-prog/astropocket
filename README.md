@@ -1,8 +1,8 @@
 # AstroPocket
 
-Demo: https://astropocket.vercel.app
+[Abrir la demo de AstroPocket](https://astropocket-nu.vercel.app)
 
-Actualización DeepInfra lista en este repositorio. La publicación de esta revisión requiere reautorizar el acceso al proyecto existente de Vercel; el dominio sigue sirviendo la revisión anterior hasta entonces.
+Al entrar por primera vez, elegí tu modelo de DeepInfra e ingresá tu clave. La guía te acompaña para crear tu carta y empezar a conversar. Si venís de otro dominio, los datos locales no se transfieren automáticamente.
 
 Consola personal de astrología con Nova / UNIT-09. Retoma la identidad de la v9.6: terminal violeta y cian, carta natal, instrumental del cielo y el robot original como compañero.
 
@@ -46,6 +46,10 @@ Las posiciones y las búsquedas manuales funcionan sin IA. La conversación env�
 
 ## Usar la consola
 
+- **Lectura helenística** trabaja con casas de signo entero, regencias tradicionales y secta diurna o nocturna. En Carta → Claves podés consultar los lotes de Fortuna y Espíritu cuando hay hora conocida y la secta está definida. Si tu carta guardada es anterior a esta versión, revisá y recalculá el nacimiento para obtener la secta.
+- **Cielo** muestra las próximas fases principales de la Luna. La búsqueda de tránsitos distingue contactos que se acercan o se separan, cambios de signo y estaciones.
+- **Lectura y navegación** incluye una búsqueda en la conversación y un acceso a la última pregunta. Cada uno de los cuatro temas cuenta con modo claro y oscuro.
+
 - **Soulfile / Carta:** permite conservar las posiciones heredadas o calcular una carta con fecha, hora y ciudad de nacimiento. Incluye búsqueda local de ciudades, cambios históricos de zona horaria, Placidus/signos enteros/casas iguales, rueda ampliada y tabla de posiciones. Si no se conoce la hora, no se generan Ascendente ni casas.
 - **Nova:** conversación con historial local, transmisión de texto, detener, reintentar y exportar TXT. **Nueva** conserva la conversación anterior; **Retomar** permite recuperarla cuando el canal está vacío.
 - **Cronoscopio / Cielo:** escribir fecha y hora en UTC−03 fijo (ART) y pulsar **IR**. **Ahora** vuelve al cielo actual. Mapa, posiciones, aspectos y filtro de orbe.
@@ -59,11 +63,11 @@ Las posiciones y las búsquedas manuales funcionan sin IA. La conversación env�
 - **Llevar mi carta:** desde Carta, un enlace personal permite precargar el mismo nacimiento en otro dispositivo y recalcularlo allí. Contiene fecha, hora y lugar, sin clave ni conversaciones. Los datos viajan en el fragmento del enlace y no en la petición HTTP. Compartilo sólo con quien quieras que vea ese nacimiento. No sincroniza cambios posteriores.
 - **Lectura:** tres tamaños, modo tranquilo para pausar movimiento continuo, compositor que crece al escribir y posición estable mientras llega la respuesta. «Ir al final» permite avanzar voluntariamente. El borrador también se guarda localmente. Los datos técnicos quedan desplegables.
 - **Nova como personaje:** mirada hacia el cursor, saludo al tocar, arrastre con recuperación, escucha, escaneo, habla, reconocimiento y sueño por inactividad. Sonido voluntario, apagado al abrir. Respeta movimiento reducido.
-- **Escuchar lectura:** disponible debajo de cada respuesta terminada. Kokoro genera audio neuronal en español en el servidor de AstroPocket, con pronunciación de eSpeak NG. Dora y Alex se eligen en Taller → La lectura. Permite pausar, reanudar y detener. El servidor prepara pesos públicos en su primera lectura y puede reutilizarlos mientras siga activo. El texto de la lectura elegida se envía al servidor para convertirlo en audio, sin otro proveedor de voz. No necesita otra clave ni reproduce automáticamente.
+- **Escuchar lectura** permite pausar, reanudar y detener. Elegí la voz en Estilo → La lectura. Río solicita una voz rioplatense a [Qwen3 TTS VoiceDesign en DeepInfra](https://deepinfra.com/Qwen/Qwen3-TTS-VoiceDesign/api). Al reproducir o probar la voz se envía el texto al proveedor y se usa el saldo de tu clave. Dora y Alex usan Kokoro en el servidor de AstroPocket. La primera síntesis con Kokoro descarga pesos públicos.
 
 Carta, historial, fecha y último intervalo quedan en el almacenamiento de este navegador. No hay cuenta ni sincronización entre dispositivos. Las lecturas guardan su fecha e intervalo consultados.
 
-El presupuesto de Claude contempla razonamiento y texto. Una frase previa a las herramientas no cuenta como lectura completada: se comprueba el cierre real, y si falta se intenta una única finalización sin nuevas herramientas usando los resultados obtenidos. Las interrupciones voluntarias no disparan ese intento. Las pruebas de regresión no hacen llamadas pagas.
+El presupuesto de generación contempla razonamiento y texto. Una frase previa a las herramientas no cuenta como lectura completada: se comprueba el cierre real, y si falta se intenta una única finalización sin nuevas herramientas usando los resultados obtenidos. Las interrupciones voluntarias no disparan ese intento. Las pruebas de regresión no hacen llamadas pagas.
 
 ## Cálculos y límites
 
@@ -95,5 +99,3 @@ La investigación estética y de comportamiento está en `IDENTIDAD-Y-REFERENCIA
 `vercel.json` define el build Vite y una función Node compartida para `/api/*`, con efemérides y ciudades incluidas. `.vercelignore` excluye claves, pruebas, capturas y archivos privados de trabajo. La demo no incluye una clave del dueño: cada visitante conecta DeepInfra. Ver `DEPLOY-VERCEL.md`.
 
 AstroPocket se publica bajo **GNU AGPL v3 o posterior**, por decisión del titular del proyecto. El código correspondiente está en [github.com/pat031-prog/astropocket](https://github.com/pat031-prog/astropocket) y se ofrece desde la app. `LICENSE`, `THIRD-PARTY-NOTICES.md` y `FUENTES-Y-LICENCIAS.md` documentan las condiciones y créditos de las dependencias.
-
-

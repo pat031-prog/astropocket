@@ -1,15 +1,18 @@
-import { createSwissEph, Body, type SwissEph } from "@kuntay/swisseph";
+import { createSwissEph, houseOf, Body, type SwissEph } from "@kuntay/swisseph";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import {
   BODIES,
   calculateAspects,
+  normalizeAngle,
+  signedAngle,
+  refineCrossing,
   searchContacts as findCrossings,
   validDate,
 } from "../services/astroMath.js";
 import { SIGNS } from "../services/astroDisplay.js";
-import type { NatalChart, TransitPlanet } from "../types";
+import type { MoonCycle, NatalChart, TransitPlanet } from "../types";
 
 export const ENGINE = {
   name: "Swiss Ephemeris",
@@ -71,7 +74,36 @@ function position(swe: SwissEph, name: string, date: Date) {
     );
   return value;
 }
-export async function snapshot(date: string, natal: NatalChart) {
+// Primary phases are roots of the apparent Moon − Sun longitude difference.
+// https://aa.usno.navy.mil/faq/moon_phases
+function lunarCycle(swe:SwissEph, instant:Date, elongation:number):MoonCycle {
+  const phases = ["Luna nueva","Creciente","Cuarto creciente","Gibosa creciente",
+    "Luna llena","Gibosa menguante","Cuarto menguante","Menguante"];
+  const upcoming: MoonCycle["upcoming"] = [];
+  const separation = (t:number) => {
+    const d = new Date(t);
+    return normalizeAngle(position(swe,"Moon",d).longitude-position(swe,"Sun",d).longitude);
+  };
+  let a = instant.getTime(), previous = elongation;
+  const end = Math.min(Date.UTC(2101,0,1)-1, a+34*86400000);
+  while (a<end && upcoming.length<4) {
+    const b = Math.min(a+2*86400000,end);
+    const next = separation(b);
+    if (Math.floor(previous/90)!==Math.floor(next/90)) {
+      const angle = Math.floor(next/90)*90;
+      const time = refineCrossing(a,b,t=>signedAngle(separation(t)-angle));
+      const d = new Date(time);
+      const lon = position(swe,"Moon",d).longitude;
+      upcoming.push({date:d.toISOString(),phase:phases[angle/45],angle,
+        sign:SIGNS[Math.floor(lon/30)],signDegree:lon%30});
+    }
+    previous=next;
+    a=b;
+  }
+  return {elongation, phase:phases[Math.round(elongation/45)%8], upcoming};
+}
+
+export async function snapshot(date: string, natal: NatalChart, cusps?: number[] | null) {
   const swe = await getEphemeris();
   const instant = validDate(date);
   const transits: TransitPlanet[] = BODIES.map((name) => {
@@ -83,6 +115,7 @@ export async function snapshot(date: string, natal: NatalChart) {
       signDegree: value.longitude % 30,
       isRetrograde: value.longitudeSpeed < 0,
       speed: value.longitudeSpeed,
+      ...(cusps?.length === 12 ? {natalHouse:houseOf(value.longitude,cusps)} : {}),
     };
   });
   return {
@@ -90,9 +123,9 @@ export async function snapshot(date: string, natal: NatalChart) {
     engine: ENGINE,
     transits,
     aspects: calculateAspects(transits, natal),
+    moon: lunarCycle(swe,instant,normalizeAngle(transits[1].longitude-transits[0].longitude)),
     limitations: [
-      "Carta natal con posiciones aportadas por el usuario; la carta heredada requiere verificar sus datos.",
-      "Las casas natales sólo se interpretan cuando se hayan calculado con nacimiento y ubicación.",
+      ...(cusps?.length === 12 ? [] : ["Sin cúspides natales verificadas. No inferir casas de tránsito."]),
     ],
   };
 }
@@ -104,13 +137,22 @@ export async function searchTransits(
   signal?: AbortSignal,
 ) {
   const swe = await getEphemeris();
+  // Each sample asks for longitude and instantaneous velocity at the same instant.
+  let latest: { planet:string; time:number; value:ReturnType<typeof position> } | undefined;
+  function read(planet:string,date:Date) {
+    const time=date.getTime();
+    if (!latest || latest.planet!==planet || latest.time!==time)
+      latest={planet,time,value:position(swe,planet,date)};
+    return latest.value;
+  }
   return findCrossings(
     natal,
     from,
     to,
     planets,
     signal,
-    (name, date) => position(swe, name, date).longitude,
+    (name, date) => read(name,date).longitude,
+    (name, date) => read(name,date).longitudeSpeed,
   );
 }
 export async function housesAt(

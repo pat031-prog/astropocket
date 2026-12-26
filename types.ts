@@ -27,6 +27,7 @@ export interface NatalProfile {
   cusps: number[] | null;
   ascendant?: number;
   midheaven?: number;
+  sect?: {sect:"day"|"night"; sunElevation:number; borderline:boolean};
   warning?: string;
   engine: string;
 }
@@ -42,6 +43,7 @@ export interface TransitPlanet {
   signDegree: number; // 0-30
   isRetrograde: boolean;
   speed?: number;
+  natalHouse?: number;
 }
 
 export interface Aspect {
@@ -52,6 +54,7 @@ export interface Aspect {
   nature: "Hard" | "Soft" | "Neutral";
   angleDiff: number;
   applying?: boolean;
+  phase?: "applying" | "separating" | "exact" | "stationary";
 }
 
 export type TraditionMode =
@@ -74,9 +77,16 @@ export interface ChatMessage {
   tools?: string[];
   error?: boolean;
   inProgress?: boolean;
+  saved?: boolean;
   contextRange?: { from: string; to: string };
   engine?: string;
   natalSource?: string;
+}
+
+export interface MoonCycle {
+  elongation: number;
+  phase: string;
+  upcoming: { date: string; phase: string; angle: number; sign: string; signDegree: number }[];
 }
 
 export interface SkySnapshot {
@@ -89,6 +99,7 @@ export interface SkySnapshot {
   };
   transits: TransitPlanet[];
   aspects: Aspect[];
+  moon?: MoonCycle;
 }
 
 export interface TransitEvent {
@@ -101,6 +112,14 @@ export interface TransitEvent {
   retrograde: boolean;
   orb: number;
 }
+export interface SkyChange {
+  date: string;
+  planet: string;
+  kind: "station" | "ingress";
+  sign: string;
+  retrograde: boolean;
+  longitude: number;
+}
 export interface TransitSearch {
   from: string;
   to: string;
@@ -108,6 +127,7 @@ export interface TransitSearch {
   events: TransitEvent[];
   total: number;
   truncated: boolean;
+  changes?: SkyChange[];
 }
 
 export interface SoulfileMetadata {

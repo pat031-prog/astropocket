@@ -85,7 +85,12 @@ export default function NovaCollection({ current, onChoose, dialog, appearance, 
           </div>}
           </div>
         </div> : panel === "theme" ? <>
-          <div className="appearance-intro"><span>CAMBIÁ DE ATMÓSFERA</span><h2>Tu pequeña estación.</h2><p>Probá un tema. Cambian los paneles, las cartas y la conversación.</p></div>
+          <div className="appearance-intro lighting"><h2>Tu consola</h2>
+            <div className="light-pair" role="group" aria-label="Iluminación">
+              {(["light","dark"] as const).map(light=><button key={light} aria-pressed={appearance.light===light}
+                onClick={()=>onAppearance({...appearance,light})}>{light==="light"?"☀︎ Claro":"☾ Oscuro"}</button>)}
+            </div>
+          </div>
           <div className="theme-options" role="radiogroup" aria-label="Tema de la consola">
             {THEMES.map(theme => <label key={theme.id} className={`theme-card preview-${theme.id}`} data-selected={appearance.theme === theme.id}>
               <input type="radio" name="console-theme" aria-label={theme.name} checked={appearance.theme === theme.id} onChange={() => onAppearance({ ...appearance, theme: theme.id })} />

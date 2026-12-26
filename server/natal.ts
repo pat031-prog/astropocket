@@ -121,6 +121,8 @@ export async function calculateNatal(
       birth: input,
       instant,
       cusps: houses?.cusps || null,
+      ...(input.timeKnown ? {sect:swe.sect(date.getTime()/86400000+2440587.5,
+        input.place.latitude,input.place.longitude)} : {}),
       ...(houses
         ? { ascendant: houses.ascendant, midheaven: houses.midheaven }
         : {}),

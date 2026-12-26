@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import type { NatalChart, NatalProfile } from "../types";
+import type { NatalChart, NatalProfile, TraditionMode } from "../types";
+import { hellenistic } from "../services/tradition";
+import { natalAspects } from "../services/astroMath";
+import { aspectName } from "../services/astroDisplay";
 import { PLANET_GLYPHS } from "../constants";
 import { formatDegree, planetName, SIGNS } from "../services/astroDisplay";
 import AstroWheel from "./AstroWheel";
@@ -12,6 +15,7 @@ export default function Soulfile({
   onSave,
   onChoose,
   profile,
+  mode, cusps, onMode,
   example = false,
 }: {
   natal: NatalChart;
@@ -19,12 +23,21 @@ export default function Soulfile({
   onSave: (name: string, natal: NatalChart, profile?: NatalProfile) => void;
   onChoose: (text: string) => void;
   profile?: NatalProfile | null;
+  mode:TraditionMode;
+  cusps:number[]|null;
+  onMode:(mode:TraditionMode)=>void;
   example?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const birthDialog = useRef<HTMLDialogElement>(null);
   const chartDialog = useRef<HTMLDialogElement>(null);
-  const [view, setView] = useState<"wheel" | "positions">("wheel");
+  const [view, setView] = useState<"wheel" | "positions" | "keys">("wheel");
+  const [guide,setGuide]=useState(()=>{
+    try {return example && !localStorage.getItem("astropocket.welcome.v1") && !localStorage.getItem("astropocket.console.v2");}
+    catch {return example;}
+  });
+  const keys = React.useMemo(()=>cusps ? hellenistic(natal,profile?.sect) : null,[natal,cusps,profile]);
+  const contacts = React.useMemo(()=>natalAspects(natal),[natal]);
   const [draft, setDraft] = useState(natal);
   const [draftName, setDraftName] = useState(name);
   const [imported] = useState(() => {
@@ -34,9 +47,10 @@ export default function Soulfile({
   const [importDone, setImportDone] = useState(false);
   const [copied, setCopied] = useState(false);
   const personalLink = profile ? makeBirthLink(window.location.href, profile.birth) : "";
+  const [openOnEntry] = useState(() => Boolean(imported.birth || guide));
   useEffect(() => {
-    if (imported.birth) birthDialog.current?.showModal();
-  }, [imported]);
+    if (openOnEntry && !birthDialog.current?.open) birthDialog.current?.showModal();
+  }, [openOnEntry]);
   return (
     <><aside className="console-panel soul-panel">
       <div className="module-heading">
@@ -44,7 +58,7 @@ export default function Soulfile({
         <span>◈ NATAL</span>
       </div>
       <div className="pilot-identity">
-        <span className="pilot-code">PILOT DATA / PERSONAL ARCHIVE</span>
+        <span className="pilot-code">{cusps ? mode==="HELLENISTIC"||profile?.birth.houseSystem==="W" ? "CASAS · SIGNOS ENTEROS" : profile?.birth.houseSystem==="E" ? "CASAS IGUALES":"CASAS · PLACIDUS" : "ARCHIVO NATAL"}</span>
         <h2>{name}</h2>
         <span className={`chart-source ${profile ? "verified" : ""}`}>
           {example ? "◌ CARTA DE EJEMPLO" : profile
@@ -83,23 +97,49 @@ export default function Soulfile({
         >
           POSICIONES
         </button>
-        <button
-          aria-label="Ampliar carta natal"
-          onClick={() => chartDialog.current?.showModal()}
-        >
-          AMPLIAR ↗
-        </button>
+        <button aria-pressed={view==="keys"} className={view==="keys"?"selected":""}
+          onClick={()=>setView("keys")}>CLAVES</button>
       </div>
       {view === "wheel" && (
-        <div className="natal-wheel">
+        <button className="natal-wheel" aria-label="Ampliar carta natal" onClick={()=>chartDialog.current?.showModal()}>
           <AstroWheel
             natal
             natalChart={natal}
-            houseCusps={profile?.cusps || undefined}
+            houseCusps={cusps || undefined}
           />
-        </div>
+          <span className="expand-hint">Ampliar ↗</span>
+        </button>
       )}
-      <div className="natal-triad">
+      {view==="keys" && <div className="chart-insights instrument-scroll">
+        <h3>Claves natales</h3>
+        {mode!=="HELLENISTIC" && <button className="text-action" onClick={()=>onMode("HELLENISTIC")}>Activar lente helenística ↗</button>}
+        {keys && mode==="HELLENISTIC" ? <>
+          <p>Regente del Ascendente <strong>{planetName(keys.ascendantRuler)}</strong></p>
+          <p>{keys.sect ? keys.sect.borderline ? "Sol cerca del horizonte. La secta es incierta." :
+            (keys.sect.sect==="day"?"Carta diurna":"Carta nocturna")+" · altura del Sol "+keys.sect.sunElevation.toFixed(1)+"°" :
+            "Volvé a calcular la carta para conocer la secta."}</p>
+          {!keys.sect && <button className="text-action" onClick={()=>birthDialog.current?.showModal()}>Revisar nacimiento ↗</button>}
+          {keys.lots && Object.entries(keys.lots).map(([name,lot])=>
+            <button className="insight-row" key={name} onClick={()=>onChoose("¿Qué significa el lote de "+(name==="fortuna"?"Fortuna":"Espíritu")+" en mi carta helenística?")}>
+              <strong>{name==="fortuna"?"Fortuna":"Espíritu"} · Casa {lot.house}</strong>
+              <small>{lot.sign} {formatDegree(lot.degree)} · {planetName(lot.ruler)}</small>
+            </button>)}
+          <details><summary>12 casas por signos enteros</summary>
+            {keys.houses.map(h=><button key={h.house} className="insight-row"
+              onClick={()=>onChoose("Exploremos la casa "+h.house+" en "+h.sign+", su regente y cómo se relaciona con "+h.topic.toLowerCase()+".")}>
+              <strong>{h.house} · {h.sign} · {planetName(h.ruler)}</strong><small>{h.topic}</small>
+              {!!h.occupants.length && <small>{h.occupants.map(planetName).join(" · ")}</small>}
+            </button>)}
+          </details>
+        </> : !cusps && <p>Para ver las casas y los lotes hace falta una hora de nacimiento confirmada.</p>}
+        <h4>Aspectos por grado</h4>
+        {contacts.map(a=><button className="insight-row" key={a.transitingPlanet+a.natalPlanet}
+          onClick={()=>onChoose("¿Cómo interpreto la conexión natal entre "+planetName(a.transitingPlanet)+" y "+planetName(a.natalPlanet)+" por "+aspectName(a.type).toLowerCase()+"?")}>
+          <strong>{planetName(a.transitingPlanet)} · {planetName(a.natalPlanet)}</strong>
+          <small>{aspectName(a.type)} · orbe {a.orb.toFixed(2)}°</small>
+        </button>)}
+      </div>}
+      {view!=="keys" && <div className="natal-triad">
         {["Sol", "Luna", "Asc"].map(
           (key) =>
             natal[key] && (
@@ -117,13 +157,13 @@ export default function Soulfile({
               </button>
             ),
         )}
-      </div>
-      <div className={`list-heading ${view === "wheel" ? "chart-hidden" : ""}`}>
+      </div>}
+      <div className={`list-heading ${view !== "positions" ? "chart-hidden" : ""}`}>
         <span>POSICIONES GUARDADAS</span>
         <span>↓</span>
       </div>
       <div
-        className={`instrument-scroll natal-positions ${view === "wheel" ? "chart-hidden" : ""}`}
+        className={`instrument-scroll natal-positions ${view !== "positions" ? "chart-hidden" : ""}`}
       >
         {Object.entries(natal).map(([key, value]) => (
           <button
@@ -157,7 +197,7 @@ export default function Soulfile({
         </span>
         <p>
           {example ? "Este mapa es una muestra. Cargá tu nacimiento para que los tránsitos y las lecturas se refieran a tu carta." : profile
-            ? `${profile.birth.place.name} · ${profile.birth.date} · ${profile.birth.timeKnown ? profile.birth.time : "hora desconocida"} · ${profile.birth.timeZone}. ${profile.warning || "Casas " + { P: "Placidus", W: "por signos enteros", E: "iguales" }[profile.birth.houseSystem] + "."} Nodo ${profile.birth.nodeType === "mean" ? "medio" : "verdadero"}.`
+            ? `${profile.birth.place.name} · ${profile.birth.date} · ${profile.birth.timeKnown ? profile.birth.time : "hora desconocida"} · ${profile.birth.timeZone}. ${mode==="HELLENISTIC" && cusps ? "Casas por signos enteros." : profile.warning || "Casas " + { P: "Placidus", W: "por signos enteros", E: "iguales" }[profile.birth.houseSystem] + "."} Nodo ${profile.birth.nodeType === "mean" ? "medio" : "verdadero"}.`
             : "Estas posiciones venían del proyecto original. Calculá tu carta con nacimiento o verificá los grados con Astro-Seek."}
         </p>
         <a
@@ -282,7 +322,7 @@ export default function Soulfile({
           <AstroWheel
             natal
             natalChart={natal}
-            houseCusps={profile?.cusps || undefined}
+            houseCusps={cusps || undefined}
           />
         </div>
         <div className="chart-key">
@@ -308,6 +348,12 @@ export default function Soulfile({
     </aside>
       <BirthChartDialog
         dialog={birthDialog}
+        guide={guide && !imported.birth}
+        hellenistic={mode==="HELLENISTIC"}
+        onDismiss={()=>{
+          setGuide(false);
+          try {localStorage.setItem("astropocket.welcome.v1","done");}catch{}
+        }}
         profile={profile}
         initialBirth={!importDone ? imported.birth : null}
         onCalculated={(chart, nextProfile) => {

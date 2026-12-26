@@ -47,8 +47,8 @@ export default function SessionGate({ children }: { children: React.ReactNode })
     finally { setBusy(false); }
   }
   if (connected) return <>{children}{notice&&<div className="console-toast" role="status">{notice}</div>}</>;
-  if (loading) return <div className="astropocket gate-loading" data-theme={appearance.theme}><span className="nova-robot"><NovaShell /></span><p>Retomando la señal…</p></div>;
-  return <div className="astropocket session-gate" data-theme={appearance.theme} data-calm={appearance.calm}>
+  if (loading) return <div className="astropocket gate-loading" data-light={appearance.light} data-theme={appearance.theme}><span className="nova-robot"><NovaShell /></span><p>Retomando la señal…</p></div>;
+  return <div className="astropocket session-gate" data-theme={appearance.theme} data-light={appearance.light} data-calm={appearance.calm}>
     <header className="gate-brand"><span>✳</span> ASTROPOCKET <small>DEMO / PERSONAL ORBIT SYSTEM</small>
       <select aria-label="Tema de la consola" value={appearance.theme} onChange={event=>{
         const theme=THEMES.find(t=>t.id===event.target.value);
@@ -57,6 +57,11 @@ export default function SessionGate({ children }: { children: React.ReactNode })
         setAppearance(next);
         try {localStorage.setItem("astropocket.appearance.v1",JSON.stringify(next));} catch { /* Storage is optional. */ }
       }}>{THEMES.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
+      <button className="light-switch" aria-label={appearance.light==="dark"?"Usar modo claro":"Usar modo oscuro"} onClick={()=>{
+        const next={...appearance,light:appearance.light==="dark"?"light" as const:"dark" as const};
+        setAppearance(next);
+        try{localStorage.setItem("astropocket.appearance.v1",JSON.stringify(next));}catch{}
+      }}>{appearance.light==="dark"?"☀︎":"☾"}</button>
     </header>
     <main className="gate-layout">
       <div className="gate-world">

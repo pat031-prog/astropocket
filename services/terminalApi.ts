@@ -31,11 +31,12 @@ export async function getSky(
   natal: NatalChart,
   date: string,
   signal: AbortSignal,
+  cusps?: number[] | null,
 ): Promise<SkySnapshot> {
   const response = await fetch("/api/sky", {
     method: "POST",
     headers: { "Content-Type": "application/json", ...sessionHeaders() },
-    body: JSON.stringify({ natal, date }),
+    body: JSON.stringify({ natal, date, cusps }),
     signal,
   });
   const result = await response.json();
@@ -69,6 +70,7 @@ export async function converse(
       houseSystem: "P" | "W" | "E";
       nodeType?: "mean" | "true";
       cusps: number[] | null;
+      sect?: import("../types").NatalProfile["sect"];
       warning?: string;
     };
     profileName: string;

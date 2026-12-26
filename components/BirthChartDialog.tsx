@@ -6,11 +6,17 @@ export default function BirthChartDialog({
   profile,
   initialBirth,
   onCalculated,
+  guide=false,
+  hellenistic=false,
+  onDismiss,
 }: {
   dialog: React.RefObject<HTMLDialogElement>;
   profile?: NatalProfile | null;
   initialBirth?: NatalProfile["birth"] | null;
   onCalculated: (natal: NatalChart, profile: NatalProfile) => void;
+  guide?: boolean;
+  hellenistic?: boolean;
+  onDismiss?: ()=>void;
 }) {
   const birth = initialBirth || profile?.birth;
   const [date, setDate] = useState(birth?.date || "");
@@ -23,7 +29,7 @@ export default function BirthChartDialog({
   const [places, setPlaces] = useState<BirthPlace[]>([]);
   const [zone, setZone] = useState(birth?.timeZone || "");
   const [system, setSystem] = useState<"P" | "W" | "E">(
-    birth?.houseSystem || "P",
+    birth?.houseSystem || (hellenistic?"W":"P"),
   );
   const [nodeType, setNodeType] = useState<"mean" | "true">(birth ? birth.nodeType || "true" : "mean");
   const [busy, setBusy] = useState(false);
@@ -115,7 +121,7 @@ export default function BirthChartDialog({
     }
   };
   return (
-    <dialog ref={dialog} className="console-dialog birth-dialog">
+    <dialog ref={dialog} className="console-dialog birth-dialog" aria-label="Crear mi carta natal" onClose={onDismiss}>
       <form onSubmit={submit}>
         <div className="module-heading">
           <span>TU MAPA DE ORIGEN</span>
@@ -128,10 +134,14 @@ export default function BirthChartDialog({
           </button>
         </div>
         <div className="dialog-content">
-          <h2>El cielo cuando llegaste.</h2>
+          <h2>{guide?"Empecemos por tu carta.":"El cielo cuando llegaste."}</h2>
+          {guide && <ol className="birth-steps" aria-label="Progreso">
+            <li data-ready={!!date && (!known||!!time)}>1 · Nacimiento</li>
+            <li data-ready={!!place && !!zone}>2 · Lugar</li>
+            <li>3 · Lectura</li>
+          </ol>}
           <p>
-            Calculamos los planetas, el Ascendente y las casas con tu fecha,
-            hora y lugar. Los datos quedan en este navegador.
+            {guide?"Completá tu fecha y hora local, y elegí la ciudad de la lista. Después vas a poder explorar tu carta y hacer tu primera pregunta a Nova.":"La hora local y la ciudad permiten calcular el Ascendente y las casas."}
           </p>
           {initialBirth && <p className="birth-import-note">Tu nacimiento vino en el enlace. Revisalo y tocá «Calcular y usar esta carta» para cargarlo en este dispositivo. La conversación se conserva.</p>}
           <div className="birth-row">
@@ -234,7 +244,7 @@ export default function BirthChartDialog({
               </small>
             </p>
           )}
-          <label className="house-system">
+          {known && <label className="house-system">
             SISTEMA DE CASAS
             <select
               value={system}
@@ -246,7 +256,11 @@ export default function BirthChartDialog({
               <option value="W">Signos enteros</option>
               <option value="E">Casas iguales</option>
             </select>
-          </label>
+          </label>}
+          {known && <p className="house-explanation">{system==="W" ?
+            "En signos enteros, todo el signo del Ascendente forma la casa I. El Medio Cielo conserva su grado real." :
+            hellenistic ? "La lente helenística usa signos enteros. Esta elección queda guardada para las otras perspectivas." :
+            system==="E" ? "Las casas miden 30° desde el grado del Ascendente." : "Placidus calcula las casas según la hora y la latitud."}</p>}
           <details className="birth-advanced">
             <summary>Ajustes de hora y ubicación</summary>
             <label>NODO NORTE
@@ -346,9 +360,9 @@ export default function BirthChartDialog({
             {busy ? "CALCULANDO TU CARTA…" : "CALCULAR Y USAR ESTA CARTA →"}
           </button>
           <p className="birth-privacy">
-            La conversación con Nova usa las posiciones y casas calculadas. La
-            ciudad y la hora de nacimiento se guardan localmente.
+            AstroPocket calcula tu carta en el servidor y la guarda en este navegador. Nova recibe las posiciones al conversar. La fecha, la hora y la ciudad no se adjuntan al chat.
           </p>
+          {guide && <button className="skip-birth" type="button" onClick={()=>dialog.current?.close()}>Explorar primero con una carta de ejemplo</button>}
           <div className="birth-sources">
             Swiss Ephemeris · ciudades de{" "}
             <a

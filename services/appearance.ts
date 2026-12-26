@@ -7,14 +7,21 @@ export const THEMES = [
 export type AppTheme = (typeof THEMES)[number]["id"];
 export type ReadingSize = "comfortable" | "large" | "extra";
 export type AppearancePanel = "nova" | "theme" | "reading";
-export interface Appearance { theme: AppTheme; reading: ReadingSize; calm: boolean }
+export type LightMode = "light"|"dark";
+export interface Appearance { theme: AppTheme; reading: ReadingSize; calm: boolean; light:LightMode }
+export function normalizeAppearance(saved?:Partial<Appearance>|null):Appearance {
+  const theme=THEMES.find(t => t.id===saved?.theme)?.id || "nebula";
+  return {
+    theme,
+    light:saved?.light==="light"||saved?.light==="dark" ? saved.light :
+      theme==="garden"||theme==="bloom" ? "light":"dark",
+    reading:saved?.reading==="large"||saved?.reading==="extra" ? saved.reading:"comfortable",
+    calm:saved?.calm===true,
+  };
+}
 export function restoreAppearance(): Appearance {
   try {
     const saved = JSON.parse(localStorage.getItem("astropocket.appearance.v1") || "null");
-    return {
-      theme: THEMES.find(t => t.id === saved?.theme)?.id || "nebula",
-      reading: ["comfortable", "large", "extra"].includes(saved?.reading) ? saved.reading : "comfortable",
-      calm: saved?.calm === true,
-    };
-  } catch { return { theme: "nebula", reading: "comfortable", calm: false }; }
+    return normalizeAppearance(saved);
+  } catch { return normalizeAppearance(); }
 }

@@ -1,11 +1,20 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from 'remark-gfm';
-import type { ChatMessage } from "../types";
+import type { ChatMessage, NatalChart, TraditionMode } from "../types";
+import { MODES } from "../services/astroDisplay";
+import { preferredVoice } from "../services/naturalVoice";
 import useVoiceReader from "./useVoiceReader";
 import { novaFor, type NovaDesign } from "./NovaShell";
 
 interface Props {
+  personal?:NatalChart;
+  mode:TraditionMode;
+  onRetry:()=>void;
+  onSaveReading:(id:string)=>void;
+  onOpenBirth:()=>void;
+  onOpenStyle:()=>void;
+  onOpenSky:()=>void;
   design: NovaDesign;
   messages: ChatMessage[];
   input: string;
@@ -21,6 +30,7 @@ interface Props {
   example?: boolean;
 }
 export default function Conversation({
+  personal,mode,onRetry,onSaveReading,onOpenBirth,onOpenStyle,onOpenSky,
   design,
   messages,
   input,
@@ -39,7 +49,32 @@ export default function Conversation({
   const history = useRef<HTMLDivElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const [below, setBelow] = useState(false);
+  const [copied,setCopied]=useState("");
+  const [copyError,setCopyError]=useState("");
+  const [voiceName,setVoiceName]=useState(preferredVoice);
+  const indexDialog=useRef<HTMLDialogElement>(null);
+  const [search,setSearch]=useState("");
+  const [searching,setSearching]=useState(false);
+  const [starsOnly,setStarsOnly]=useState(false);
+  const [following,setFollowing]=useState(false);
+  const followingRef=useRef(false);
+  const follow=(value:boolean)=>{followingRef.current=value;setFollowing(value);};
+  const pendingTurn=useRef(false);
+  const jumpToQuestion=()=>{
+    const area=log.current;
+    const question=history.current?.querySelector<HTMLElement>(".transmission.user:last-of-type") ||
+      Array.from(history.current?.querySelectorAll<HTMLElement>(".transmission.user")||[]).at(-1);
+    if(!area || !area.clientHeight) {pendingTurn.current=true;return;}
+    pendingTurn.current=false;
+    area.scrollTop=question?question.offsetTop-8:0;
+  };
   const voice=useVoiceReader();
+  useEffect(()=>{
+    const refresh=()=>setVoiceName(preferredVoice());
+    window.addEventListener("astropocket:voice",refresh);
+    return ()=>window.removeEventListener("astropocket:voice",refresh);
+  },[]);
+  useEffect(()=>{if(!busy)follow(false);},[busy]);
   useEffect(()=>{onVoiceActivity(voice.playback?.state==="playing");},[voice.playback?.state,onVoiceActivity]);
   const lastUser = messages
     .filter((message) => message.role === "user")
@@ -52,27 +87,22 @@ export default function Conversation({
   // A new turn starts at the question. Streaming never drags the reader down.
   useLayoutEffect(() => {
     if (!log.current || !history.current) return;
-    const user = Array.from(
-      history.current.querySelectorAll<HTMLElement>(".transmission.user"),
-    ).at(-1);
-    log.current.scrollTop = user
-      ? user.offsetTop - history.current.offsetTop
-      : 0;
+    follow(false);
+    jumpToQuestion();
+    if(!lastUser) voice.stop();
     checkPosition();
   }, [lastUser]);
   useLayoutEffect(() => {
     const field = textarea.current;
     if (!field) return;
     field.style.height = "0px";
-    field.style.height = `${Math.min(144, Math.max(44, field.scrollHeight))}px`;
+    field.style.height = `${Math.min(144, Math.max(32, field.scrollHeight))}px`;
   }, [input]);
   useEffect(() => {
     const observer = new ResizeObserver(() => {
-      if (log.current)
-        log.current.style.setProperty(
-          "--reading-height",
-          `${log.current.clientHeight}px`,
-        );
+      if (!log.current?.clientHeight) return;
+      if(pendingTurn.current) jumpToQuestion();
+      if(followingRef.current) log.current.scrollTop=log.current.scrollHeight;
       checkPosition();
     });
     if (log.current) observer.observe(log.current);
@@ -82,6 +112,26 @@ export default function Conversation({
   return (
     <>
       <div className="log-frame" data-voice={!!voice.playback}>
+        <dialog className="console-dialog chat-index" ref={indexDialog} aria-label="Buscar en esta conversación" onClose={()=>setSearching(false)}>
+          <div className="module-heading"><span>ESTA CONVERSACIÓN</span>
+            <button aria-label="Cerrar búsqueda" onClick={()=>indexDialog.current?.close()}>×</button></div>
+          <div className="index-tools">
+            <input type="search" placeholder="Buscar un tema o una fecha…" aria-label="Buscar mensajes" value={search} onChange={e=>setSearch(e.target.value)}/>
+            <button aria-pressed={starsOnly} onClick={()=>setStarsOnly(!starsOnly)}>★ Marcadas</button>
+          </div>
+          {searching && <div className="index-results">
+            {messages.map((m,i)=>({m,i})).reverse().filter(({m})=>
+              (!starsOnly||m.saved)&&m.content&&(m.content+" "+new Date(m.timestamp).toLocaleDateString("es-AR")).toLowerCase().includes(search.toLowerCase().trim())
+            ).map(({m,i})=><button key={m.id} onClick={()=>{
+              follow(false);
+              indexDialog.current?.close();
+              const target=history.current?.querySelectorAll<HTMLElement>("article")[i];
+              if(target && log.current){log.current.scrollTop=target.offsetTop-8;target.focus({preventScroll:true});}
+            }}><small>{m.saved?"★ ":""}{m.role==="user"?"Vos":novaFor(m.companion).name} · {new Date(m.timestamp).toLocaleDateString("es-AR")}</small>
+            <span>{m.content.replace(/[#*_]/g,"").slice(0,145)}</span></button>)}
+            <p>Sin coincidencias en este chat.</p>
+          </div>}
+        </dialog>
         <div
           className="transmission-log"
           ref={log}
@@ -89,6 +139,8 @@ export default function Conversation({
           aria-label="Conversación con Nova"
           aria-busy={busy}
           onScroll={checkPosition}
+          onWheel={()=>follow(false)} onTouchStart={()=>follow(false)} onPointerDown={()=>follow(false)}
+          onKeyDown={()=>follow(false)}
         >
           <div className="conversation-history" ref={history}>
             {messages.length === 0 ? (
@@ -112,21 +164,18 @@ export default function Conversation({
                     <span className="cursor-block" />
                   </p>
                 </div>
-                <h1>
-                  Hay algo moviéndose
-                  <br />
-                  ahí arriba.
-                </h1>
+                <h1>{personal?"Tu carta está lista.":"¿Qué miramos hoy?"}</h1>
                 <p className="welcome-caption">
-                  {example ? "Cargá tu nacimiento en Carta para una lectura personal. Mientras tanto, podemos explorar el cielo con un mapa de ejemplo." : <>Podemos mirar el cielo de hoy, explorar una fecha
-                  <br className="wide-only" /> o simplemente charlar de lo que
-                  te está pasando.</>}
+                  {example ? <>Estás viendo una carta de ejemplo. <button className="inline-link" onClick={onOpenBirth}>Crear mi carta ↗</button></> :
+                   personal?.Sol && personal.Luna ? "Sol en "+personal.Sol.sign+" · Luna en "+personal.Luna.sign+(personal.Asc?" · Ascendente en "+personal.Asc.sign:" · sin hora exacta") :
+                    "Explorá el cielo de hoy o contame qué te está pasando."}
                 </p>
+                <p className="guide-caption">{personal?"Elegí un punto de partida o escribí tu propia pregunta.":"Podés empezar por el cielo o preguntarme lo que quieras."}</p>
                 <div className="starter-commands">
                   {[
                     ["¿Qué tránsitos están activos hoy?", "Tránsitos de hoy"],
                     ["Exploremos los próximos 30 días", "Próximos 30 días"],
-                    ["Quiero entender mi carta natal", "Mi carta natal"],
+                    [mode==="HELLENISTIC"&&!example?"Quiero entender mi carta desde la astrología helenística":"Quiero entender mi carta natal", "Mi carta natal"],
                   ].map(([text, short], index) => (
                     <button
                       key={text}
@@ -136,7 +185,7 @@ export default function Conversation({
                       }}
                     >
                       <span>0{index + 1}</span>
-                      <span className="starter-full">{text}</span>
+                      <span className="starter-full">{index===2?"Entender mi carta natal":text}</span>
                       <span className="starter-short">{short}</span>
                       <b>↗</b>
                     </button>
@@ -146,24 +195,26 @@ export default function Conversation({
             ) : (
               messages.map((message) => (
                 <article
+                  tabIndex={-1}
                   className={`transmission ${message.role} ${message.error ? "failed" : ""}`}
                   key={message.id}
                 >
                   <header>
                     <span>
                       {message.role === "user"
-                        ? "► PILOT INPUT"
-                        : `✳ ${novaFor(message.companion).name.toUpperCase()} / UNIT-${novaFor(message.companion).number}`}
+                        ? "Vos"
+                        : `✳ ${novaFor(message.companion).name}`}
                     </span>
                     <time dateTime={new Date(message.timestamp).toISOString()}>
                       {new Date(message.timestamp).toLocaleTimeString("es-AR", {
                         hour: "2-digit",
                         minute: "2-digit",
+                        hour12:false,
                       })}
                     </time>
                   </header>
-                  <div className="message-markdown">
-                    <Markdown
+                  {message.content && <div className="message-markdown">
+                    {message.role==="user" ? <p className="user-text">{message.content}</p> : <Markdown
                     remarkPlugins={[remarkGfm]}
                       components={{
                         a: ({ children, href }) => (
@@ -174,16 +225,25 @@ export default function Conversation({
                       }}
                     >
                       {message.content ||
-                        (busy ? "▍" : "Transmisión sin contenido.")}
-                    </Markdown>
-                  </div>
+                        "Transmisión sin contenido."}
+                    </Markdown>}
+                  </div>}
+                  {message.error && !busy && message===messages.at(-1) && <button className="text-action" onClick={onRetry}>↻ Reintentar lectura</button>}
                   {message.role === "model" && message.content && !message.inProgress && !message.error && (
+                    <div className="reading-actions">
                     <button type="button" className="listen-reading" disabled={!voice.supported} onClick={()=>void voice.read(message.id,message.content)} aria-label="Escuchar esta lectura" title={voice.supported?"Voz neuronal en español":"La voz no está disponible en este navegador"}>
                       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="m11 5-5 4H3v6h3l5 4V5Zm4 3a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
-                      {voice.playback?.id===message.id&&voice.playback.state!=="error"?"Volver a escuchar":"Escuchar lectura"}
+                      {voice.playback?.id===message.id&&voice.playback.state!=="error"?"Reiniciar":"Escuchar"}{voiceName==="rio"?" · usa saldo":""}
                     </button>
+                    <button type="button" onClick={onOpenStyle} aria-label="Cambiar voz o tamaño de letra">{voiceName==="rio"?"Río":voiceName==="em_alex"?"Alex":"Dora"}⌄</button>
+                    <button type="button" aria-label="Copiar lectura" onClick={async()=>{
+                      try{await navigator.clipboard.writeText(message.content);setCopyError("");setCopied(message.id);setTimeout(()=>setCopied(""),2400);}
+                      catch{setCopyError(message.id);}
+                    }}>{copied===message.id?"Copiada ✓":copyError===message.id?"Seleccioná el texto":"Copiar"}</button>
+                    <button type="button" aria-label="Marcar lectura en este chat" title="Marcar lectura en este chat" aria-pressed={!!message.saved} onClick={()=>onSaveReading(message.id)}>{message.saved?"★":"☆"}</button>
+                    </div>
                   )}
-                  {message.role === "model" && message.content && (
+                  {message.role === "model" && message.content && !message.inProgress && !message.error && (
                     <details className="reading-provenance">
                       <summary>
                         Datos de esta lectura <span>＋</span>
@@ -195,7 +255,7 @@ export default function Conversation({
                         {message.engine && (
                           <span>{message.engine} · efemérides locales</span>
                         )}
-                        <span>{message.mode || "MODERN"} / TROPICAL</span>
+                        <span>{MODES.find(m=>m.id===message.mode)?.name || "Psicológica"} · Tropical</span>
                         {message.contextDate && (
                           <span>
                             ◎{" "}
@@ -259,19 +319,21 @@ export default function Conversation({
             )}
           </div>
         </div>
-        {below && messages.length > 0 && (
+        {(below || following) && messages.length > 0 && (
           <button
             className="jump-to-latest"
-            onClick={() =>
+            onClick={() =>{
+              if(following){follow(false);return;}
+              if(busy)follow(true);
               log.current?.scrollTo({
                 top: log.current.scrollHeight,
-                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                behavior: busy || log.current.closest('[data-calm="true"]') || matchMedia("(prefers-reduced-motion: reduce)").matches
                   ? "instant"
                   : "smooth",
-              })
-            }
+              });
+            }}
           >
-            {busy ? "Seguir la lectura" : "Ir al final"} <span>↓</span>
+            {following?"Pausar seguimiento":busy ? "Seguir la lectura" : "Ir al final"} <span>↓</span>
           </button>
         )}
         {voice.playback && <div className="voice-player" role="region" aria-label="Reproductor de lectura">
@@ -313,7 +375,7 @@ export default function Conversation({
               }
             }}
             placeholder="¿Qué querés mirar hoy?"
-            rows={2}
+            rows={1}
             maxLength={8000}
           />
         </div>
@@ -335,8 +397,11 @@ export default function Conversation({
           </button>
         )}
         <div className="composer-foot">
-          <span>ENTER · ENVIAR / SHIFT+ENTER · NUEVA LÍNEA</span>
-          <span>LAS ESTRELLAS INCLINAN. VOS DECIDÍS.</span>
+          {messages.length>0 && <button type="button" onClick={()=>{indexDialog.current?.showModal();setSearching(true);}}>⌕ Buscar {messages.filter(m=>m.saved).length ? "· ★ "+messages.filter(m=>m.saved).length:""}</button>}
+          {messages.length>0 && <button type="button" onClick={()=>{follow(false);jumpToQuestion();}}>↑ Última pregunta</button>}
+          <button type="button" onClick={onOpenSky}>Cielo ↗</button>
+          <button type="button" onClick={onOpenStyle}>Aa · Voz</button>
+          <span>Enter para enviar</span>
         </div>
       </form>
     </>
