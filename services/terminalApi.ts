@@ -14,6 +14,7 @@ export interface ConnectionStatus {
   localAvailable: boolean;
 }
 export type ChatEvent =
+  | {type:"drawing";drawing:import("./illustration").Drawing}
   | { type: "text"; text: string }
   | { type: "meta"; model: string; date: string; engine?: string }
   | { type: "tool"; name: string; input: Record<string, unknown> }
@@ -64,6 +65,7 @@ export async function requestForecast(
 }
 export async function converse(
   payload: {
+    companion?:import("./personality").Companion;
     messages: Pick<ChatMessage, "role" | "content">[];
     natal: NatalChart;
     natalContext?: {

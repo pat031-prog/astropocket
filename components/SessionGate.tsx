@@ -1,3 +1,4 @@
+import {Charm} from "./Charm";
 import React, { useEffect, useState } from "react";
 import { connectSession, setSessionKey } from "../services/session";
 import { getConnection, type ConnectionStatus } from "../services/terminalApi";
@@ -63,7 +64,7 @@ export default function SessionGate({ children }: { children: React.ReactNode })
         const next={...appearance,light:appearance.light==="dark"?"light" as const:"dark" as const};
         setAppearance(next);
         try{localStorage.setItem("astropocket.appearance.v1",JSON.stringify(next));}catch{}
-      }}>{appearance.light==="dark"?"☀︎":"☾"}</button>
+      }}><Charm name={appearance.light==="dark"?"sun":"rest"}/></button>
     </header>
     <main className="gate-layout">
       <div className="gate-world">

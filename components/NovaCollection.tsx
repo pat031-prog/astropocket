@@ -1,3 +1,5 @@
+import {Charm} from "./Charm";
+import {profiles} from "../services/personality";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import NovaShell, { NOVAS, novaFor, type NovaDesign } from "./NovaShell";
 import NovaActor from "./NovaActor";
@@ -60,17 +62,17 @@ export default function NovaCollection({ current, onChoose, dialog, appearance, 
               <NovaActor key={current} design={current} sound={sound} onMood={setMood} starSignal={star} />
             </div>
             <span className="exhibit-reference">{chosen.reference}</span>
-            <h2>{chosen.name}<span>● ONLINE</span></h2>
+            <h2>{chosen.name}<span>{profiles[current].quality}</span></h2>
             <p>{chosen.description}</p>
-            <button className="star-button" type="button" onClick={()=>setStar(value=>value+1)}><span aria-hidden="true">✦</span> Dar estrella</button>
-            <div className="exhibit-response" role="status">{mood === "star" ? chosen.trick : mood === "happy" ? chosen.greeting : "Tocá a tu Nova para saludar."}</div>
+            <button className="star-button" type="button" onClick={()=>setStar(value=>value+1)}><Charm name="star" size={17}/> Dar estrella</button>
+            <div className="exhibit-response" role="status">{mood === "star" ? chosen.trick : mood === "happy" ? chosen.greeting : profiles[current].hello}</div>
           </div>
           <div className="workshop-right">
           <div className="nova-designs" aria-label="Diseños de Nova">
-            {NOVAS.map(nova => <button key={nova.id} aria-pressed={nova.id === current} aria-label={`${nova.name}: ${nova.note}`} className={`nova-design variant-${nova.id}`} onClick={() => onChoose(nova.id)}>
-              <span className="design-number">{nova.number}<span>{current === nova.id ? "●" : "○"}</span></span>
+            {NOVAS.map(nova => <button key={nova.id} aria-pressed={nova.id === current} aria-label={`${nova.name}: ${profiles[nova.id].quality}`} className={`nova-design variant-${nova.id}`} onClick={() => onChoose(nova.id)}>
+              <span className="design-number">{nova.number}<span>{current===nova.id&&<Charm name="check" size={16}/>}</span></span>
               <span className="design-preview"><span className="nova-robot" aria-hidden="true"><NovaShell design={nova.id} /></span></span>
-              <strong>{nova.name}</strong><small>{nova.note}</small>
+              <strong>{nova.name}</strong><small>{profiles[nova.id].quality}</small>
             </button>)}
           </div>
           {signal && sky && <div className="nova-signal">
@@ -89,14 +91,14 @@ export default function NovaCollection({ current, onChoose, dialog, appearance, 
           <div className="appearance-intro lighting"><h2>Tu consola</h2>
             <div className="light-pair" role="group" aria-label="Iluminación">
               {(["light","dark"] as const).map(light=><button key={light} aria-pressed={appearance.light===light}
-                onClick={()=>onAppearance({...appearance,light})}>{light==="light"?"☀︎ Claro":"☾ Oscuro"}</button>)}
+                onClick={()=>onAppearance({...appearance,light})}><Charm name={light==="light"?"sun":"rest"} size={17}/> {light==="light"?"Claro":"Oscuro"}</button>)}
             </div>
           </div>
           <div className="theme-options" role="radiogroup" aria-label="Tema de la consola">
             {THEMES.map(theme => <label key={theme.id} className={`theme-card preview-${theme.id}`} data-selected={appearance.theme === theme.id}>
               <input type="radio" name="console-theme" aria-label={theme.name} checked={appearance.theme === theme.id} onChange={() => onAppearance({ ...appearance, theme: theme.id })} />
               <World preview={theme.id}/>
-              <span className="theme-info"><span>{theme.label}</span><strong>{theme.name}<b>{appearance.theme === theme.id ? "✓" : "↗"}</b></strong><small>{theme.note}</small><span className="theme-swatches">{theme.colors.map(color => <i key={color} style={{background:color}} />)}<span>{appearance.theme === theme.id ? "EN USO" : "PROBAR TEMA"}</span></span></span>
+              <span className="theme-info"><span>{theme.label}</span><strong>{theme.name}<b><Charm name={appearance.theme===theme.id?"check":"right"}/></b></strong><small>{theme.note}</small><span className="theme-swatches">{theme.colors.map(color => <i key={color} style={{background:color}} />)}<span>{appearance.theme === theme.id ? "EN USO" : "PROBAR TEMA"}</span></span></span>
             </label>)}
           </div>
         </> : <>
@@ -104,9 +106,9 @@ export default function NovaCollection({ current, onChoose, dialog, appearance, 
           <fieldset className="reading-settings"><legend>Tamaño de la conversación</legend><div className="reading-size-options">
             {([["comfortable","Cómoda","Aa"],["large","Grande","Aa"],["extra","Extra","Aa"]] as const).map(([id,label,sample]) => <button key={id} className={`size-${id}`} aria-pressed={appearance.reading === id} onClick={() => onAppearance({...appearance,reading:id})}><span>{sample}</span>{label}</button>)}
           </div></fieldset>
-          <div className="reading-sample"><span>✳ NOVA</span><p>Hay algo moviéndose ahí arriba. Podemos mirar el cielo de hoy y charlar de lo que te pasa.</p><small>Así se va a ver la conversación.</small></div>
+          <div className="reading-sample"><span><Charm name="spark" size={16}/> {profiles[current].name}</span><p>{profiles[current].sample}</p><small>Así se va a ver la conversación.</small></div>
           <label className="calm-option"><span><strong>Una señal más tranquila</strong><small>Pausa los movimientos continuos de Nova. Conserva sus gestos al interactuar.</small></span><input type="checkbox" checked={appearance.calm} onChange={event => onAppearance({...appearance,calm:event.target.checked})} /></label>
-          <VoiceSettings />
+            <VoiceSettings design={current} />
         </>}
       </div>
       <div className="appearance-footer"><span aria-live="polite">{chosen.name} + {THEMES.find(t => t.id === appearance.theme)?.name}<small>Guardado en este navegador</small></span><button className="appearance-done" onClick={() => dialog.current?.close()}>Listo, a charlar <span>↗</span></button></div>

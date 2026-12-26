@@ -1,0 +1,302 @@
+/* Pigments for the artwork. The reading surface uses the contrast-tested pairs in light.css. */
+.astropocket {
+  --night-ink:#211a44; --art-ice:#80ecff; --art-rose:#ff99c7; --art-honey:#ffda85;
+  --rim:color-mix(in srgb,var(--key) 24%,var(--faint)); --skin:var(--purple);
+  --spring:cubic-bezier(.22,.78,.25,1.22);
+}
+.astropocket[data-theme="garden"] { --night-ink:#0b3834; --art-ice:#8ce8c9; --art-rose:#ffa591; --art-honey:#d5f884; --skin:var(--green); }
+.astropocket[data-theme="observatory"] { --night-ink:#172e47; --art-ice:#9cdbe5; --art-rose:#ff9c72; --art-honey:#ffdf9b; --skin:var(--amber); }
+.astropocket[data-theme="bloom"] { --night-ink:#252f57; --art-ice:#9cd8ff; --art-rose:#ff9fc0; --art-honey:#ffe692; --skin:var(--pink); }
+.astropocket .charm { flex:none; display:inline-block; vertical-align:middle; pointer-events:none; }
+.astropocket :is(.channel-title,.nova-actions button,.channel-heading>div button,.transmission.model header>span,.reading-actions button,.composer-foot button,.jump-to-latest,.star-button) { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+.astropocket .channel-heading .charm { vertical-align:middle; }
+.astropocket .context-date .charm { color:var(--cyan); }
+.astropocket .channel-title .charm,.astropocket .reading-actions [aria-pressed=true] .mark-star { color:var(--amber); fill:color-mix(in srgb,currentColor 40%, transparent); }
+.astropocket .composer-foot { gap:2px clamp(4px,.6vw,12px); }
+.astropocket .composer-foot button { color:var(--muted); padding:3px 6px; }
+.astropocket .composer-foot button .charm { color:var(--skin); }
+.astropocket .composer-foot button:is(:focus-visible,:hover) { color:var(--ink); background:var(--surface); }
+.astropocket .composer-field { border-radius:15px; box-shadow:inset 0 2px 5px #140a3111; }
+.astropocket .composer-field:focus-within { box-shadow:0 0 0 3px color-mix(in srgb,var(--key) 16%,transparent); border-color:var(--key); }
+.astropocket .terminal-composer { background:linear-gradient(0deg,color-mix(in srgb,var(--surface) 50%,var(--panel)),var(--panel)); }
+.astropocket .transmit-button { border-radius:15px; }
+.astropocket .reading-actions { gap:5px; flex-wrap:wrap; }
+.astropocket .reading-actions button { border-radius:10px; min-height:35px; }
+.astropocket .reading-actions .listen-reading { color:var(--cyan); background:color-mix(in srgb,var(--cyan) 8%,var(--panel)); }
+.astropocket .transmission.model header>span { color:var(--skin); }
+.astropocket .transmission.user { box-shadow:0 4px 12px #00000008; border-color:color-mix(in srgb,var(--user-line) 62%,var(--user-bg)); }
+.astropocket .transmission-log { overscroll-behavior:contain; }
+.astropocket .voice-player { border-radius:14px; }
+.astropocket .voice-player button { display:grid; place-items:center; }
+.astropocket .transmission.model:has(+.computation-line) .message-markdown>:last-child:after { display:inline-block; width:7px; height:7px; border-radius:50%; margin-left:5px; background:var(--skin); content:""; }
+.astropocket.companion-mode .console-grid { max-width:1224px; }
+.astropocket.companion-mode .channel-panel { display:grid; grid-template-columns:clamp(334px,37%,458px) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; }
+.astropocket.companion-mode .channel-heading { min-height:50px; }
+.astropocket.companion-mode .channel-context { min-height:42px; }
+.astropocket.companion-mode .nova-slot {
+  display:flex; flex-direction:column; min-height:0; min-width:0; position:relative; overflow:auto; overscroll-behavior:contain;
+  border-right:1px solid var(--faint); background:radial-gradient(80% 60% at 50% 44%,color-mix(in srgb,var(--key) 14%,transparent), transparent),var(--surface);
+  scrollbar-width:thin; scrollbar-color:var(--line) transparent;
+}
+.astropocket.companion-mode .terminal-welcome { padding:clamp(14px,5vh,56px) 0 12px; gap:20px; }
+.astropocket.companion-mode .terminal-welcome h1 { font-size:clamp(34px,3.3vw,52px); line-height:1.02; }
+.astropocket.companion-mode .starter-commands { gap:10px; }
+.pet-deck {
+  width:100%; max-width:450px; margin:auto; flex:none; display:grid; grid-template-columns:minmax(0,1fr); align-items:center;
+  padding:clamp(12px,1.75vw,24px); gap:clamp(10px,1.6vh,17px);
+  color:var(--ink); font:500 15px/1.35 "Segoe UI",system-ui,sans-serif;
+}
+.pet-deck button { display:flex; align-items:center; justify-content:center; border:0; color:inherit; font:inherit; letter-spacing:normal; padding:0; background:none; border-radius:12px; }
+.pet-deck .pet-fold { display:none; }
+.pet-head,.pet-bond { display:flex; align-items:center; justify-content:space-between; }
+.pet-deck .pet-name { gap:8px; min-height:42px; padding:0 5px; }
+.pet-name strong { font:normal 32px/.96 "VT323",monospace; letter-spacing:.5px; }
+.pet-name small,.pet-bond small { color:var(--muted); font-size:13px; }
+.pet-name .charm:first-child { color:var(--skin); }
+.pet-head .pet-voice { width:40px; height:40px; border-radius:50%; border:1px solid var(--rim); background:var(--panel); color:var(--cyan); }
+.pet-stage {
+  position:relative; display:grid; grid-template:minmax(0,1fr)/minmax(0,1fr); place-items:center; isolation:isolate; border-radius:26px; overflow:hidden;
+  height:clamp(206px,32vh,310px); color:white; background:var(--night-ink); border:4px solid var(--night-ink);
+  box-shadow:0 -2px 0 var(--rim),0 2px 0 #ffffff42,0 0 0 4px var(--rim),0 8px 16px #0907291c;
+}
+.pet-stage .world { border-radius:0; }
+.pet-stage .world-layers img { object-fit:cover; }
+.pet-stage .world-live .world-planet { object-fit:contain; }
+.astropocket.companion-mode .nova-slot .pet-stage .nova-actor { grid-area:1/1; z-index:3; position:relative; inset:auto; scale:1.34; filter:drop-shadow(0 5px 5px #18033538); }
+.pet-stage[data-mood="sleeping"] .celestial-halo { opacity:.23; }
+.celestial-halo { position:absolute; width:180px; aspect-ratio:1; border-radius:50%; border:1px dashed #fff7; pointer-events:none; background:radial-gradient(circle,#fff3,transparent 70%); }
+.celestial-halo i { position:absolute; width:9px; height:9px; background:var(--art-honey); border-radius:50%; box-shadow:0 0 10px var(--art-honey); left:calc(50% - 4px); top:-5px; }
+.celestial-halo i:nth-child(2) { left:6%; top:75%; background:var(--art-ice); }
+.celestial-halo i:nth-child(3) { left:auto; right:-4px; top:45%; background:var(--art-rose); }
+[data-pulse="flow"] .celestial-halo { border:2px solid #aaffef9e; }
+[data-pulse="tension"] .celestial-halo { border:2px dotted #ffbf88; }
+[data-pulse="meet"] .celestial-halo { border:3px double #fffabbab; }
+.pet-emote,.treat {
+  pointer-events:none; position:absolute; left:calc(50% + 60px); top:calc(50% - 87px); display:grid; place-items:center;
+  border:2px solid var(--night-ink); border-radius:46% 46% 46% 7%; width:40px; height:37px; color:var(--night-ink); background:#fff8dc; box-shadow:0 3px 0 #160a3e33; z-index:4;
+}
+.pet-emote.feeling-heart { background:var(--art-rose); }
+.pet-emote:is(.feeling-spark,.feeling-bolt,.feeling-star) { background:var(--art-honey); }
+.pet-emote:is(.feeling-planet,.feeling-rest,.feeling-bubble) { background:var(--art-ice); }
+.pet-emote.feeling-leaf { background:#c8fdb4; }
+.pet-stage .treat { left:calc(50% - 100px); background:var(--art-rose); border-radius:50%; }
+.pet-stage .catch-star { position:absolute; background:var(--night-ink); color:var(--art-honey); width:48px; height:48px; border-radius:50%; border:2px solid; box-shadow:0 0 16px var(--art-honey); z-index:5; }
+.pet-stage .catch-star .charm { fill:currentColor; }
+.catch-star[data-step="0"] { left:7%; top:15%; }
+.catch-star[data-step="1"] { left:75%; top:62%; }
+.catch-star[data-step="2"] { left:10%; top:65%; }
+.pet-caption { display:grid; place-items:center; text-align:center; line-height:1.4; min-height:2.8em; text-wrap:balance; }
+.pet-deck .pet-care { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.pet-care button {
+  position:relative; flex-direction:column; font-size:13px; font-weight:600; gap:4px; min-height:64px; padding:5px;
+  border:1px solid var(--rim); background:linear-gradient(170deg,color-mix(in srgb,var(--accent) 9%,var(--panel)),var(--panel));
+  border-radius:18px; box-shadow:inset 0 2px 0 #ffffff20,0 3px 0 var(--rim),0 5px 6px #140b2a12;
+}
+.care-feed { --accent:var(--pink); }
+.care-play { --accent:var(--amber); }
+.care-rest { --accent:var(--cyan); }
+.pet-care button>.charm { color:var(--accent); }
+.pet-care i { position:absolute; right:6px; top:6px; display:grid; place-items:center; background:var(--key); color:var(--on-key); border-radius:50%; width:15px; height:15px; }
+.pet-care button:active,.pet-care button[data-done="true"]:active { translate:0 3px; box-shadow:inset 0 1px 3px #190f3822; }
+.pet-deck button:disabled { opacity:.6; }
+.pet-bond { padding:3px 2px 0; }
+.pet-bond span { display:flex; align-items:center; gap:4px; }
+.pet-bond i { display:grid; color:var(--line); }
+.pet-bond [data-full="true"] { color:var(--pink); }
+.pet-bond [data-full="true"] svg path:first-child,.pet-stage .catch-star svg path { fill-opacity:1; }
+.pet-bond [data-full="false"] svg path:first-child { fill:none; }
+.pet-deck .pet-sky { gap:13px; justify-content:space-between; text-align:left; background:var(--panel); border:1px solid var(--faint); padding:12px 14px; border-radius:18px; }
+.pet-sky .pet-orb { background:var(--night-ink); color:var(--art-honey); border-radius:50%; width:45px; height:45px; display:grid; place-items:center; flex:none; }
+.pet-sky>span:nth-child(2) { flex:1; display:grid; gap:2px; font-size:13px; color:var(--muted); }
+.pet-sky strong { font-size:16px; color:var(--ink); }
+.pet-sky small { color:var(--skin); text-transform:uppercase; letter-spacing:1.2px; font-weight:700; }
+.pet-sky>.charm { color:var(--skin); }
+@media (hover:hover) {
+  .pet-deck button:hover:not(:disabled) { background-color:var(--raised); }
+  .pet-care button:hover:not(:disabled) { border-color:var(--accent); translate:0 -2px; }
+  .pet-deck .pet-sky:hover { border-color:var(--skin); }
+}
+
+.drawing-detail { margin:15px 0; border:1px solid var(--rim); background:var(--surface); border-radius:16px; }
+.drawing-detail summary { cursor:pointer; color:var(--skin); display:flex; align-items:center; gap:9px; padding:12px 14px; font:600 15px/1.4 "Segoe UI",sans-serif; }
+.drawing-detail summary::-webkit-details-marker { display:none; }
+.drawing-detail summary .mark-down { margin-left:auto; }
+.drawing-detail[open] .mark-down { rotate:180deg; }
+.reading-figure { display:flex; align-items:center; gap:16px; padding:14px 18px; margin:0; font:15px/1.48 "Segoe UI",system-ui,sans-serif; color:var(--ink); border-radius:16px; background:var(--surface); }
+.orbit-sketch { flex:none; width:min(32%,152px); display:block; }
+.reading-figure strong,.reading-figure small { display:block; color:var(--skin); }
+.reading-figure strong { font:400 27px/1.2 "VT323",monospace; color:var(--ink); }
+.reading-figure p { margin:6px 0 0; }
+.point-key { font-size:13px; color:var(--muted); }
+.point-key b { background:var(--art-honey); display:inline-block; width:10px; height:10px; border:1px solid var(--line); border-radius:50%; margin-right:4px; }
+.point-key b+b { background:var(--art-rose); margin-left:6px; }
+.astropocket .sketchbook { width:min(562px,95vw); border:1px solid var(--line); border-radius:22px; padding:0; max-height:90dvh; overflow:auto; background:var(--panel); color:var(--ink); box-shadow:0 15px 52px #06011d55; }
+.sketchbook::backdrop { background:#070419a6; backdrop-filter:blur(4px); }
+.sketchbook .module-heading { min-height:50px; }
+.sketch-page { padding:18px; display:grid; gap:16px; font:16px/1.5 "Segoe UI",sans-serif; }
+.sketch-page>p { margin:0; }
+.sketch-picks { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+.sketch-page button { background:var(--panel); border:1px solid var(--faint); padding:6px 2px; border-radius:13px; display:flex; gap:5px; justify-content:center; align-items:center; color:var(--ink); font:600 13px/1.3 "Segoe UI",sans-serif; }
+.sketch-picks button { flex-direction:column; }
+.sketch-picks .orbit-sketch { width:44px; }
+.sketch-picks [aria-pressed="true"] { background:var(--raised); border-color:var(--key); color:var(--skin); }
+.sketch-page .sketch-ask { padding:13px; font-size:15px; color:var(--on-key); background:var(--key); }
+@media (min-width:801px) and (max-height:780px) {
+  .pet-deck { padding:12px 20px; gap:8px; }
+  .pet-stage { height:clamp(166px,28vh,216px); }
+  .astropocket.companion-mode .nova-slot .pet-stage .nova-actor { scale:1.15; }
+  .pet-caption { min-height:34px; }
+  .pet-deck .pet-sky { padding:8px 13px; }
+  .pet-care button { min-height:55px; }
+}
+@media (max-width:800px) {
+  .astropocket.companion-mode .channel-panel { display:flex; flex-direction:column; }
+  .astropocket.companion-mode .channel-heading { order:0; min-height:45px; }
+  .astropocket.companion-mode .channel-context { order:1; min-height:38px; }
+  .astropocket.companion-mode .nova-slot { order:2; flex:none; max-height:60%; border:0; border-bottom:1px solid var(--faint); }
+  .astropocket.companion-mode .log-frame { order:3; min-height:0; flex:1; }
+  .astropocket.companion-mode .terminal-composer { order:4; flex:none; }
+  .astropocket.companion-mode .terminal-welcome { padding-top:10px; gap:10px; }
+  .astropocket.companion-mode .terminal-welcome h1 { font-size:34px; }
+  .pet-deck { padding:8px 16px 12px; gap:8px; }
+  .pet-deck .pet-fold { display:flex; font-size:12px; font-weight:600; color:var(--skin); min-height:44px; min-width:46px; flex-direction:column; gap:2px; }
+  .pet-deck[data-open="true"] { grid-template-columns:minmax(0,1fr) auto; }
+  .pet-deck[data-open="true"] .pet-fold { grid-area:1/2; }
+  .pet-deck[data-open="true"] :is(.pet-stage,.pet-caption,.pet-care,.pet-bond,.pet-sky) { grid-column:1/-1; }
+  .pet-deck[data-open="true"] .pet-stage { height:clamp(144px,24dvh,210px); }
+  .pet-deck[data-open="true"] .pet-caption { min-height:30px; }
+  .pet-deck .pet-sky { padding:8px 12px; }
+  .pet-care button { min-height:53px; }
+  .astropocket.companion-mode .nova-slot .pet-stage .nova-actor { scale:1.07; }
+  .pet-stage .pet-emote,.pet-stage .treat { top:10%; }
+  .pet-deck[data-open="false"] { max-width:570px; grid-template-columns:clamp(102px,30vw,148px) minmax(0,1fr) auto; gap:0 13px; padding:9px 12px; }
+  .pet-deck[data-open="false"] :is(.pet-sky,.pet-care,.pet-bond,.pet-voice,.pet-name small,.pet-name .charm:first-child,.celestial-halo) { display:none; }
+  .pet-deck[data-open="false"] .pet-head { grid-area:1/2; }
+  .pet-deck[data-open="false"] .pet-name { padding:0; min-height:30px; }
+  .pet-deck[data-open="false"] .pet-name strong { font-size:25px; }
+  .pet-deck[data-open="false"] .pet-caption { grid-area:2/2; text-align:left; justify-items:start; min-height:2.5em; font-size:14px; line-height:1.3; text-wrap:pretty; }
+  .pet-deck[data-open="false"] .pet-stage { grid-area:1/1/3/2; border-radius:14px; height:80px; border-width:2px; box-shadow:0 0 0 2px var(--rim); }
+  .pet-deck[data-open="false"] .pet-fold { grid-area:1/3/3/4; }
+  .astropocket.companion-mode .nova-slot .pet-deck[data-open="false"] .pet-stage .nova-actor { scale:.52; }
+  .pet-deck[data-open="false"] .pet-emote { scale:.57; transform-origin:right top; left:auto; right:1px; top:2px; }
+  .astropocket.companion-mode:has(.pet-deck[data-open="true"]) .nova-slot { max-height:none; flex:1; }
+  .astropocket.companion-mode:has(.pet-deck[data-open="true"]) :is(.channel-context,.log-frame,.terminal-composer) { display:none; }
+  .astropocket.companion-mode[data-writing="true"].has-messages .nova-slot { display:none; }
+}
+@media (max-width:800px) and (min-height:760px) {
+  .astropocket.companion-mode:not(.has-messages):not([data-writing="true"]) .pet-deck[data-open="false"] {
+    grid-template-columns:minmax(0,1fr) auto; gap:7px 10px; padding:12px 17px;
+  }
+  .astropocket.companion-mode:not(.has-messages):not([data-writing="true"]) .pet-deck[data-open="false"] .pet-stage {
+    grid-area:1/1/2/3; height:clamp(144px,21dvh,212px); border-radius:21px;
+  }
+  .astropocket.companion-mode:not(.has-messages):not([data-writing="true"]) .pet-deck[data-open="false"] .pet-stage .nova-actor { scale:1.05; }
+  .astropocket.companion-mode:not(.has-messages):not([data-writing="true"]) .pet-deck[data-open="false"] .pet-emote { scale:.92; top:10%; left:calc(50% + 52px); }
+  .astropocket.companion-mode:not(.has-messages):not([data-writing="true"]) .pet-deck[data-open="false"] .pet-head { display:none; }
+  .astropocket.companion-mode:not(.has-messages):not([data-writing="true"]) .pet-deck[data-open="false"] .pet-caption { grid-area:2/1; font-size:15px; }
+  .astropocket.companion-mode:not(.has-messages):not([data-writing="true"]) .pet-deck[data-open="false"] .pet-fold { grid-area:2/2; flex-direction:row; gap:5px; }
+  .astropocket.companion-mode:not(.has-messages):not([data-writing="true"]) .pet-deck[data-open="false"] .pet-sky { display:flex; grid-area:3/1/4/3; padding:8px 12px; }
+  .pet-deck[data-open="false"] .pet-sky strong { font-size:15px; }
+  .pet-deck[data-open="false"] .pet-sky>span>span { display:none; }
+}
+@media (max-width:600px) {
+  .astropocket .composer-foot { justify-content:space-around; gap:3px; }
+  .astropocket .composer-foot button { min-height:36px; padding:3px; font-size:12px; gap:4px; }
+  .astropocket.has-messages .composer-foot button:nth-child(-n+2) span { display:none; }
+  .astropocket .composer-foot button { min-width:38px; }
+  .astropocket .reading-actions { gap:4px; }
+  .astropocket .reading-actions button { padding-inline:7px; font-size:12px; min-height:38px; gap:4px; }
+  .reading-figure { padding:12px; gap:10px; flex-direction:column; align-items:center; }
+  .sketch-picks { display:flex; flex-wrap:wrap; }
+  .sketch-picks button { flex:1; min-width:28%; font-size:12px; }
+  .sketch-picks .orbit-sketch { width:31px; }
+  .sketch-page { padding:12px; gap:10px; }
+  .astropocket.companion-mode .channel-heading>div button { min-width:35px; padding:5px; gap:3px; }
+}
+@media (max-width:375px) {
+  .pet-deck[data-open="false"] { grid-template-columns:85px minmax(0,1fr) auto; }
+  .pet-name small,.astropocket.has-messages .composer-foot button span { display:none; }
+  .astropocket .reading-actions button { padding-inline:5px; }
+}
+@media (max-height:540px) and (max-width:800px) {
+  .astropocket.companion-mode .nova-slot:not(:has([data-open="true"])) { display:none; }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .astropocket[data-calm="false"] :is(.pet-care button,.composer-foot button,.pet-sky,.composer-field,.channel-heading button,.reading-actions button,.theme-card) { transition:translate .2s var(--spring),background-color .22s,border-color .2s,box-shadow .2s; }
+  .astropocket[data-calm="false"] :is(.pet-caption span,.reading-figure,.transmission:last-of-type,.pet-deck,.sketchbook[open]) { animation:pet-rise .32s cubic-bezier(.16,.72,.22,1); }
+  .astropocket[data-calm="false"] :is(.pet-emote,.pet-bond [data-full="true"],.catch-star,.pet-care i) { animation:icon-bloom .42s var(--spring); }
+  .astropocket[data-calm="false"] .treat { animation:treat-toss 1.1s ease-in both; }
+  .astropocket[data-calm="false"] .celestial-halo { animation:halo-spin 43s linear infinite; }
+  .astropocket[data-calm="false"] [data-pulse="return"] .celestial-halo { animation-direction:reverse; }
+  .astropocket[data-calm="false"] [data-pulse="flow"] .celestial-halo { animation-duration:23s; }
+  .astropocket[data-calm="false"] [data-pulse="tension"] .celestial-halo { animation:halo-pulse 4.5s ease-in-out infinite alternate; }
+  .astropocket[data-calm="false"] [data-topic="soft"] .celestial-halo { animation-duration:80s; }
+  .astropocket[data-calm="false"] [data-topic="love"] .pet-emote.feeling-heart .charm { animation:heart-pip 1.45s ease-out 3; }
+  .astropocket[data-calm="false"] .pet-stage[data-topic="joy"] .pet-emote .charm { animation:halo-spin 3s ease-in-out 1; }
+  .astropocket[data-calm="false"] .pet-stage[data-mood="idle"] .nova-actor { animation:float-home 6s ease-in-out infinite; }
+  .astropocket[data-calm="false"] .variant-pocket .pet-stage[data-mood="idle"] .nova-actor { animation:volt-hop 5.2s ease-out infinite; }
+  .astropocket[data-calm="false"] .variant-mimo .pet-stage[data-mood="idle"] .nova-actor { animation:sway-home 4s ease-in-out infinite; }
+  .astropocket[data-calm="false"] .variant-luma .pet-stage[data-mood="idle"] .nova-actor { animation:swim-home 8s ease-in-out infinite; }
+  .astropocket[data-calm="false"] .variant-bit .pet-stage[data-mood="idle"] .nova-actor { animation:warp-home 7s ease-in-out infinite; }
+  .astropocket[data-calm="false"] .variant-orbit .pet-stage[data-mood="idle"] .nova-actor { animation:rise-home 9s ease-in-out infinite; }
+  .astropocket[data-calm="false"] .pet-stage[data-mood="idle"][data-topic="soft"] .nova-actor { animation:float-home 10s ease-in-out infinite; }
+  .astropocket[data-calm="false"] .pet-stage[data-mood="sleeping"] .nova-actor { translate:0 8px; transition:translate 1s; }
+}
+@keyframes pet-rise { from {opacity:.5; translate:0 7px;} }
+@keyframes icon-bloom { from {opacity:0; transform:scale(.35) rotate(-16deg);} 68% {transform:scale(1.1) rotate(6deg);} }
+@keyframes halo-spin { to {rotate:360deg;} }
+@keyframes halo-pulse { from {opacity:.6;scale:.92;} to {opacity:1;scale:1.04;rotate:18deg;} }
+@keyframes treat-toss { 0% {translate:-30px 100px;opacity:0;} 42% {translate:16px -8px;rotate:17deg;opacity:1;} 89%,100% {translate:80px 60px;scale:.08;opacity:0;} }
+@keyframes heart-pip { 12%,36% {scale:1.2;} 24%,55% {scale:1;} }
+@keyframes float-home { 50% {translate:0 -4px;} }
+@keyframes volt-hop { 73%,84%,95% {translate:0 0;rotate:0deg;} 79% {translate:-3px -8px;rotate:-6deg;} 90% {translate:3px -5px;rotate:4deg;} }
+@keyframes sway-home { 25% {rotate:-4deg;} 75% {rotate:4deg;} }
+@keyframes swim-home { 25% {translate:-6px -4px;rotate:-5deg;} 50% {translate:0 3px;} 75% {translate:6px -3px;rotate:5deg;} }
+@keyframes warp-home { 25% {translate:-3px -4px;rotate:7deg;} 52% {translate:4px 4px;rotate:-4deg;} 77% {translate:1px -6px;rotate:2deg;} }
+@keyframes rise-home { 50% {translate:0 -9px;} }
+
+/* A shared set of hand-drawn expressions, including the text equivalents for copying. */
+.astropocket .channel-panel .composer-field { gap:9px; padding-left:7px; }
+.composer-field .emote-open { background:none; color:inherit; padding:0; border:0; width:34px; height:34px; flex:none; display:grid; place-items:center; border-radius:11px; }
+.astropocket .emote-book { width:min(426px,94vw); }
+.emote-tray { padding:13px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.emote-tray button { display:flex; flex-direction:column; gap:7px; align-items:center; border-radius:14px; border:1px solid var(--faint); background:var(--surface); padding:12px 3px; color:var(--ink); font:500 13px/1.25 "Segoe UI",system-ui,sans-serif; }
+.emote-tray button:is(:hover,:focus-visible) { border-color:var(--skin); background:var(--raised); }
+.astropocket .emote { position:relative; width:29px; height:29px; display:inline-block; vertical-align:middle; line-height:1; color:var(--art-honey); isolation:isolate; margin-right:2px; }
+.astropocket .emote-tray .emote { width:44px; height:44px; }
+.astropocket .emote>svg:first-child { display:block; width:100%; height:100%; }
+.astropocket .emote .charm { display:block; position:absolute; top:-8%; right:-9%; width:45%; height:45%; color:var(--night-ink); background:var(--art-ice); border-radius:50%; padding:1px; box-shadow:0 0 0 1px var(--night-ink); }
+.astropocket :is(.emote-heart,.emote-flower,.emote-bubble) { color:var(--art-rose); }
+.astropocket :is(.emote-planet,.emote-rest,.emote-question) { color:var(--art-ice); }
+.astropocket :is(.emote-heart,.emote-planet,.emote-rest,.emote-flower) .charm { background:var(--art-honey); }
+.astropocket .emote-bolt .charm { background:var(--art-rose); }
+.world-dust .seed-light { display:block; width:3px; height:3px; border-radius:50%; background:currentColor; box-shadow:0 0 5px currentColor; }
+.world-weather { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.world-weather i { position:absolute; display:block; opacity:0; color:var(--art-honey); filter:drop-shadow(0 1px 1px #180a4833); }
+.world-weather .charm { fill:currentColor; }
+[data-world="garden"] .world-weather i { color:#daff87; }
+[data-world="bloom"] .world-weather i:nth-child(odd) { color:#ffabcc; }
+[data-world="observatory"] .world-weather i { color:#ffdda1; }
+.astropocket[data-theme="garden"] .pet-stage { border-radius:19px; }
+.astropocket[data-theme="observatory"] :is(.pet-care button,.pet-stage,.pet-sky) { border-radius:10px; }
+.astropocket[data-theme="bloom"] .pet-care button { border-radius:28px; }
+.astropocket[data-theme="nebula"] .pet-stage { border-color:#261a42; }
+.astropocket[data-theme="garden"] .pet-stage { border-color:#173d2e; }
+.astropocket[data-theme="bloom"] .pet-stage { border-color:#3b3160; }
+.astropocket[data-theme="observatory"] .pet-stage { border-color:#442b25; }
+.astropocket.has-messages .nova-station .pet-emote { scale:.53; top:0; right:0; left:auto; transform-origin:right top; }
+@keyframes garden-breeze { 0% {translate:-52px -55px;rotate:25deg;} 22%,68% {opacity:.86;} 100% {translate:64px 66px;rotate:246deg;} }
+@keyframes bloom-breeze { 0% {translate:30px -60px;rotate:-55deg;} 35% {opacity:.95;translate:-13px -26px;} 57% {translate:4px 37px;rotate:82deg;opacity:.72;} 100% {translate:-44px 98px;rotate:185deg;} }
+@keyframes glow-bead { 0% {translate:-10px 52px;scale:.3;} 45% {opacity:.84;} 100% {translate:27px -14px;scale:1.24;rotate:75deg;} }
+@keyframes shimmer-light { 50% {opacity:.82;scale:1.25;rotate:144deg;} 100% {rotate:240deg;} }
+@media (prefers-reduced-motion:no-preference) {
+  .astropocket[data-calm=false] .world-weather i { animation:shimmer-light ease-in-out infinite; }
+  .astropocket[data-calm=false] [data-world="garden"] .world-weather i { animation-name:garden-breeze; }
+  .astropocket[data-calm=false] [data-world="bloom"] .world-weather i { animation-name:bloom-breeze; }
+  .astropocket[data-calm=false] [data-world="observatory"] .world-weather i { animation-name:glow-bead; }
+  .astropocket[data-calm=false] [data-response="sleeping"] .world-weather i { animation-play-state:paused; }
+  .astropocket[data-calm=false] .emote-tray button:is(:hover,:focus-visible) .emote,
+  .astropocket[data-calm=false] .emote-open:hover .emote,
+  .astropocket[data-calm=false] .transmission:last-child .emote { animation:icon-bloom .43s var(--spring); }
+}

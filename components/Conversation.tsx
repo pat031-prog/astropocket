@@ -3,7 +3,10 @@ import Markdown from "react-markdown";
 import remarkGfm from 'remark-gfm';
 import type { ChatMessage, NatalChart, TraditionMode } from "../types";
 import { MODES } from "../services/astroDisplay";
-import { preferredVoice } from "../services/naturalVoice";
+import { ReadingFigure, Sketchbook } from "./ReadingFigure";
+import { Charm } from "./Charm";
+import { Emote, emotes, decorateText } from "./Emotes";
+import { preferredVoice, paidVoice, voiceLabel } from "../services/naturalVoice";
 import useVoiceReader from "./useVoiceReader";
 import { novaFor, type NovaDesign } from "./NovaShell";
 import { PocketGlyph } from "./World";
@@ -49,9 +52,21 @@ export default function Conversation({
   onVoiceActivity,
   example = false,
 }: Props) {
+  const guide=useRef<HTMLDialogElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const history = useRef<HTMLDivElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const tray=useRef<HTMLDialogElement>(null);
+  const insertEmote=(glyph:string)=>{
+    const field=textarea.current!;
+    const start=field.selectionStart,end=field.selectionEnd;
+    const value=input.slice(0,start)+glyph+input.slice(end);
+    if(value.length>8000)return;
+    tray.current?.close();
+    onInput(value);
+    field.focus({preventScroll:true});
+    requestAnimationFrame(()=>field.setSelectionRange(start+glyph.length,start+glyph.length));
+  };
   const [below, setBelow] = useState(false);
   const [copied,setCopied]=useState("");
   const [copyError,setCopyError]=useState("");
@@ -115,13 +130,24 @@ export default function Conversation({
   }, []);
   return (
     <>
+      <Sketchbook dialog={guide} ask={onSuggest}/>
+      <dialog ref={tray} className="sketchbook emote-book" aria-label="Reacciones" onClick={event=>{
+        if(event.target===tray.current)tray.current.close();
+      }}>
+        <div className="module-heading"><span>Reacciones</span><button type="button" aria-label="Cerrar reacciones" onClick={()=>tray.current?.close()}>×</button></div>
+        <div className="emote-tray">
+          {emotes.map(([glyph,label],i)=><button type="button" key={glyph} aria-label={label} onClick={()=>insertEmote(glyph)} disabled={input.length+glyph.length>8000}>
+            <Emote index={i}/>{label}
+          </button>)}
+        </div>
+      </dialog>
       <div className="log-frame" data-voice={!!voice.playback}>
         <dialog className="console-dialog chat-index" ref={indexDialog} aria-label="Buscar en esta conversación" onClose={()=>setSearching(false)}>
           <div className="module-heading"><span>ESTA CONVERSACIÓN</span>
             <button aria-label="Cerrar búsqueda" onClick={()=>indexDialog.current?.close()}>×</button></div>
           <div className="index-tools">
             <input type="search" placeholder="Buscar un tema o una fecha…" aria-label="Buscar mensajes" value={search} onChange={e=>setSearch(e.target.value)}/>
-            <button aria-pressed={starsOnly} onClick={()=>setStarsOnly(!starsOnly)}>★ Marcadas</button>
+            <button aria-pressed={starsOnly} onClick={()=>setStarsOnly(!starsOnly)}><Charm name="star" size={16}/> Marcadas</button>
           </div>
           {searching && <div className="index-results">
             {messages.map((m,i)=>({m,i})).reverse().filter(({m})=>
@@ -131,7 +157,7 @@ export default function Conversation({
               indexDialog.current?.close();
               const target=history.current?.querySelectorAll<HTMLElement>("article")[i];
               if(target && log.current){log.current.scrollTop=target.offsetTop-8;target.focus({preventScroll:true});}
-            }}><small>{m.saved?"★ ":""}{m.role==="user"?"Vos":novaFor(m.companion).name} · {new Date(m.timestamp).toLocaleDateString("es-AR")}</small>
+            }}><small>{m.saved&&<Charm name="star" size={15}/>}{m.role==="user"?"Vos":novaFor(m.companion).name} · {new Date(m.timestamp).toLocaleDateString("es-AR")}</small>
             <span>{m.content.replace(/[#*_]/g,"").slice(0,145)}</span></button>)}
             <p>Sin coincidencias en este chat.</p>
           </div>}
@@ -140,7 +166,7 @@ export default function Conversation({
           className="transmission-log"
           ref={log}
           role="log"
-          aria-label="Conversación con Nova"
+          aria-label={"Conversación con "+novaFor(design).name}
           aria-busy={busy}
           onScroll={checkPosition}
           onWheel={()=>follow(false)} onTouchStart={()=>follow(false)} onPointerDown={()=>follow(false)}
@@ -151,16 +177,16 @@ export default function Conversation({
               <div className="terminal-welcome">
                 {!solo && children}
                 <div className="welcome-copy">
-                <h1>{personal?"Tu carta está lista.":"¿Qué miramos hoy?"}</h1>
+                <h1>{solo?"¿Qué miramos juntos?":personal?"Tu carta está lista.":"¿Qué miramos hoy?"}</h1>
                 <p className="welcome-caption">
                   {example ? <>Estás viendo una carta de ejemplo. <button className="inline-link" onClick={onOpenBirth}>Crear mi carta ↗</button></> :
                    personal?.Sol && personal.Luna ? "Sol en "+personal.Sol.sign+" · Luna en "+personal.Luna.sign+(personal.Asc?" · Ascendente en "+personal.Asc.sign:" · sin hora exacta") :
                     "Explorá el cielo de hoy o contame qué te está pasando."}
                 </p>
-                {signal && <button className="signal-prompt" type="button" onClick={()=>{
+                {signal && !solo && <button className="signal-prompt" type="button" onClick={()=>{
                   onSuggest(signal.prompt);
                   textarea.current?.focus();
-                }} title={signal.prompt}><span aria-hidden="true">✦</span> {signal.position} <b>Preguntar ↗</b></button>}
+                }} title={signal.prompt}><span aria-hidden="true"><Charm name="spark"/></span> {signal.position} <b>Preguntar ↗</b></button>}
                 </div>
                 <div className="starter-commands">
                   {[
@@ -177,7 +203,7 @@ export default function Conversation({
                     >
                       <PocketGlyph index={index}/>
                       <span className="starter-short">{short}</span>
-                      <b>↗</b>
+                      <b><Charm name="right" size={16}/></b>
                     </button>
                   ))}
                 </div>
@@ -193,7 +219,7 @@ export default function Conversation({
                     <span>
                       {message.role === "user"
                         ? "Vos"
-                        : `✳ ${novaFor(message.companion).name}`}
+                        : <><Charm name="spark" size={17}/> {novaFor(message.companion).name}</>}
                     </span>
                     <time dateTime={new Date(message.timestamp).toISOString()}>
                       {new Date(message.timestamp).toLocaleTimeString("es-AR", {
@@ -204,9 +230,12 @@ export default function Conversation({
                     </time>
                   </header>
                   {message.content && <div className="message-markdown">
-                    {message.role==="user" ? <p className="user-text">{message.content}</p> : <Markdown
+                    {message.role==="user" ? <p className="user-text">{decorateText(message.content)}</p> : <Markdown
                     remarkPlugins={[remarkGfm]}
                       components={{
+                        p:({children})=><p>{decorateText(children)}</p>,
+                        li:({children})=><li>{decorateText(children)}</li>,
+                        strong:({children})=><strong>{decorateText(children)}</strong>,
                         a: ({ children, href }) => (
                           <a href={href} target="_blank" rel="noreferrer">
                             {children}
@@ -218,25 +247,26 @@ export default function Conversation({
                         "Transmisión sin contenido."}
                     </Markdown>}
                   </div>}
-                  {message.error && !busy && message===messages.at(-1) && <button className="text-action" onClick={onRetry}>↻ Reintentar lectura</button>}
+                  {message.drawing&&!message.inProgress&&!message.error&&<ReadingFigure drawing={message.drawing}/>}
+                  {message.error && !busy && message===messages.at(-1) && <button className="text-action" onClick={onRetry}><Charm name="return" size={15}/> Reintentar lectura</button>}
                   {message.role === "model" && message.content && !message.inProgress && !message.error && (
                     <div className="reading-actions">
-                    <button type="button" className="listen-reading" disabled={!voice.supported} onClick={()=>void voice.read(message.id,message.content)} aria-label="Escuchar esta lectura" title={voice.supported?"Voz neuronal en español":"La voz no está disponible en este navegador"}>
-                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true"><path d="m11 5-5 4H3v6h3l5 4V5Zm4 3a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
-                      {voice.playback?.id===message.id&&voice.playback.state!=="error"?"Reiniciar":"Escuchar"}{voiceName==="rio"?" · usa saldo":""}
+                    <button type="button" className="listen-reading" disabled={!voice.supported} onClick={()=>void voice.read(message.id,message.content,message.companion)} aria-label="Escuchar esta lectura" title={voice.supported?"Voz neuronal en español":"La voz no está disponible en este navegador"}>
+                      <Charm name="play" size={16}/>
+                      {voice.playback?.id===message.id&&voice.playback.state!=="error"?"Reiniciar":"Escuchar"}{paidVoice(voiceName)?" · usa saldo":""}
                     </button>
-                    <button type="button" onClick={onOpenStyle} aria-label="Cambiar voz o tamaño de letra">{voiceName==="rio"?"Río":voiceName==="em_alex"?"Alex":"Dora"}⌄</button>
+                    <button type="button" onClick={onOpenStyle} aria-label="Cambiar voz o tamaño de letra">{voiceLabel(voiceName,message.companion)} <Charm name="down" size={13}/></button>
                     <button type="button" aria-label="Copiar lectura" onClick={async()=>{
                       try{await navigator.clipboard.writeText(message.content);setCopyError("");setCopied(message.id);setTimeout(()=>setCopied(""),2400);}
                       catch{setCopyError(message.id);}
-                    }}>{copied===message.id?"Copiada ✓":copyError===message.id?"Seleccioná el texto":"Copiar"}</button>
-                    <button type="button" aria-label="Marcar lectura en este chat" title="Marcar lectura en este chat" aria-pressed={!!message.saved} onClick={()=>onSaveReading(message.id)}>{message.saved?"★":"☆"}</button>
+                    }}><Charm name={copied===message.id?"check":"copy"} size={15}/>{copied===message.id?"Copiada":copyError===message.id?"Seleccioná el texto":"Copiar"}</button>
+                    <button type="button" aria-label="Marcar lectura en este chat" title="Marcar lectura en este chat" aria-pressed={!!message.saved} onClick={()=>onSaveReading(message.id)}><Charm name="star" size={17}/></button>
                     </div>
                   )}
                   {message.role === "model" && message.content && !message.inProgress && !message.error && (
                     <details className="reading-provenance">
                       <summary>
-                        Datos de esta lectura <span>＋</span>
+                        Datos de esta lectura <span><Charm name="plus" size={15}/></span>
                       </summary>
                       <footer>
                         {message.natalSource && (
@@ -248,7 +278,7 @@ export default function Conversation({
                         <span>{MODES.find(m=>m.id===message.mode)?.name || "Psicológica"} · Tropical</span>
                         {message.contextDate && (
                           <span>
-                            ◎{" "}
+                            <Charm name="planet" size={15}/>{" "}
                             {new Date(message.contextDate).toLocaleDateString(
                               "es-AR",
                               { timeZone: "Etc/GMT+3" },
@@ -257,7 +287,7 @@ export default function Conversation({
                         )}
                         {message.contextRange && (
                           <span>
-                            ◷{" "}
+                            <Charm name="rest" size={15}/>{" "}
                             {new Date(
                               message.contextRange.from,
                             ).toLocaleDateString("es-AR", {
@@ -304,7 +334,7 @@ export default function Conversation({
             {busy && (
               <div className="computation-line" role="status">
                 <span className="activity-dots">▪ ▪ ▪</span>
-                {stage || "NOVA ESTÁ CONECTANDO LOS PUNTOS"}
+                {stage || novaFor(messages.at(-1)?.companion).name+" está conectando los puntos"}
               </div>
             )}
           </div>
@@ -323,13 +353,13 @@ export default function Conversation({
               });
             }}
           >
-            {following?"Pausar seguimiento":busy ? "Seguir la lectura" : "Ir al final"} <span>↓</span>
+            {following?"Pausar seguimiento":busy ? "Seguir la lectura" : "Ir al final"} <Charm name="down" size={16}/>
           </button>
         )}
         {voice.playback && <div className="voice-player" role="region" aria-label="Reproductor de lectura">
-          <div className="voice-caption"><span>{voice.playback.state==="error"?"Voz no disponible":voice.playback.state==="starting"?voice.playback.label||"Preparando voz natural…":voice.playback.state==="paused"?"Lectura en pausa":"Nova en voz"}</span><small>Voz neuronal · español</small></div>
-          {voice.playback.state!=="error"&&<button type="button" disabled={voice.playback.state==="starting"} onClick={voice.toggle} aria-label={voice.playback.state==="paused"?"Reanudar lectura":"Pausar lectura"}>{voice.playback.state==="paused"?"▶":"Ⅱ"}</button>}
-          <button type="button" onClick={voice.stop} aria-label="Detener lectura de voz">■</button>
+          <div className="voice-caption"><span>{voice.playback.state==="error"?"Voz no disponible":voice.playback.state==="starting"?voice.playback.label||"Preparando voz natural…":voice.playback.state==="paused"?"Lectura en pausa":"Leyendo en voz alta"}</span><small>Voz neuronal · español</small></div>
+          {voice.playback.state!=="error"&&<button type="button" disabled={voice.playback.state==="starting"} onClick={voice.toggle} aria-label={voice.playback.state==="paused"?"Reanudar lectura":"Pausar lectura"}><Charm name={voice.playback.state==="paused"?"play":"pause"}/></button>}
+          <button type="button" onClick={voice.stop} aria-label="Detener lectura de voz"><Charm name="stop"/></button>
           {voice.playback.error?<p role="alert">{voice.playback.error}</p>:<div className="voice-progress" role="progressbar" aria-label="Progreso de lectura" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(voice.playback.progress*100)}><span style={{width:`${voice.playback.progress*100}%`}}/></div>}
         </div>}
       </div>
@@ -342,10 +372,12 @@ export default function Conversation({
         }}
       >
         <label className="sr-only" htmlFor="pilot-input">
-          Mensaje para Nova
+          Mensaje para {novaFor(design).name}
         </label>
         <div className="composer-field">
-          <span className="prompt-marker">&gt;_</span>
+          <button type="button" className="emote-open" aria-label="Insertar reacción" title="Reacciones" onClick={()=>tray.current?.showModal()}>
+            <Emote index={0}/>
+          </button>
           <textarea
             id="pilot-input"
             ref={textarea}
@@ -364,7 +396,7 @@ export default function Conversation({
                 onSend();
               }
             }}
-            placeholder="¿Qué querés mirar hoy?"
+            placeholder={"Escribile a "+novaFor(design).name+"…"}
             rows={1}
             maxLength={8000}
           />
@@ -375,7 +407,7 @@ export default function Conversation({
             type="button"
             onClick={onCancel}
           >
-            DETENER<span>■</span>
+            DETENER<span><Charm name="stop"/></span>
           </button>
         ) : (
           <button
@@ -383,15 +415,15 @@ export default function Conversation({
             type="submit"
             disabled={!input.trim()}
           >
-            ENVIAR<span>↵</span>
+            ENVIAR<span><Charm name="send"/></span>
           </button>
         )}
         <div className="composer-foot">
-          {messages.length>0 && <button type="button" onClick={()=>{indexDialog.current?.showModal();setSearching(true);}}>⌕ Buscar {messages.filter(m=>m.saved).length ? "· ★ "+messages.filter(m=>m.saved).length:""}</button>}
-          {messages.length>0 && <button type="button" onClick={()=>{follow(false);jumpToQuestion();}}>↑ Última pregunta</button>}
-          <button type="button" onClick={onOpenSky}>Cielo ↗</button>
-          <button type="button" onClick={onOpenStyle}>Aa · Voz</button>
-          <span>Enter para enviar</span>
+          {messages.length>0 && <button type="button" aria-label="Buscar mensajes" title="Buscar mensajes" onClick={()=>{indexDialog.current?.showModal();setSearching(true);}}><Charm name="search" size={17}/><span>Buscar</span></button>}
+          {messages.length>0 && <button type="button" aria-label="Última pregunta" title="Última pregunta" onClick={()=>{follow(false);jumpToQuestion();}}><Charm name="up" size={17}/><span>Pregunta</span></button>}
+          <button type="button" aria-label="Cielo" title="Cielo" onClick={onOpenSky}><Charm name="planet" size={18}/><span>Cielo</span></button>
+          <button type="button" aria-label="Dibujos" title="Guía ilustrada" onClick={()=>guide.current?.showModal()}><Charm name="drawing" size={18}/><span>Dibujos</span></button>
+          <button type="button" aria-label="Voz y letra" title="Voz y letra" onClick={onOpenStyle}><Charm name="voice" size={17}/><span>Voz</span></button>
         </div>
       </form>
     </>

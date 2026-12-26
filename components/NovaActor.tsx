@@ -16,6 +16,8 @@ type Props = {
   onToggleMode?: () => void;
   onMood?: (mood: NovaMood) => void;
   starSignal?: number;
+  nap?: boolean;
+  onWake?: () => void;
   privateMode?: boolean;
 };
 
@@ -70,7 +72,7 @@ function Effects({ mood, design }: { mood: NovaMood; design: NovaDesign }) {
 
 export default function NovaActor({
   design, activity = "idle", wakeSignal = 0, sound = false, draggable = false,
-  onToggleMode, onMood, starSignal = 0, privateMode = false,
+  onToggleMode, onMood, starSignal = 0, privateMode = false, nap = false, onWake,
 }: Props) {
   const nova = novaFor(design);
   const [rest, setRest] = useState<Rest>("idle");
@@ -84,8 +86,9 @@ export default function NovaActor({
   const audio = useRef<AudioContext | null>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const lastStar = useRef(starSignal);
-  const mood = moodFor(activity, gesture, dragging, rest);
+  const mood = moodFor(activity, gesture, dragging, nap ? "sleeping" : rest);
   const respond = (reaction: NovaGesture) => {
+    onWake?.();
     setRest("idle");
     setGesture(reaction);
     setSequence(n => n + 1);

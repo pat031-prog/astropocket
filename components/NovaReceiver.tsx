@@ -1,3 +1,4 @@
+import {Charm} from "./Charm";
 import React, { useState } from "react";
 import NovaActor from "./NovaActor";
 import NovaShell, { NOVAS, novaFor, restoreNova } from "./NovaShell";
@@ -27,7 +28,7 @@ export default function NovaReceiver({activity, privateMode}: {activity: NovaAct
       <div className="receiver-name">
         <h1>{nova.name}</h1>
         <button type="button" className="star-button" onClick={()=>setStar(value=>value+1)}>
-          <span aria-hidden="true">✦</span> Dar estrella
+          <Charm name="star" size={17}/> Dar estrella
         </button>
       </div>
       <p role="status" key={line}>{line}</p>

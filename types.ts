@@ -67,6 +67,7 @@ export type TraditionMode =
   | "DRACONIC";
 
 export interface ChatMessage {
+  drawing?: import("./services/illustration.js").Drawing;
   id: string;
   companion?: string;
   role: "user" | "model";

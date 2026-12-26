@@ -50,6 +50,10 @@ import "./styles/finish.css";
 import "./styles/light.css";
 import "./styles/reading.css";
 import "./styles/worlds.css";
+import "./styles/pocket.css";
+import { validDrawing } from "./services/illustration";
+import { topicForTurn } from "./services/personality";
+import { Charm } from "./components/Charm";
 import { OrbitMark, World, WorldContext } from "./components/World";
 import { planetSignal } from "./services/novaBehavior";
 
@@ -81,6 +85,7 @@ function cleanHistory(value: unknown): ChatMessage[] {
         ? m.tools.filter((t) => typeof t === "string").slice(0, 20)
         : [],
       contextDate: isDate(m.contextDate) ? m.contextDate : undefined,
+      drawing: validDrawing(m.drawing)?m.drawing:undefined,
       contextRange:
         isDate(m.contextRange?.from) && isDate(m.contextRange?.to)
           ? m.contextRange
@@ -278,6 +283,18 @@ function AstroConsole() {
   const scan = useRef<AbortController | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [sky, setSky] = useState<SkySnapshot | null>(null);
+  const [liveSky,setLiveSky]=useState<SkySnapshot|null>(null);
+  const needsLiveSky=solo&&!!chosenDate;
+  useEffect(()=>{
+    if(!needsLiveSky){setLiveSky(null);return;}
+    const controller=new AbortController();
+    void getSky(lens.chart,now,controller.signal,lens.cusps)
+      .then(data=>{if(!controller.signal.aborted)setLiveSky(data);})
+      .catch(()=>{if(!controller.signal.aborted)setLiveSky(null);});
+    return ()=>controller.abort();
+  },[needsLiveSky,lens,now]);
+  const todaySky=chosenDate?liveSky:sky;
+  const topic=topicForTurn(messages,design);
   const [skyError, setSkyError] = useState("");
   useEffect(() => {
     const controller = new AbortController();
@@ -458,7 +475,7 @@ function AstroConsole() {
     setInput("");
     setBusy(true);
     setChatActivity("scanning");
-    setStage("ABRIENDO CANAL CON NOVA");
+    setStage("Abriendo canal con "+novaFor(design).name);
     let failed = false;
     let received = false;
     let newSection = false;
@@ -471,6 +488,7 @@ function AstroConsole() {
     try {
       await converse(
         {
+          companion:design,
           messages: [
             ...history.filter((message) => !message.error && message.content),
             user,
@@ -497,6 +515,8 @@ function AstroConsole() {
         (event) => {
           if (event.type === "meta") {
             update((message) => ({ ...message, engine: event.engine }));
+          } else if (event.type === "drawing") {
+            if(validDrawing(event.drawing))update(message=>({...message,drawing:event.drawing}));
           } else if (event.type === "text") {
             const separator = newSection ? "\n\n" : "";
             newSection = false;
@@ -614,6 +634,8 @@ function AstroConsole() {
       data-theme={appearance.theme}
       data-light={appearance.light}
       data-reading={appearance.reading}
+      data-character={design}
+      data-writing={focused}
       data-calm={appearance.calm}
     >
       <World backdrop/>
@@ -653,7 +675,7 @@ function AstroConsole() {
           <button className="light-switch" aria-label={appearance.light==="dark"?"Usar modo claro":"Usar modo oscuro"}
             title={appearance.light==="dark"?"Usar modo claro":"Usar modo oscuro"}
             onClick={()=>setAppearance({...appearance,light:appearance.light==="dark"?"light":"dark"})}>
-            {appearance.light==="dark"?"☀︎":"☾"}
+            <Charm name={appearance.light==="dark"?"sun":"rest"}/>
           </button>
           <button className="appearance-open" aria-label="Personalizar Nova, temas y lectura" title="Personalizar tu AstroPocket" onClick={() => openAppearance("theme")}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.6 1.6 0 0 1 1.1-2.7h1A4 4 0 0 0 21 11c0-4.5-4-8-9-8Z" stroke="currentColor" strokeWidth="1.5"/><circle cx="7" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7" r="1" fill="currentColor"/></svg><span>ESTILO</span>
@@ -704,7 +726,7 @@ function AstroConsole() {
       <nav className="mobile-navigation" aria-label="Paneles de la consola">
         {[
           ["natal", "01", "CARTA"],
-          ["chat", "✳", "NOVA"],
+          ["chat", "09", novaFor(design).name.toUpperCase()],
           ["sky", "02", "CIELO"],
         ].map(([id, number, label]) => (
           <button
@@ -722,7 +744,7 @@ function AstroConsole() {
               );
             }}
           >
-            <span>{number}</span>
+            <span>{id==="chat"?<Charm name="pet" size={18}/>:number}</span>
             {label}
           </button>
         ))}
@@ -755,7 +777,7 @@ function AstroConsole() {
         >
           <div className="module-heading channel-heading">
             <span className="channel-title">
-              {solo ? "VOS + " + novaFor(design).name.toUpperCase() : novaFor(design).name.toUpperCase() + " / ORÁCULO"}
+              {solo ? <><Charm name="planet"/> Sólo {novaFor(design).name}</> : novaFor(design).name.toUpperCase() + " / ORÁCULO"}
             </span>
             <div>
               <button
@@ -763,7 +785,7 @@ function AstroConsole() {
                 title="Colección de Novas"
                 onClick={() => openAppearance("nova")}
               >
-                ◈
+                <Charm name="pet"/>
               </button>
               <button
                 className="solo-toggle"
@@ -778,7 +800,7 @@ function AstroConsole() {
                 }
                 onClick={toggleSolo}
               >
-                {solo ? "↙" : "↗"}
+                <Charm name={solo?"collapse":"expand"}/>
                 <span>{solo ? "CONSOLA" : "SÓLO NOVA"}</span>
               </button>
               {!messages.length && previous.length > 0 && (
@@ -789,7 +811,7 @@ function AstroConsole() {
                     tellNova("Retomamos donde habíamos dejado.");
                   }}
                 >
-                  ↶ RETOMAR
+                  <Charm name="return"/><span className="resume-word">Retomar</span>
                 </button>
               )}
               <button
@@ -798,7 +820,7 @@ function AstroConsole() {
                 disabled={!messages.length}
                 onClick={exportLog}
               >
-                ↓<span className="tool-word"> TXT</span>
+                <Charm name="download"/><span className="tool-word"> TXT</span>
               </button>
               <button
                 aria-label="Nueva conversación"
@@ -821,13 +843,13 @@ function AstroConsole() {
                   tellNova("Un capítulo nuevo. Te escucho.");
                 }}
               >
-                +<span className="tool-word"> NUEVA</span>
+                <Charm name="plus"/><span className="tool-word"> Nueva</span>
               </button>
             </div>
           </div>
           <div className="channel-context">
             <span className="context-date">
-              {chosenDate ? "◷" : "●"}{" "}
+              <Charm name={chosenDate?"planet":"spark"} size={15}/>{" "}
               {new Date(date).toLocaleDateString("es-AR", {
                 day: "2-digit",
                 month: "short",
@@ -893,6 +915,13 @@ function AstroConsole() {
                 design={design}
                 solo={solo}
                 compact={messages.length > 0}
+                liveSky={todaySky&&Math.abs(Date.parse(todaySky.date)-Date.parse(now))<=65000?todaySky:null}
+                example={example}
+                topic={topic}
+                turn={messages.at(-1)?.id}
+                now={now}
+                onSuggest={suggest}
+                onStyle={()=>openAppearance("reading")}
                 onToggleMode={toggleSolo}
                 onCollection={() => openAppearance("nova")}
               />

@@ -1,3 +1,4 @@
+import {Charm,type Mark} from "./Charm";
 import React, { createContext, memo, useContext } from "react";
 import type { AppTheme, LightMode } from "../services/appearance";
 import type { NovaMood } from "../services/novaBehavior";
@@ -21,7 +22,8 @@ const motes = Array.from({length:13},(_,i)=>({
   left: (4+(i*37)%92)+"%",top:(10+(i*23)%81)+"%",animationDelay:-(1.3*i)+"s",
   animationDuration: (4+(i%5)*1.4)+"s"
 }));
-const skyMarks:Record<NovaDesign,string>={classic:"✦",bit:"◇",pocket:"ϟ",mimo:"♥",orbit:"✧",luma:"○"};
+const skyMarks:Record<NovaDesign,Mark>={classic:"spark",bit:"planet",pocket:"bolt",mimo:"heart",orbit:"eye",luma:"bubble"};
+const skyTokens:Record<AppTheme,Mark>={nebula:"star",bloom:"flower",garden:"leaf",observatory:"sun"};
 
 function PassingVisitor({world}:{world:AppTheme}){
   if(world==="garden") return <span className="fireflies">{motes.slice(1,8).map((style,i)=><i key={i} style={style}/>)}</span>;
@@ -64,9 +66,10 @@ export const World = memo(function World({preview,design="classic",mood="idle",b
       <img draggable={false} alt="" className="world-front" src={prefix+"-front.png"}/>
     </span>
     {active&&<>
-      <span className="world-dust">{motes.map((style,i)=><i key={i} style={style}>{i%3? "∙":skyMarks[design]}</i>)}</span>
+      <span className="world-dust">{motes.map((style,i)=><i key={i} style={style}>{i%3? <span className="seed-light"/>:<Charm name={i%2?skyTokens[world]:skyMarks[design]} size={12}/>}</i>)}</span>
+      <span className="world-weather">{motes.slice(0,4).map((style,i)=><i key={i} style={style}><Charm name={skyTokens[world]} size={i%2?9:14}/></i>)}</span>
       {mood==="star"&&<span className="world-stars">{motes.slice(0,9).map((_,i)=>
-        <i key={i} style={{"--ray":(i*40)+"deg"} as React.CSSProperties}>{skyMarks[design]}</i>)}</span>}
+        <i key={i} style={{"--ray":(i*40)+"deg"} as React.CSSProperties}><Charm name={skyMarks[design]} size={22}/></i>)}</span>}
       {mood==="scanning"&&<span className="world-sweep"/>}
     </>}
   </span>;
