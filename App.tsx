@@ -56,6 +56,10 @@ import useClub from "./components/useClub";
 const OrbitClub=React.lazy(()=>import("./components/OrbitClub"));
 import { validDrawing } from "./services/illustration";
 import { topicForTurn } from "./services/personality";
+import {companions} from "./services/personality";
+import {growth} from "./services/growth";
+import {validMilestones} from "./services/skyFocus";
+import "./styles/evolution.css";
 import { Charm } from "./components/Charm";
 import { OrbitMark, World, WorldContext } from "./components/World";
 import { planetSignal } from "./services/novaBehavior";
@@ -89,6 +93,7 @@ function cleanHistory(value: unknown): ChatMessage[] {
         : [],
       contextDate: isDate(m.contextDate) ? m.contextDate : undefined,
       drawing: validDrawing(m.drawing)?m.drawing:undefined,
+      timeline:validMilestones(m.timeline)?m.timeline:undefined,
       contextRange:
         isDate(m.contextRange?.from) && isDate(m.contextRange?.to)
           ? m.contextRange
@@ -200,6 +205,7 @@ function AstroConsole() {
   const [natalProfile, setNatalProfile] = useState(initial.natalProfile);
   const [example, setExample] = useState(initial.example);
   const [messages, setMessages] = useState<ChatMessage[]>(initial.messages);
+  const [revealChat,showDraft]=useState(0);
   const [mode, setMode] = useState<TraditionMode>(initial.mode);
   const lens = useMemo(()=>chartForLens(natal,natalProfile,mode),[natal,natalProfile,mode]);
   const [input, setInput] = useState(() => {
@@ -389,6 +395,7 @@ function AstroConsole() {
     }
   };
   const suggest = (text: string) => {
+    showDraft(n=>n+1);
     setInput(previous=>previous.trim() && previous.trim()!==text ?
       (previous.trimEnd()+"\n\n"+text).slice(0,8000) : text);
     setView("chat");
@@ -524,6 +531,8 @@ function AstroConsole() {
         (event) => {
           if (event.type === "meta") {
             update((message) => ({ ...message, engine: event.engine }));
+          } else if (event.type === "timeline") {
+            if(validMilestones(event.items))update(message=>({...message,timeline:event.items}));
           } else if (event.type === "drawing") {
             if(validDrawing(event.drawing))update(message=>({...message,drawing:event.drawing}));
           } else if (event.type === "text") {
@@ -650,6 +659,7 @@ function AstroConsole() {
       <World backdrop/>
       {club.page&&<React.Suspense fallback={<div role="status" className="console-toast">Abriendo el Club orbital…</div>}>
         <OrbitClub
+          messages={messages} mode={mode} onSolo={id=>{club.close();setDesign(id);setView("chat");setSolo(true);}}
           state={club} now={now} sky={todaySky&&Math.abs(Date.parse(todaySky.date)-Date.parse(now))<=65000?todaySky:null}
           chart={lens.chart} design={design} example={example} forecast={forecast} sound={sound} calm={appearance.calm}
           onAsk={(question,instant,guide)=>{
@@ -666,6 +676,7 @@ function AstroConsole() {
         />
       </React.Suspense>}
       <NovaCollection
+          wins={club.book.wins}
         current={design}
         sky={sky}
         sound={sound}
@@ -794,6 +805,8 @@ function AstroConsole() {
             setExample(false);
             setNatalProfile(nextProfile || null);
             if(JSON.stringify(natal)!==JSON.stringify(chart)||example){
+              setLiveSky(null);setSky(null);
+              try{for(const id of companions)localStorage.removeItem("astropocket.mission.v2."+id);}catch{}
                 void import("./services/pushClient").then(m=>m.clearPersonalPush()).then(changed=>{
                   if(changed)announce("Pausé los avisos personales. Activá la nueva carta en Club → Avisos.");
                 }).catch(()=>announce("Revisá Club → Avisos. Los tránsitos pueden seguir usando la carta anterior."));
@@ -922,6 +935,7 @@ function AstroConsole() {
             </p>
           )}
           <Conversation
+            onMoment={instant=>{chooseDate(instant);setSolo(false);setView("sky");}}
             solo={solo}
             signal={sky?.date===date?planetSignal(novaFor(design),sky.transits):null}
             design={design}
@@ -947,7 +961,10 @@ function AstroConsole() {
             <div className="nova-slot">
               <NovaCompanion
                 openMission={()=>club.open("today")}
-                missionDone={club.book.log.includes(club.day)}
+                missionDone={club.book.wins[design]?.includes(club.day)}
+                form={growth(design,club.book.wins)}
+                revealChat={revealChat}
+                clubOpen={!!club.page}
                 pin={club.book.pin}
                 activity={activity}
                 cue={cue}

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import NovaShell, { novaFor, type NovaDesign } from "./NovaShell";
+import Metamorphosis,{Jewel} from "./Metamorphosis";
 import {
   GESTURE_MS, HOLD_MS, moodFor,
   type NovaActivity, type NovaGesture, type NovaMood,
@@ -8,6 +9,7 @@ import {
 type Rest = "idle" | "curious" | "sleeping";
 type Press = { id: number; x: number; y: number; moved: boolean; held: boolean };
 type Props = {
+  evolution?:number;
   design: NovaDesign;
   activity?: NovaActivity;
   wakeSignal?: number;
@@ -71,6 +73,7 @@ function Effects({ mood, design }: { mood: NovaMood; design: NovaDesign }) {
 }
 
 export default function NovaActor({
+  evolution=0,
   design, activity = "idle", wakeSignal = 0, sound = false, draggable = false,
   onToggleMode, onMood, starSignal = 0, privateMode = false, nap = false, onWake,
 }: Props) {
@@ -169,6 +172,7 @@ export default function NovaActor({
     aria-label={`Saludar a ${nova.name}. Mantené pulsado para darle una estrella.${onToggleMode ? " Doble toque para cambiar de vista." : ""}`}
     title="Tocá para saludar · Mantené para dar una estrella"
     data-draggable={draggable}
+    data-evolution={evolution}
     onContextMenu={event => event.preventDefault()}
     onPointerDown={event => {
       if (!event.isPrimary || event.button !== 0) return;
@@ -214,7 +218,11 @@ export default function NovaActor({
     aria-keyshortcuts="S"
   >
     <span aria-hidden="true" key={sequence} className="nova-pose">
-      <span className="nova-body"><NovaShell design={design}/></span>
+      <span className="nova-body">
+        {evolution>0&&<Metamorphosis design={design} level={evolution}/>}
+        <NovaShell design={design}/>
+        {evolution>0&&<Jewel level={evolution}/>}
+      </span>
       <Effects design={design} mood={mood} />
     </span>
   </button>;

@@ -9,8 +9,10 @@ import type { SkySnapshot } from "../types";
 import { planetSignal, type NovaMood } from "../services/novaBehavior";
 import { THEMES, type Appearance, type AppearancePanel } from "../services/appearance";
 import VoiceSettings from "./VoiceSettings";
+import {growth,type Wins} from "../services/growth";
 
-export default function NovaCollection({ current, onChoose, dialog, appearance, onAppearance, panel, onPanel, sky, sound, canSuggest, onSuggest }: {
+export default function NovaCollection({ current, onChoose, dialog, appearance, onAppearance, panel, onPanel, sky, sound, canSuggest, onSuggest,wins }: {
+  wins:Wins;
   current: NovaDesign;
   sky: SkySnapshot | null;
   sound: boolean;
@@ -59,11 +61,11 @@ export default function NovaCollection({ current, onChoose, dialog, appearance, 
             <span className="exhibit-code">{chosen.home.toUpperCase()} · {chosen.number}</span>
             <div className="exhibit-portrait">
               <NovaScene key={"scene-"+current} design={current} mood={mood} />
-              <NovaActor key={current} design={current} sound={sound} onMood={setMood} starSignal={star} />
+              <NovaActor key={current} evolution={growth(current,wins).level} design={current} sound={sound} onMood={setMood} starSignal={star} />
             </div>
             <span className="exhibit-reference">{chosen.reference}</span>
             <h2>{chosen.name}<span>{profiles[current].quality}</span></h2>
-            <p>{chosen.description}</p>
+            <p>{chosen.description} {growth(current,wins).name} · {growth(current,wins).n} misiones.</p>
             <button className="star-button" type="button" onClick={()=>setStar(value=>value+1)}><Charm name="star" size={17}/> Dar estrella</button>
             <div className="exhibit-response" role="status">{mood === "star" ? chosen.trick : mood === "happy" ? chosen.greeting : profiles[current].hello}</div>
           </div>
@@ -72,7 +74,7 @@ export default function NovaCollection({ current, onChoose, dialog, appearance, 
             {NOVAS.map(nova => <button key={nova.id} aria-pressed={nova.id === current} aria-label={`${nova.name}: ${profiles[nova.id].quality}`} className={`nova-design variant-${nova.id}`} onClick={() => onChoose(nova.id)}>
               <span className="design-number">{nova.number}<span>{current===nova.id&&<Charm name="check" size={16}/>}</span></span>
               <span className="design-preview"><span className="nova-robot" aria-hidden="true"><NovaShell design={nova.id} /></span></span>
-              <strong>{nova.name}</strong><small>{profiles[nova.id].quality}</small>
+              <strong>{nova.name}</strong><small>{growth(nova.id,wins).n?growth(nova.id,wins).name:profiles[nova.id].quality}</small>
             </button>)}
           </div>
           {signal && sky && <div className="nova-signal">

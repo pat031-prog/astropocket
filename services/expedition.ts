@@ -52,8 +52,9 @@ export function solution(board:Board,initial:Trail){
   }
   return [];
 }
-export function boardFor(day:string):Board{
+export function boardFor(day:string,seedText=""):Board{
   let seed=(Date.parse(day)/86400000)|0;
+  for(const ch of seedText)seed=(Math.imul(seed,31)+ch.charCodeAt(0))|0;
   const roll=(max:number)=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*max);};
   const start=15,gate=4;
   for(let tries=0;tries<80;tries++){

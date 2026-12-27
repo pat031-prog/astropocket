@@ -1,4 +1,5 @@
 import {artDay,companions,profiles,type Companion} from "./personality.js";
+import {restoreWins,type Wins} from "./growth.js";
 import {aspectName,planetName,signName,SIGNS} from "./astroDisplay.js";
 import {calculateAspects,natalLongitude} from "./astroMath.js";
 import type {Aspect,NatalChart,SkyChange,SkySnapshot,TransitEvent} from "../types";
@@ -105,15 +106,16 @@ export function dailyMission(iso:string,sky:SkySnapshot|null,example:boolean){
   return {day,design,guide,label,detail,pin,title,action,
     prompt:"Miremos el cielo de hoy"+(label?" con "+label:"")+(contact?" en "+aspectName(contact.type).toLowerCase()+" a mi "+planetName(contact.natalPlanet)+" natal":"")+". "+question+" Dame un ejemplo concreto."};
 }
-export type ClubBook={friends:Friend[];log:string[];alerts:Marked[];opened:string;pin?:Companion};
-export const defaultBook=():ClubBook=>({friends:[],log:[],alerts:[],opened:""});
+export type ClubBook={friends:Friend[];log:string[];wins:Wins;alerts:Marked[];opened:string;pin?:Companion};
+export const defaultBook=():ClubBook=>({friends:[],log:[],wins:{},alerts:[],opened:""});
 export function readBook(json:string|null):ClubBook{
   try{
     const raw=JSON.parse(json||"{}");
     const list=(v:unknown):any[]=>Array.isArray(v)?v:[];
+    const log=[...new Set<string>(list(raw.log).filter(d=>typeof d==="string"&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))))].slice(-3660);
     return {
       friends:list(raw.friends).filter(f=>typeof f?.code==="string"&&decodePass(f.code)&&typeof f.alias==="string"&&f.alias.length<=28).slice(0,20),
-      log:[...new Set<string>(list(raw.log).filter(d=>typeof d==="string"&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))))].slice(-3660),
+      log,wins:restoreWins(raw.wins,log),
       alerts:list(raw.alerts).filter(a=>typeof a?.title==="string"&&a.title.length<=140&&typeof a.date==="string"&&Number.isFinite(Date.parse(a.date))&&leads.includes(a.lead)&&["moon","contact","change"].includes(a.kind)&&typeof a.seen==="boolean").slice(-300),
       opened:typeof raw.opened==="string"?raw.opened:"",
       pin:companions.find(id=>id===raw.pin),

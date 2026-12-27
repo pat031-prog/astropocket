@@ -12,7 +12,7 @@ import {
   validDate,
 } from "../services/astroMath.js";
 import { SIGNS } from "../services/astroDisplay.js";
-import type { MoonCycle, NatalChart, TransitPlanet } from "../types";
+import type { MoonCycle, NatalChart, TransitPlanet, TransitEvent } from "../types";
 
 export const ENGINE = {
   name: "Swiss Ephemeris",
@@ -135,6 +135,7 @@ export async function searchTransits(
   to: string,
   planets?: string[],
   signal?: AbortSignal,
+  onAll?: (events:TransitEvent[])=>void,
 ) {
   const swe = await getEphemeris();
   // Each sample asks for longitude and instantaneous velocity at the same instant.
@@ -153,6 +154,7 @@ export async function searchTransits(
     signal,
     (name, date) => read(name,date).longitude,
     (name, date) => read(name,date).longitudeSpeed,
+    onAll,
   );
 }
 export async function housesAt(

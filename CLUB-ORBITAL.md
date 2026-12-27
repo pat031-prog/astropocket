@@ -12,7 +12,7 @@ La comparación se basa en la documentación pública y las fichas enlazadas. No
 
 ## El recorrido del jugador
 
-El mapa cambia a medianoche de Argentina. El jugador mueve al guía por un tablero de islas y rocas, recoge tres cristales y llega al portal. El algoritmo busca en anchura sobre la posición y los cristales obtenidos para garantizar que haya solución. El botón Pista recalcula la ruta óptima desde la posición actual. El segundo desafío usa el signo tropical calculado por Swiss Ephemeris para el planeta del guía. La elección final da una acción concreta y se incorpora al borrador del chat. La interpretación elemental es simbólica. El tablero es una ilustración lúdica.
+El mapa cambia a medianoche de Argentina. El jugador mueve al guía por un tablero de islas y rocas, recoge tres cristales y llega al portal. El algoritmo busca en anchura sobre la posición y los cristales obtenidos para garantizar que haya solución. El botón Pista recalcula la ruta óptima desde la posición actual. La elección del compañero, el tema y el tránsito modifican el tablero. El segundo desafío usa el ángulo del aspecto con la carta y, en ausencia de un contacto personal, el elemento del signo tropical. Los datos se calculan con Swiss Ephemeris. La acción final depende del tema y el tipo de aspecto. El usuario puede registrar si le sirvió y retomar la charla con un borrador. La interpretación es simbólica. El tablero es una ilustración lúdica.
 
 En una visita más larga el usuario puede seguir la pregunta en el chat, ver el cielo de otro día, explorar una carta compartida o elegir una alarma. Ese cambio de fecha no altera la misión de hoy. Si se vuelve después de varios días, las insignias siguen disponibles.
 

@@ -14,6 +14,7 @@ export interface ConnectionStatus {
   localAvailable: boolean;
 }
 export type ChatEvent =
+  | {type:"timeline";items:import("./skyFocus").Milestone[]}
   | {type:"drawing";drawing:import("./illustration").Drawing}
   | { type: "text"; text: string }
   | { type: "meta"; model: string; date: string; engine?: string }

@@ -67,6 +67,7 @@ export type TraditionMode =
   | "DRACONIC";
 
 export interface ChatMessage {
+  timeline?:import("./services/skyFocus.js").Milestone[];
   drawing?: import("./services/illustration.js").Drawing;
   id: string;
   companion?: string;

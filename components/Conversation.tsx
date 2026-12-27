@@ -10,8 +10,10 @@ import { preferredVoice, paidVoice, voiceLabel } from "../services/naturalVoice"
 import useVoiceReader from "./useVoiceReader";
 import { novaFor, type NovaDesign } from "./NovaShell";
 import { PocketGlyph } from "./World";
+import {ReadingTimeline} from "./ReadingTimeline";
 
 interface Props {
+  onMoment:(date:string)=>void;
   solo:boolean;
   signal:{position:string;prompt:string}|null;
   personal?:NatalChart;
@@ -36,6 +38,7 @@ interface Props {
   example?: boolean;
 }
 export default function Conversation({
+  onMoment,
   solo,signal,
   personal,mode,onRetry,onSaveReading,onOpenBirth,onOpenStyle,onOpenSky,
   design,
@@ -248,6 +251,7 @@ export default function Conversation({
                     </Markdown>}
                   </div>}
                   {message.drawing&&!message.inProgress&&!message.error&&<ReadingFigure drawing={message.drawing}/>}
+                  {!!message.timeline?.length&&!message.inProgress&&!message.error&&<ReadingTimeline items={message.timeline} onMoment={onMoment}/>}
                   {message.error && !busy && message===messages.at(-1) && <button className="text-action" onClick={onRetry}><Charm name="return" size={15}/> Reintentar lectura</button>}
                   {message.role === "model" && message.content && !message.inProgress && !message.error && (
                     <div className="reading-actions">

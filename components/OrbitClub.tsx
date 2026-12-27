@@ -1,8 +1,9 @@
 import React,{useEffect,useRef,useState} from "react";
-import type {NatalChart,SkySnapshot,TransitSearch} from "../types";
+import type {NatalChart,SkySnapshot,TransitSearch,ChatMessage,TraditionMode} from "../types";
+import {growth,win} from "../services/growth";
 import {type ClubState,type Page} from "./useClub";
 import {profiles,companions,type Companion} from "../services/personality";
-import {dailyMission,missions,type Beacon} from "../services/club";
+import {missions,type Beacon} from "../services/club";
 import {Charm} from "./Charm";
 import {Medal} from "./ClubArt";
 import Expedition from "./Expedition";
@@ -10,6 +11,7 @@ import ClubFriends from "./ClubFriends";
 import ClubAlerts from "./ClubAlerts";
 
 export type ClubProps={
+  messages:ChatMessage[];mode:TraditionMode;onSolo:(design:Companion)=>void;
   state:ClubState;now:string;sky:SkySnapshot|null;forecast:TransitSearch|null;chart:NatalChart;
   example:boolean;design:Companion;calm:boolean;sound:boolean;
   onAsk:(text:string,date?:string,guide?:Companion)=>void;
@@ -50,14 +52,21 @@ export default function OrbitClub(props:ClubProps){
 }
 
 function Mission(props:ClubProps){
-  const {state:c,now,sky,example}=props;
-  const {design,day}=dailyMission(now,sky,example);
-  const [active,select]=useState<Companion>(design);
-  const collection=new Set(c.book.log.map(d=>dailyMission(d+"T12:00:00Z",null,false).design));
+  const {state:c}=props;
+  const day=c.day;
+  const [design,select]=useState<Companion>(props.design);
+  const active=design;
+  const collection=new Set(companions.filter(id=>growth(id,c.book.wins).n>0));
+  const form=growth(design,c.book.wins);
   return <div className="club-page">
-    <Expedition {...props} award={()=>{
-      if(!c.book.log.includes(day))c.patch({log:[...c.book.log,day],opened:day});
-      select(design);
+    <div className="guide-select">
+      <label>Compañero<select value={design} onChange={e=>select(e.target.value as Companion)}>
+        {companions.map(id=><option key={id} value={id}>{profiles[id].name}{c.book.wins[id]?.includes(day)?" · Hecha":""}</option>)}
+      </select></label>
+      <span><strong>{form.name}</strong><small>{form.next?form.n+" / "+form.next+" · "+form.nextName:"Evolución completa"}</small></span>
+    </div>
+    <Expedition key={design} {...props} design={design} award={()=>{
+      c.patch({log:c.book.log.includes(day)?c.book.log:[...c.book.log,day],wins:win(c.book.wins,design,day),opened:day});
     }}/>
     <div className="stamp-book">
       <div className="club-line"><h4>Mis insignias</h4><span>{collection.size} de 6 · {c.book.log.length} {c.book.log.length===1?"día":"días"}</span></div>
@@ -67,7 +76,7 @@ function Mission(props:ClubProps){
       {collection.has(active)&&<button className="wear-pin" aria-pressed={c.book.pin===active} onClick={()=>c.patch({pin:c.book.pin===active?undefined:active})}>
         <Charm name={c.book.pin===active?"check":"spark"} size={17}/>{c.book.pin===active?"Quitar de mi paisaje":"Llevar "+missions[active][0]+" a mi paisaje"}
       </button>}
-      <small>{missions[active][0]} · {collection.has(active)?missions[active][1]+".":active===design?"Completá la misión para conseguirla.":"Volvé cuando "+profiles[active].name+" guíe la misión."} La misión cambia a las 00 h de Argentina.</small>
+      <small>{missions[active][0]} · {collection.has(active)?missions[active][1]+".":"Completá la misión para conseguirla."} Cada compañero crece una vez por día. El mapa se renueva a las 00 h de Argentina.</small>
     </div>
   </div>;
 }

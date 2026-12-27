@@ -109,6 +109,7 @@ export async function searchContacts(
   signal: AbortSignal | undefined,
   longitudeAt: (name: string, date: Date) => number,
   speedAt?: (name: string, date: Date) => number,
+  onAll?: (events:TransitEvent[])=>void,
 ): Promise<TransitSearch> {
   const first = validDate(from).getTime();
   const last = validDate(to).getTime();
@@ -207,6 +208,7 @@ export async function searchContacts(
     await new Promise((resolve) => setTimeout(resolve, 0));
   }
   events.sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+  onAll?.(events);
   return {
     from: new Date(first).toISOString(),
     to: new Date(last).toISOString(),

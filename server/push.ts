@@ -5,7 +5,6 @@ import {sendNotification} from "web-push";
 import {z} from "zod";
 import {searchTransits,snapshot} from "./ephemeris.js";
 import {dailyMission,moonEvent,changeEvent,transitEvent,type Beacon} from "../services/club.js";
-import {adventures} from "../services/expedition.js";
 import {SIGNS} from "../services/astroDisplay.js";
 
 const prefix="nova/v1/";
@@ -59,7 +58,7 @@ export async function digest(sky:Awaited<ReturnType<typeof dailySky>>,prefs:Pref
   if(!prefs.mission&&!focus)return;
   const message:Message={
     title:focus?"Nova · Cielo de las próximas 24 h":"Nova · Misión de hoy",
-    body:[focus&&focus.title+" · "+clock(focus.date)+" ART",prefs.mission&&"Jugá con "+mission.guide.name+" · "+adventures[mission.design].title].filter(Boolean).join("\n"),
+    body:[focus&&focus.title+" · "+clock(focus.date)+" ART",prefs.mission&&"Jugá con tu compañero y descubrí la misión de hoy."].filter(Boolean).join("\n"),
     target:focus?"avisos":"mision",tag:"nova-"+mission.day,
   };
   return {message,focus};

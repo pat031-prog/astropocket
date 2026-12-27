@@ -7,10 +7,14 @@ import { Charm, type Mark } from "./Charm";
 import type { NovaActivity, NovaMood } from "../services/novaBehavior";
 import { artDay,bondFor,profiles,todayPulse,type Care,type Topic } from "../services/personality";
 import type { SkySnapshot } from "../types";
+import {growth} from "../services/growth";
 
 export type { NovaActivity };
 export interface NovaCue { id:number; text:string; mood?:NovaActivity }
 interface Props {
+  revealChat?:number;
+  clubOpen?:boolean;
+  form?:ReturnType<typeof growth>;
   openMission?:()=>void;pin?:NovaDesign;missionDone?:boolean;
   activity:NovaActivity; cue:NovaCue; sound:boolean;
   design?:NovaDesign; solo?:boolean; compact?:boolean;
@@ -30,7 +34,7 @@ export default function NovaCompanion(props:Props) {
   return <Companion key={props.design} {...props}/>;
 }
 
-function Companion({activity,cue,sound,design="classic",solo=false,compact=false,onToggleMode,onCollection,
+function Companion({activity,cue,sound,design="classic",solo=false,compact=false,onToggleMode,onCollection,form=growth(design),revealChat,clubOpen,
   liveSky=null,example=false,topic="hello",turn,now=new Date().toISOString(),onSuggest,onStyle,openMission,missionDone,pin}:Props) {
   const [mood,setMood]=useState<NovaMood>(activity);
   const [expanded,expand]=useState(false);
@@ -45,8 +49,19 @@ function Companion({activity,cue,sound,design="classic",solo=false,compact=false
   const bond=bondFor(stored,day);
   const nova=novaFor(design), profile=profiles[design];
   const sky=todayPulse(design,liveSky,example);
+  const [mission,remember]=useState<ReturnType<typeof import("../services/quest").lastQuest>>();
+  useEffect(()=>{
+    let stale=false;
+    remember(undefined);
+    if(missionDone&&solo&&!clubOpen){
+      void import("../services/quest").then(({lastQuest})=>{
+        if(!stale)remember(lastQuest(day,design,example));
+      }).catch(()=>{});
+    }
+    return ()=>{stale=true;};
+  },[missionDone,day,design,example,solo,clubOpen]);
 
-  useEffect(()=>{play(null);sleep(false);showTreat(null);expand(false);},[turn,solo,day]);
+  React.useLayoutEffect(()=>{play(null);sleep(false);showTreat(null);expand(false);},[turn,solo,day,revealChat]);
   useEffect(()=>{if(activity!=="idle"){sleep(false);play(null);}},[activity]);
   useEffect(()=>{
     if(!treat)return;
@@ -91,7 +106,7 @@ function Companion({activity,cue,sound,design="classic",solo=false,compact=false
       <Charm name={signs[pin]} size={19}/><i/><i/>
     </div>}
     {solo&&<span className="celestial-halo" aria-hidden="true"><i/><i/><i/></span>}
-    <NovaActor design={design} activity={activity} wakeSignal={cue.id+wakeCount} sound={sound} draggable
+    <NovaActor design={design} evolution={form.level} activity={activity} wakeSignal={cue.id+wakeCount} sound={sound} draggable
       onToggleMode={onToggleMode} onMood={setMood} starSignal={stars} nap={nap} onWake={()=>{sleep(false);if(treat?.action==="rest")showTreat(null);}}/>
     {game!==null?<button type="button" className="catch-star" data-step={game} aria-label={"Atrapar estrella "+(game+1)+" de 3"}
       onClick={()=>game===2?care("play"):play(game+1)}><Charm name="star" size={30}/></button>:
@@ -114,11 +129,16 @@ function Companion({activity,cue,sound,design="classic",solo=false,compact=false
   return <section className={"pet-deck variant-"+design} data-open={expanded} aria-label={"Compañero "+nova.name}>
     <div className="pet-head">
       <button type="button" className="pet-name" onClick={onCollection} aria-label={"Cambiar de compañero. Ahora "+nova.name}>
-        <Charm name={signs[design]} size={22}/><strong>{nova.name}</strong><small>{profile.quality}</small><Charm name="down" size={14}/>
+        <Charm name={signs[design]} size={22}/><strong>{nova.name}</strong><small>{form.name}</small><Charm name="down" size={14}/>
       </button>
       <button type="button" className="pet-voice" onClick={onStyle} aria-label="Configurar voz y lectura" title="Voz y lectura"><Charm name="voice"/></button>
     </div>
     {stage}
+    <button type="button" className="form-track" onClick={openMission} aria-label={"Evolución de "+nova.name+" · "+form.name+". Abrir misión"}>
+      <span><strong>{form.name}</strong><small>{form.next?form.remaining+(form.remaining===1?" misión para ":" misiones para ")+form.nextName:"Forma final · "+form.n+" misiones"}</small></span>
+      <span className="form-meter" aria-hidden="true">{Array.from({length:7},(_,i)=><i key={i} data-fill={form.n>i}/>)}</span>
+      <Charm name="right" size={15}/>
+    </button>
     <div className="pet-caption" role="status"><span key={caption}>{caption}</span></div>
     <button className="pet-fold" aria-label={expanded?"Volver al chat":"Cuidar a "+nova.name} aria-expanded={expanded} onClick={()=>{expand(!expanded);play(null);}}>
       <Charm name={expanded?"collapse":"playtime"} size={21}/>{expanded?"Chat":"Cuidar"}
@@ -135,7 +155,11 @@ function Companion({activity,cue,sound,design="classic",solo=false,compact=false
       <span aria-label={bond.care.length+" de 3 cuidados hoy"}>{[0,1,2].map(i=><i key={i} data-full={i<bond.care.length}><Charm name="heart" size={17}/></i>)}</span>
       <small>{bond.days===0?"Primer día juntos":bond.days===1?"1 día juntos":bond.days+" días juntos"}</small>
     </div>
-    {sky&&<button className="pet-sky" type="button" onClick={()=>{expand(false);onSuggest?.(sky.question);}} title={sky.question}>
+    {mission?<button className="pet-sky" type="button" onClick={()=>{expand(false);onSuggest?.(mission.prompt);}}>
+      <span className="pet-orb"><Charm name="bubble" size={24}/></span>
+      <span><small>Tu misión · {mission.status}</small><strong>{mission.action}</strong><span>{mission.label}</span></span>
+      <Charm name="right" size={17}/>
+    </button>:sky&&<button className="pet-sky" type="button" onClick={()=>{expand(false);onSuggest?.(sky.question);}} title={sky.question}>
       <span className="pet-orb"><Charm name="planet" size={27}/></span>
       <span><small>Preguntale a {nova.name} · Hoy</small><strong>{sky.position}</strong><span>{sky.detail}</span></span>
       <Charm name="right" size={17}/>
