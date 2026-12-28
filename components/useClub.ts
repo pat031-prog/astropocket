@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import {artDay} from "../services/personality";
 import {readBook,defaultBook,isDue,eventKey,ringAt,type Beacon,type ClubBook} from "../services/club";
-export type Page="today"|"friends"|"alerts";
+export type Page="readings"|"today"|"friends"|"alerts";
 const store="astropocket.club.v1";
 export default function useClub(now:string){
   const [book,setBook]=useState(()=>{try{return readBook(localStorage.getItem(store));}catch{return defaultBook();}});
@@ -50,7 +50,7 @@ export default function useClub(now:string){
     const fresh=due.filter(a=>!played.current.has(eventKey(a)));
     if(!fresh.length)return;
     fresh.forEach(a=>played.current.add(eventKey(a)));
-    if(!page)setNotice(fresh.length===1?fresh[0].title:fresh.length+" avisos en el Club orbital");
+    if(!page)setNotice(fresh.length===1?fresh[0].title:fresh.length+" avisos nuevos");
   },[book,now,page,instant]);
   useEffect(()=>{
     if(!notice)return;

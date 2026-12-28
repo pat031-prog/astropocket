@@ -5,7 +5,7 @@ self.addEventListener("push",event=>{
   let msg;
   try { msg=event.data.json(); } catch { msg={}; }
   event.waitUntil(self.registration.showNotification(msg?.title||"AstroPocket",{
-    body:msg?.body||"Nova tiene novedades en el Club orbital.",
+    body:msg?.body||"Nova tiene novedades para vos.",
     icon:"/nova-192.png",tag:msg?.tag||"nova",data:{target:msg?.target==="mision"?"mision":"avisos"}
   }));
 });

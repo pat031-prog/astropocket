@@ -83,7 +83,7 @@ export default function PushPreferences({chart,example,state:c,onObserve}:Pick<C
       {install?<><strong>Instalá AstroPocket en el iPhone</strong>
         <ol><li>Abrí esta página en Safari y tocá Compartir.</li>
         <li>Elegí «Agregar a inicio» y confirmá. Si aparece «Abrir como app web», dejalo activo.</li>
-        <li>Abrí el nuevo ícono y entrá a Club → Avisos. Tocá «Activar avisos» y permití las notificaciones.</li></ol>
+        <li>Abrí el nuevo ícono y entrá a Lecturas → Avisos. Tocá «Activar avisos» y permití las notificaciones.</li></ol>
         <small>Requiere iOS 16.4 o posterior. La app instalada puede pedirte la clave y la carta de nuevo.</small></>:
       !capable?<p>Este navegador no admite avisos push. En iPhone usá iOS 16.4 o posterior y abrí la app desde Inicio.</p>:
       <>

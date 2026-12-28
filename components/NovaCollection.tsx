@@ -113,7 +113,7 @@ export default function NovaCollection({ current, onChoose, dialog, appearance, 
             <VoiceSettings design={current} />
         </>}
       </div>
-      <div className="appearance-footer"><span aria-live="polite">{chosen.name} + {THEMES.find(t => t.id === appearance.theme)?.name}<small>Guardado en este navegador</small></span><button className="appearance-done" onClick={() => dialog.current?.close()}>Listo, a charlar <span>↗</span></button></div>
+      <div className="appearance-footer"><span aria-live="polite">{chosen.name} + {THEMES.find(t => t.id === appearance.theme)?.name}<small>Guardado en este navegador</small></span><button className="appearance-done" onClick={() => dialog.current?.close()}>Listo</button></div>
     </dialog>
   );
 }

@@ -1,5 +1,5 @@
 /* One screen per task. The three views stay mounted to preserve drafts, dates and scroll. */
-.astropocket:is(.view-chat,.view-natal,.view-sky) {
+.astropocket:is(.view-home,.view-chat,.view-natal,.view-sky) {
   --shell-width: 876px;
   --ui: "Segoe UI",system-ui,sans-serif;
   min-height:0;
@@ -21,7 +21,7 @@
 .astropocket .console-grid>.console-panel { width:100%; flex:0 1 auto; }
 .astropocket:not(.view-natal) .console-grid>.soul-panel,
 .astropocket:not(.view-sky) .console-grid>.sky-panel,
-.astropocket:not(.view-chat) .console-grid>.channel-panel { display:none; }
+.astropocket:not(.view-chat,.view-home) .console-grid>.channel-panel { display:none; }
 .astropocket[data-calm="false"] .console-grid>.console-panel { animation-delay:0s; animation-duration:.2s; }
 .astropocket .console-grid>.console-panel:before,
 .astropocket .console-grid>.console-panel:after { content:none; }

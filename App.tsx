@@ -61,6 +61,7 @@ import {growth} from "./services/growth";
 import {validMilestones} from "./services/skyFocus";
 import "./styles/evolution.css";
 import "./styles/handheld.css";
+import "./styles/habitat.css";
 import { Charm } from "./components/Charm";
 import { OrbitMark, World, WorldContext } from "./components/World";
 import { planetSignal } from "./services/novaBehavior";
@@ -206,7 +207,6 @@ function AstroConsole() {
   const [natalProfile, setNatalProfile] = useState(initial.natalProfile);
   const [example, setExample] = useState(initial.example);
   const [messages, setMessages] = useState<ChatMessage[]>(initial.messages);
-  const [revealChat,showDraft]=useState(0);
   const [mode, setMode] = useState<TraditionMode>(initial.mode);
   const lens = useMemo(()=>chartForLens(natal,natalProfile,mode),[natal,natalProfile,mode]);
   const [input, setInput] = useState(() => {
@@ -217,13 +217,9 @@ function AstroConsole() {
   const [readingAloud,setReadingAloud]=useState(false);
   const [stage, setStage] = useState("");
   const [sound, setSound] = useState(false);
-  const [solo, setSolo] = useState(() => {
-    try {
-      return localStorage.getItem("astropocket.solo") === "true";
-    } catch {
-      return false;
-    }
-  });
+  const [view,setView] = useState<"home"|"chat"|"natal"|"sky">("home");
+  const goHome = () => setView("home");
+  const openChat = () => setView("chat");
   const [design, setDesign] = useState<NovaDesign>(restoreNova);
   const collection = useRef<HTMLDialogElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
@@ -234,8 +230,7 @@ function AstroConsole() {
   };
   const inChat = (action:keyof ChatShortcuts) => {
     menu.current?.close();
-    // On small screens the care view takes the place of the log and its dialogs.
-    if(solo) showDraft(n=>n+1);
+    openChat();
     requestAnimationFrame(()=>shortcuts.current?.[action]());
   };
   const [appearance, setAppearance] = useState(restoreAppearance);
@@ -250,34 +245,23 @@ function AstroConsole() {
   useEffect(() => {
     try { localStorage.setItem("astropocket.draft", input); } catch { /* The live draft remains available. */ }
   }, [input]);
-  const toggleSolo = () => {
-    setSolo((value) => !value);
-    setView("chat");
-  };
   useEffect(() => {
-    try {
-      localStorage.setItem("astropocket.solo", String(solo));
-      localStorage.setItem("astropocket.nova", design);
-    } catch {
-      /* Preferences are optional. */
-    }
-  }, [solo, design]);
+    try { localStorage.setItem("astropocket.nova", design); } catch { /* Optional preference. */ }
+  }, [design]);
   useEffect(() => {
-    if (!solo) return;
-    const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !document.querySelector("dialog[open]"))
-        setSolo(false);
+    const back = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector("dialog[open]"))
+        goHome();
     };
-    document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
-  }, [solo]);
+    document.addEventListener("keydown", back);
+    return () => document.removeEventListener("keydown", back);
+  }, []);
   const [now, setNow] = useState(new Date().toISOString());
   const [chosenDate, setChosenDate] = useState<string | null>(
     initial.chosenDate,
   );
   const date = chosenDate || now;
   const [connection, setConnection] = useState<ConnectionStatus | null>(null);
-  const [view, setView] = useState("chat");
   const [notice, setNotice] = useState("");
   const [storageError, setStorageError] = useState(false);
   const [forecast, setForecast] = useState<TransitSearch | null>(
@@ -307,7 +291,7 @@ function AstroConsole() {
   const [sky, setSky] = useState<SkySnapshot | null>(null);
   const [liveSky,setLiveSky]=useState<SkySnapshot|null>(null);
   const club=useClub(now);
-  const needsLiveSky=(solo||!!club.page)&&!!chosenDate;
+  const needsLiveSky=(view==="home"||view==="chat"||!!club.page)&&!!chosenDate;
   useEffect(()=>{
     const sync=()=>{if(!document.hidden)setNow(new Date().toISOString());};
     document.addEventListener("visibilitychange",sync);
@@ -408,7 +392,6 @@ function AstroConsole() {
     }
   };
   const suggest = (text: string) => {
-    showDraft(n=>n+1);
     setInput(previous=>previous.trim() && previous.trim()!==text ?
       (previous.trimEnd()+"\n\n"+text).slice(0,8000) : text);
     setView("chat");
@@ -664,6 +647,7 @@ function AstroConsole() {
     }
     setMessages([]);
     setPrevious(messages);
+    openChat();
     tellNova("Un capítulo nuevo. Te escucho.");
   };
   const activity: NovaActivity = busy
@@ -677,7 +661,7 @@ function AstroConsole() {
         : cue.mood || "idle";
   return (
     <WorldContext.Provider value={appearance}><div
-      className={`astropocket view-${view} ${messages.length ? "has-messages" : ""} ${solo ? "companion-mode" : ""}`}
+      className={`astropocket view-${view} ${messages.length ? "has-messages" : ""} ${view==="home"||view==="chat" ? "companion-mode" : ""}`}
       data-theme={appearance.theme}
       data-light={appearance.light}
       data-reading={appearance.reading}
@@ -686,21 +670,24 @@ function AstroConsole() {
       data-calm={appearance.calm}
     >
       <World backdrop/>
-      {club.page&&<React.Suspense fallback={<div role="status" className="console-toast">Abriendo el Club orbital…</div>}>
+      {club.page&&<React.Suspense fallback={<div role="status" className="console-toast">Abriendo…</div>}>
         <OrbitClub
-          messages={messages} mode={mode} onSolo={id=>{club.close();setDesign(id);setView("chat");setSolo(true);}}
+          messages={messages} mode={mode} onSolo={id=>{club.close();setDesign(id);goHome();}}
+          profile={natalProfile}
+          onMap={map=>{club.close();setView(map);}}
           state={club} now={now} sky={todaySky&&Math.abs(Date.parse(todaySky.date)-Date.parse(now))<=65000?todaySky:null}
           chart={lens.chart} design={design} example={example} forecast={forecast} sound={sound} calm={appearance.calm}
           onAsk={(question,instant,guide)=>{
             club.close();
-            if(guide){setDesign(guide);chooseDate(null);}
+            if(guide)setDesign(guide);
+            if(guide||club.page==="readings")chooseDate(null);
             if(instant)chooseDate(instant);
             suggest(question);
           }}
           onObserve={item=>{
             club.close();
             chooseDate(item.date);
-            setSolo(false);setView("sky");
+            setView("sky");
           }}
         />
       </React.Suspense>}
@@ -721,32 +708,25 @@ function AstroConsole() {
           tellNova("Misma memoria. Nuevo traje para el viaje.", "success");
         }}
       />
-      <a className="skip-link" href="#pilot-input" onClick={()=>setView("chat")}>
+      <a className="skip-link" href="#pilot-input" onClick={openChat}>
         Ir a la conversación
       </a>
       <header className="pocket-bar">
-        <div className="pocket-logo">
-          <div className="brand-mark" aria-hidden="true"><OrbitMark/></div>
-          <div className="brand"><strong>ASTRO<span>POCKET</span></strong></div>
-        </div>
-        {solo ? (
-          <button className="leave-pet" onClick={toggleSolo} title="Volver al chat · Escape">
-            <Charm name="return"/> Volver al chat
-          </button>
+        {view==="home" ? (
+          <div className="pocket-logo">
+            <div className="brand-mark" aria-hidden="true"><OrbitMark/></div>
+            <div className="brand"><strong>ASTRO<span>POCKET</span></strong></div>
+          </div>
         ) : (
-          <nav aria-label="Secciones">
-            {[["chat","Chat"],["natal","Carta"],["sky","Cielo"]].map(([id,label])=>(
-              <button key={id} aria-current={view===id?"page":undefined} onClick={()=>setView(id)}>
-                {label}
-              </button>
-            ))}
-          </nav>
+          <button className="home-return" onClick={goHome} title="Volver al paisaje · Escape">
+            <Charm name="return"/>Volver a {novaFor(design).name}
+          </button>
         )}
         <div className="pocket-tools">
-          <button className="club-entry" aria-label="Club orbital, vínculos y avisos"
-            title="Misiones, vínculos y avisos" onClick={()=>club.open(club.due.length?"alerts":"today")}>
-            <Charm name={club.due.length?"bell":"orbit"} size={21}/>Club
-            {club.due.length>0?<b>{club.due.length}</b>:club.book.opened!==club.day?<i/>:null}
+          <button className="club-entry" aria-haspopup="dialog" title="Lecturas, vínculos y avisos"
+            onClick={()=>club.open("readings")}>
+            <Charm name="orbit" size={21}/>Lecturas
+            {club.due.length>0&&<b aria-label={club.due.length+" avisos"}>{club.due.length}</b>}
           </button>
           <button className="menu-entry" aria-haspopup="dialog" aria-label="Menú" title="Menú"
             onClick={()=>menu.current?.showModal()}>
@@ -762,8 +742,16 @@ function AstroConsole() {
           <button type="button" aria-label="Cerrar menú" onClick={()=>menu.current?.close()}>×</button>
         </div>
         <div className="pocket-options">
-          {view==="chat" && <section>
+          <section>
+            <h2>Explorar</h2>
+            <button onClick={()=>leaveMenu(()=>setView("natal"))}><Charm name="sun"/>Carta natal</button>
+            <button onClick={()=>leaveMenu(()=>setView("sky"))}><Charm name="planet"/>Cielo y fechas</button>
+            <button onClick={()=>leaveMenu(()=>club.open("today"))}><Charm name="spark"/>Misión de hoy</button>
+            <button onClick={()=>leaveMenu(()=>club.open("alerts"))}><Charm name="bell"/>Avisos</button>
+          </section>
+          <section>
             <h2>Conversación</h2>
+            {view!=="chat" && <button onClick={()=>leaveMenu(openChat)}><Charm name="bubble"/>Charlar</button>}
             {messages.length>0 && <>
               <button onClick={()=>inChat("search")}><Charm name="search"/>Buscar mensajes</button>
               <button onClick={()=>inChat("stars")}><Charm name="star"/>Marcadas</button>
@@ -774,10 +762,9 @@ function AstroConsole() {
             {messages.length>0 ? (
               <button disabled={busy} onClick={()=>leaveMenu(newChat)}><Charm name="plus"/>Nuevo chat</button>
             ) : previous.length>0 && (
-              <button onClick={()=>leaveMenu(()=>setMessages(previous))}><Charm name="return"/>Retomar chat</button>
+              <button onClick={()=>leaveMenu(()=>{setMessages(previous);openChat();})}><Charm name="return"/>Retomar chat</button>
             )}
-            {solo&&<button onClick={()=>leaveMenu(()=>{setSolo(false);setView("sky");})}><Charm name="planet"/>Ver el cielo</button>}
-          </section>}
+          </section>
           <section>
             <h2>Personalizar</h2>
             <button onClick={()=>leaveMenu(()=>openAppearance("nova"))}><Charm name="pet"/>Elegir Nova</button>
@@ -823,8 +810,8 @@ function AstroConsole() {
               setLiveSky(null);setSky(null);
               try{for(const id of companions)localStorage.removeItem("astropocket.mission.v2."+id);}catch{}
                 void import("./services/pushClient").then(m=>m.clearPersonalPush()).then(changed=>{
-                  if(changed)announce("Pausé los avisos personales. Activá la nueva carta en Club → Avisos.");
-                }).catch(()=>announce("Revisá Club → Avisos. Los tránsitos pueden seguir usando la carta anterior."));
+                  if(changed)announce("Pausé los avisos personales. Activá la nueva carta en Lecturas → Avisos.");
+                }).catch(()=>announce("Revisá Lecturas → Avisos. Los tránsitos pueden seguir usando la carta anterior."));
               club.patch({alerts:club.book.alerts.filter(a=>a.kind!=="contact")});
               if(club.book.alerts.some(a=>a.kind==="contact"))announce("Al cambiar la carta se quitaron sus avisos de tránsitos. Revisá los eventos que ya exportaste.");
             }
@@ -840,17 +827,7 @@ function AstroConsole() {
           className="console-panel channel-panel"
           aria-label="Canal con Nova"
         >
-          {!solo && messages.length>0 && (
-            <div className="chat-dock">
-              <button onClick={()=>openAppearance("nova")} title="Elegir compañero">
-                {novaFor(design).name}<Charm name="down" size={15}/>
-              </button>
-              <button onClick={toggleSolo} title="También con doble clic sobre el personaje">
-                <Charm name="expand" size={17}/>Sólo Nova
-              </button>
-            </div>
-          )}
-          {chosenDate && (
+          {view==="chat" && chosenDate && (
             <div className="chosen-sky">
               <span><Charm name="planet" size={16}/>{new Date(date).toLocaleString("es-AR",{
                 day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Etc/GMT+3",
@@ -861,9 +838,7 @@ function AstroConsole() {
           <Conversation
             shortcuts={shortcuts}
             active={view==="chat"}
-            onSolo={toggleSolo}
-            onMoment={instant=>{chooseDate(instant);setSolo(false);setView("sky");}}
-            solo={solo}
+            onMoment={instant=>{chooseDate(instant);setView("sky");}}
             signal={sky?.date===date?planetSignal(novaFor(design),sky.transits):null}
             design={design}
             onSaveReading={(id)=>setMessages(current=>current.map(m=>m.id===id?{...m,saved:!m.saved}:m))}
@@ -887,23 +862,22 @@ function AstroConsole() {
                 openMission={()=>club.open("today")}
                 missionDone={club.book.wins[design]?.includes(club.day)}
                 form={growth(design,club.book.wins)}
-                revealChat={revealChat}
-                clubOpen={!!club.page}
+                home={view==="home"}
+                hasDraft={!!input.trim()}
+                onChat={openChat}
+                onHome={goHome}
                 pin={club.book.pin}
                 activity={activity}
                 cue={cue}
                 sound={sound}
                 design={design}
-                solo={solo}
                 compact={messages.length > 0}
                 liveSky={todaySky&&Math.abs(Date.parse(todaySky.date)-Date.parse(now))<=65000?todaySky:null}
                 example={example}
                 topic={topic}
                 turn={messages.at(-1)?.id}
                 now={now}
-                onSuggest={suggest}
-                onStyle={()=>openAppearance("reading")}
-                onToggleMode={toggleSolo}
+                onSuggest={text=>{chooseDate(null);suggest(text);}}
                 onCollection={() => openAppearance("nova")}
               />
             </div>

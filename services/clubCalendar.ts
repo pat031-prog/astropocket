@@ -17,7 +17,7 @@ export function asCalendar(alert:Marked,root:string,created=Date.now()){
   event.addPropertyWithValue("dtstart",time(start));
   event.addPropertyWithValue("dtend",time(start+15*60000));
   event.addPropertyWithValue("summary","AstroPocket · "+title);
-  event.addPropertyWithValue("description","Instante calculado con Swiss Ephemeris. Abrí el Club orbital en "+home);
+  event.addPropertyWithValue("description","Instante calculado con Swiss Ephemeris. Abrí AstroPocket en "+home);
   event.addPropertyWithValue("url",home);
   event.addPropertyWithValue("transp","TRANSPARENT");
   alarm.addPropertyWithValue("action","DISPLAY");

@@ -16,6 +16,9 @@ type Props = {
   sound?: boolean;
   draggable?: boolean;
   onToggleMode?: () => void;
+  onTap?: () => void;
+  tapLabel?: string;
+  expanded?: boolean;
   onMood?: (mood: NovaMood) => void;
   starSignal?: number;
   nap?: boolean;
@@ -75,7 +78,7 @@ function Effects({ mood, design }: { mood: NovaMood; design: NovaDesign }) {
 export default function NovaActor({
   evolution=0,
   design, activity = "idle", wakeSignal = 0, sound = false, draggable = false,
-  onToggleMode, onMood, starSignal = 0, privateMode = false, nap = false, onWake,
+  onToggleMode, onTap, tapLabel, expanded, onMood, starSignal = 0, privateMode = false, nap = false, onWake,
 }: Props) {
   const nova = novaFor(design);
   const [rest, setRest] = useState<Rest>("idle");
@@ -169,8 +172,9 @@ export default function NovaActor({
     type="button" ref={actor}
     className={`nova-robot nova-actor variant-${design} mood-${mood}${privateMode ? " eyes-closed" : ""}`}
     style={{"--pet-color": nova.color} as React.CSSProperties}
-    aria-label={`Saludar a ${nova.name}. Mantené pulsado para darle una estrella.${onToggleMode ? " Doble toque para cambiar de vista." : ""}`}
-    title="Tocá para saludar · Mantené para dar una estrella"
+    aria-label={tapLabel ?? `Saludar a ${nova.name}. Mantené pulsado para darle una estrella.${onToggleMode ? " Doble toque para cambiar de vista." : ""}`}
+    aria-expanded={expanded}
+    title={tapLabel ? tapLabel+" · Mantené para dar una estrella" : "Tocá para saludar · Mantené para dar una estrella"}
     data-draggable={draggable}
     data-evolution={evolution}
     onContextMenu={event => event.preventDefault()}
@@ -211,6 +215,7 @@ export default function NovaActor({
       }
       lastTap.current = event.detail ? now : 0;
       respond("happy");
+      onTap?.();
     }}
     onKeyDown={event => {
       if (event.key.toLowerCase() === "s" && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) respond("star");

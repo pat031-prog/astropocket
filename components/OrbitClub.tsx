@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from "react";
-import type {NatalChart,SkySnapshot,TransitSearch,ChatMessage,TraditionMode} from "../types";
+import type {NatalChart,NatalProfile,SkySnapshot,TransitSearch,ChatMessage,TraditionMode} from "../types";
+import ReadingRoom from "./ReadingRoom";
 import {growth,win} from "../services/growth";
 import {type ClubState,type Page} from "./useClub";
 import {profiles,companions,type Companion} from "../services/personality";
@@ -11,13 +12,14 @@ import ClubFriends from "./ClubFriends";
 import ClubAlerts from "./ClubAlerts";
 
 export type ClubProps={
+  profile:NatalProfile|null;onMap:(map:"natal"|"sky")=>void;
   messages:ChatMessage[];mode:TraditionMode;onSolo:(design:Companion)=>void;
   state:ClubState;now:string;sky:SkySnapshot|null;forecast:TransitSearch|null;chart:NatalChart;
   example:boolean;design:Companion;calm:boolean;sound:boolean;
   onAsk:(text:string,date?:string,guide?:Companion)=>void;
   onObserve:(item:Beacon)=>void;
 };
-const pages=[["today","Misión","star"],["friends","Vínculos","link"],["alerts","Avisos","bell"]] as const;
+const pages=[["readings","Lecturas","orbit"],["today","Misión","star"],["friends","Vínculos","link"],["alerts","Avisos","bell"]] as const;
 
 export default function OrbitClub(props:ClubProps){
   const {state:c}=props;
@@ -32,20 +34,20 @@ export default function OrbitClub(props:ClubProps){
     return ()=>{onboarding?.removeEventListener("close",reveal);el.close();};
   },[]);
   useEffect(()=>{if(body.current)body.current.scrollTop=0;},[c.page]);
-  return <dialog className="orbit-club" aria-label="Club orbital" ref={dialog}
+  return <dialog className="orbit-club" aria-label="Lecturas y actividades" ref={dialog}
     onCancel={e=>{e.preventDefault();c.close();}} onClick={e=>{if(e.target===dialog.current)c.close();}}>
     <section>
       <header className="club-header">
         <span className="club-sigil"><Charm name="orbit" size={26}/></span>
-        <div><small>ASTROPOCKET / 09</small><h2>Club orbital</h2></div>
-        <button className="club-close" aria-label="Cerrar Club orbital" onClick={c.close}>×</button>
+        <div><h2>{{readings:"Otras miradas",today:"Misión de hoy",friends:"Vínculos",alerts:"Avisos"}[c.page!]}</h2></div>
+        <button className="club-close" aria-label="Cerrar" onClick={c.close}>×</button>
       </header>
-      <nav aria-label="Secciones del club">{pages.map(([p,label,icon])=><button key={p} aria-pressed={c.page===p} onClick={()=>c.open(p as Page)}>
+      <nav aria-label="Secciones">{pages.map(([p,label,icon])=><button key={p} aria-pressed={c.page===p} onClick={()=>c.open(p as Page)}>
         <Charm name={icon} size={18}/>{label}{p==="alerts"&&c.due.length>0&&<b>{c.due.length}</b>}
       </button>)}</nav>
       {c.volatile&&<div role="alert">El navegador no permite guardar. Los cambios duran esta sesión.</div>}
       <div className="club-scroll" ref={body}>
-        {c.page==="today"?<Mission key={c.day} {...props}/>:c.page==="friends"?<ClubFriends {...props}/>:<ClubAlerts {...props}/>}
+        {c.page==="readings"?<ReadingRoom {...props}/>:c.page==="today"?<Mission key={c.day} {...props}/>:c.page==="friends"?<ClubFriends {...props}/>:<ClubAlerts {...props}/>}
       </div>
     </section>
   </dialog>;

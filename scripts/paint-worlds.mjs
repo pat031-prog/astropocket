@@ -146,6 +146,34 @@ for(const [world,pair] of Object.entries(tones))pair.forEach((values,day)=>{
   cloud(53,97,88,28);cloud(497,123,111,33);cloud(209,139,80,22);cloud(75,147,98,28);
   if(!city){cloud(399,147,104,23);cloud(299,58,60,11);}
   for(let i=0;i<85;i++)box(int(0,W),int(121,Y),int(4,54),1,i%2?sun:low,.32);
+  // Night lights and high cirrus. Keep the middle quiet behind the companion's face.
+  if(!day){
+    for(let x=0;x<W;x++){
+      const wave=24+13*Math.cos(x*.017)+8*Math.sin(x*.042)+6*Math.sin(x*.06);
+      const light=forest?trim:city?accent:peak?trim:petal;
+      const reach=8+Math.floor(14*(1+Math.sin(x*.11))*.5);
+      const strength=(.5+.2*Math.sin(x*.12)+.19*Math.sin(x*.032))*(forest?.62:.29);
+      for(let j=-reach;j<10;j++) {
+        const f=(j<0?1+j/reach:1-j/10);
+        px(x,wave+j,mix(light,white,f*.32),strength*f*f);
+      }
+    }
+    for(const pts of [[[32,59],[55,47],[85,53],[99,37],[126,30]],[[334,35],[360,16],[379,26],[421,22],[435,41]]]){
+      for(let i=1;i<pts.length;i++)line(...pts[i-1],...pts[i],white,.18);
+      for(const [i,[x,y]] of pts.entries()){
+        glow(x,y,7,trim,.32);
+        if(i===1||i===3)star(x,y,1,white);else px(x,y,white);
+      }
+    }
+  }else{
+    for(const [x,y,w] of [[88,61,47],[375,41,52],[420,60,23],[302,92,41]]){
+      for(let j=0;j<8;j++)line(x-w+j*5,y-j,x+w-j*3,y-j-9,white,.05+j*.021);
+    }
+  }
+  for(const [x,y,k] of [[195,91,1],[206,85,2],[222,89,1],[336,67,1],[342,61,1]]) {
+    if(city)break;
+    line(x-k*2,y-k,x,y,deep,.8);line(x,y,x+k*2,y-k,deep,.8);
+  }
   // Mirrored light on water, then wind ripples in three scales.
   for(let y=Y;y<H;y++){
     const t=(y-Y)/(H-Y);
@@ -247,6 +275,73 @@ for(const [world,pair] of Object.entries(tones))pair.forEach((values,day)=>{
       for(let j=1;j<15;j++)box(x+1,y-17+j,Math.ceil(j*.54),1,j>11?accent:white);
     }
   }
+  // Each place has a landmark, with features along the inner shoreline for portrait framing.
+  if(city){
+    for(const [x,y] of [[151,121],[397,132]]){
+      for(let i=0;i<54;i++){
+        const w=Math.round(2+9*Math.pow(i/54,2));
+        box(x-w,y+i,w*2,1,deep);px(x-w,y+i,trim);
+        if(i%6===0)box(x-w,y+i,w*2,1,stone);
+      }
+      box(x-1,y-31,3,36,deep);box(x,y-30,1,28,trim);
+      star(x,y-32,2,petal);
+      for(const [h,w] of [[4,10],[0,19],[-3,16],[-6,11]]){
+        oval(x,y+h,w,4,ink); oval(x,y+h-1,w-1,3,h===0?trim:stone);
+        box(x-w+2,y+h,2*w-3,1,h===0?white:accent);
+      }
+      for(let i=-17;i<=17;i+=4)box(x+i,y,1,2,ink);
+      for(let i=0;i<11;i++)box(x+int(-11,8),Y+int(2,33),int(1,7),1,i%3===0?white:trim);
+    }
+    for(let x=0;x<208;x++){
+      const y=Math.round(155+8*Math.sin(x*.021));
+      box(x,y,1,3,ink);px(x,y,accent);if(x%23===0)box(x,y+3,2,Y-y-2,deep);
+    }
+  } else if(forest){
+    for(const [x,y] of [[180,183],[384,191]]){
+      oval(x,y,24,4,hill);oval(x,y-2,23,4,trim);
+      box(x-3,y-34,7,33,ink);box(x-1,y-27,2,19,stone);
+      for(const dir of [-1,1])line(x,y-19,x+dir*14,y-31,ink);
+      for(let j=0;j<38;j++){
+        const u=x+int(-18,18),v=y-34+int(-13,3)+Math.round(Math.abs(u-x)*.43);
+        oval(u,v,8,7,deep);oval(u,v-3,7,6,hill);oval(u-1,v-5,6,4,stone);
+        box(u-1,v-9,4,1,trim);
+      }
+      for(let i=0;i<16;i++)star(x+int(-17,17),y-int(23,48),i%6?0:1,sun);
+      line(x+6,y-24,x+6,y-15,ink);box(x+4,y-14,5,6,petal);box(x+5,y-13,3,4,white);
+      box(x+3,y-15,7,1,ink);box(x+4,y-8,5,1,ink);
+    }
+    for(let j=0;j<76;j++){
+      const x=j%2?int(45,190):int(352,499),y=int(194,243);
+      oval(x,y,int(2,7),1,hill);box(x-2,y-1,4,1,trim);
+      if(j%6===0){oval(x,y-3,2,1,petal);px(x,y-4,white);}
+    }
+  } else if(peak){
+    for(const [x,y] of [[170,159],[390,171]]){
+      box(x-5,y-35,11,Y-y+34,deep);box(x-3,y-33,4,34,stone);
+      for(let j=0;j<3;j++)box(x-6,y-17+j*8,13,2,accent);
+      for(let i=-9;i<=9;i++)box(x+i,y-29,1,8,Math.abs(i)>7?ink:i%4?petal:accent);
+      for(let j=0;j<10;j++)box(x-10+j,y-30-j,21-2*j,1,j<2?ink:accent);
+      box(x,y-47,1,10,ink);star(x,y-47,2,sun);
+      oval(x,Y-2,17,3,deep);
+    }
+    // Viaduct across the copper bay.
+    for(let x=0;x<203;x++){
+      const d=((x%38)-19)/18,arch=Math.round(23-19*Math.sqrt(clamp(1-d*d)));
+      const y=164+Math.round(x*.03);
+      box(x,y,1,arch,deep);px(x,y+arch,accent);px(x,y,petal);
+    }
+  } else {
+    const x=164,y=145;
+    for(let j=0;j<36;j++)box(x-2,y+j,5,1,j%5?hill:trim);
+    line(x-18,Y,x,y,hill);line(x+18,Y,x,y,hill);
+    for(let ring of [23,26])for(let a=0;a<6.29;a+=.025)px(x+ring*Math.cos(a),y+ring*Math.sin(a),ring>23?white:stone);
+    for(let j=0;j<12;j++){
+      const a=j*Math.PI/6,u=Math.round(x+25*Math.cos(a)),v=Math.round(y+25*Math.sin(a));
+      line(x,y,u,v,white);oval(u,v,3,3,hill);oval(u,v-1,3,2,[trim,accent,petal][j%3]);px(u-1,v-2,white);
+    }
+    oval(x,y,5,5,accent);star(x,y,2,white);
+    for(let j=0;j<38;j++)box(x+int(-26,24),Y+int(1,25),int(1,7),1,j%2?accent:sun);
+  }
   save(id+"-shore");
   reset(92);
   function flower(x,y,r,petals){
@@ -310,6 +405,21 @@ for(const [world,pair] of Object.entries(tones))pair.forEach((values,day)=>{
         oval(flip(x),y,int(2,9),int(1,6),[deep,hill,ink,trim][int(0,3)]);
         if((club||forest)&&i%7===0)flower(flip(x),y-int(2,10),club?int(2,5):int(1,2),i%3?accent:white);
       }
+    }
+  }
+  if(forest||club){
+    for(const side of [0,1])for(let i=0;i<45;i++){
+      const u=int(65,193),x=side?W-1-u:u,y=int(242,271)+Math.round((u-130)*.31);
+      const radius=club?int(2,5):int(1,3);
+      line(x,y,x+3,y+14,ink);oval(x+3,y+5,3,1,trim);
+      flower(x,y,radius,i%3?accent:white);
+    }
+  }else{
+    for(const x of [146,366]){
+      box(x,253,31,19,deep);box(x,253,31,2,stone);box(x+3,254,25,1,trim);
+      box(x+6,249,18,4,ink);box(x+8,249,14,1,petal);
+      for(let i=0;i<3;i++)box(x+3+i*8,258,4,3,i%2?trim:accent);
+      if(peak)star(x+14,242,4,sun);
     }
   }
   save(id+"-front");

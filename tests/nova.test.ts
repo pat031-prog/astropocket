@@ -33,17 +33,19 @@ test("los seis paisajes tienen flores y referencias SVG locales sin colisiones",
   for (const ref of html.matchAll(/(?:url\(#|href="#)([^")]+)/g)) assert.ok(ids.includes(ref[1]));
 });
 
-test("la cabecera conserva la miniatura con un solo personaje y reactiva los efectos en Sólo Nova", () => {
-  for (const solo of [true,false]) {
+test("el paisaje y la charla mantienen una única mascota interactiva y los efectos del mundo", () => {
+  for (const home of [true,false]) {
+    const noop=()=>{};
     const html = renderToStaticMarkup(createElement(NovaCompanion, {
-      activity:"idle", sound:false, cue:{id:1,text:"Hola"}, compact:true, solo, design:"luma",
+      activity:"idle",sound:false,cue:{id:1,text:"Hola"},compact:true,home,design:"luma",hasDraft:false,
+      onHome:noop,onChat:noop,onCollection:noop,onSuggest:noop,
     }));
-    assert.equal(html.includes("world-compact"),!solo);
-    assert.equal(html.includes("world-live"),solo);
-    assert.equal(html.includes("world-dust"),solo);
-    assert.equal(html.includes("world-meteor"),solo);
+    for(const layer of ["world-live","world-dust","world-meteor"]) assert.ok(html.includes(layer));
     assert.equal(html.match(/<img /g)?.length,4);
-    assert.equal(html.match(/Saludar a Luma/g)?.length,1);
+    assert.equal(html.match(/nova-robot nova-actor/g)?.length,1);
+    assert.equal(html.includes("Tocar a Luma para charlar"),home);
+    assert.equal(html.includes("Volver al paisaje de Luma"),!home);
+    assert.ok(!html.includes("pet-choices"));
   }
 });
 

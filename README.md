@@ -2,16 +2,18 @@
 
 [Abrir la demo de AstroPocket](https://astropocket-nu.vercel.app)
 
-## Club orbital
+## Sólo Nova y Lecturas
 
-Abrí **Misión** desde el paisaje de Nova o tocá el ícono de la constelación en la barra superior. El Club funciona con la carta de ejemplo y con una carta propia.
+Al entrar, tu compañero te espera en su paisaje. Tocá al personaje y elegí **Charlar**, **Jugar** o **Misión de hoy**. El doble toque abre la charla directamente. También podés volver al paisaje desde la cabecera, sin perder la conversación.
+
+En **Lecturas** podés explorar el cielo de hoy, el Sol y la Luna natales, el regente del Ascendente en signos enteros y el ciclo lunar. El regente necesita una hora de nacimiento confirmada. Las lecturas se calculan sin gastar saldo de IA. Podés preparar una pregunta y editarla antes de enviarla. Las otras pestañas reúnen la misión, los vínculos y los avisos.
 
 - **Misión** usa la carta activa y detecta temas por palabras clave en tus últimos ocho mensajes de la conversación actual. Podés elegir otro tema. Con tu carta se prioriza un aspecto de hasta 3° de orbe según la pregunta, la tradición, las casas disponibles, la fase y el compañero. La carta de ejemplo solo activa el cielo general. El primer salto fija la lectura hasta reiniciar la partida o cambiar de día.
 - **Sólo Nova** muestra la evolución de cada compañero. Cada uno suma una victoria diaria y cambia de forma con 1, 3 y 7 días ganados. Tus insignias anteriores cuentan. La partida, las victorias y tu balance se guardan en el navegador. Retomar prepara un borrador editable. El balance viaja al chat cuando enviás ese texto.
 - **Fechas para volver a mirar** destaca hasta tres contactos calculados en toda la ventana de búsqueda y agrupa pasadas sobre el mismo ángulo. Tocá una fecha para verla en Cielo. El listado cronológico sigue limitado a 100 eventos. Las preguntas de interpretación son propuestas simbólicas, sin certeza sobre hechos futuros.
 - **Vínculos** permite compartir un pase por QR, código o enlace. El pase incluye el personaje, si la carta es de ejemplo y cinco posiciones redondeadas. Es información personal que podría permitir inferir la fecha de nacimiento. El enlace es legible por quien lo recibe y puede reenviarse. Cada participante guarda la copia que acepta. Quitarla de un equipo sólo quita esa copia.
 - **Buscar fechas en común** muestra hasta tres días distintos de los próximos 30. El cálculo busca contactos del Sol, la Luna, Mercurio, Venus o Marte con esos mismos cinco puntos de tu carta y compara las longitudes obtenidas con el otro pase en tu navegador. Los dibujos de las misiones son originales y decorativos.
-- **Avisos de Nova** permite activar el resumen push de la misión y los tránsitos de las próximas 24 horas. En iPhone con iOS 16.4 o posterior, agregá la página a Inicio desde Safari, abrí el ícono y elegí Club → Avisos → Activar avisos. Para recibir contactos personales autorizá el uso de las longitudes del Sol y la Luna. Podés enviar una prueba o desactivar y borrar la suscripción en esa misma pantalla.
+- **Avisos de Nova** permite activar el resumen push de la misión y los tránsitos de las próximas 24 horas. En iPhone con iOS 16.4 o posterior, agregá la página a Inicio desde Safari, abrí el ícono y elegí Lecturas → Avisos → Activar avisos. Para recibir contactos personales autorizá el uso de las longitudes del Sol y la Luna. Podés enviar una prueba o desactivar y borrar la suscripción en esa misma pantalla.
 - **Mi agenda** permite elegir el instante, 15 minutos, una hora o un día antes. Los avisos locales aparecen con la consola abierta o al volver. Para usar el calendario externo descargá el archivo .ics e importalo. Comprobá su zona horaria y alerta. El calendario conserva una copia independiente.
 
 [Comparativa de aplicaciones, decisiones de diseño y repositorios integrados](CLUB-ORBITAL.md)
@@ -60,7 +62,7 @@ Las posiciones y las búsquedas manuales funcionan sin IA. La conversación env�
 
 ## Usar la consola
 
-- **Paisajes de Nova**. Cambiá de tema y de iluminación para visitar el Puerto orbital, el Lago Esmeralda, la Sierra del Cobre y Bahía Dalia. Los fondos de la portada y del chat siguen el tema. El taller conserva la ilustración de origen de cada personaje. En el chat activo se detiene el movimiento del paisaje en miniatura. El modo tranquilo también desactiva la profundidad del puntero.
+- **Paisajes de Nova**. Cambiá de tema y de iluminación para visitar el Puerto orbital, el Lago Esmeralda, la Sierra del Cobre y Bahía Dalia. Los fondos de la portada y del chat siguen el tema. El taller conserva la ilustración de origen de cada personaje. Cada escenario combina capas de cielo, costa y primer plano, con otro encuadre para pantallas verticales. El modo tranquilo reduce el movimiento y desactiva la profundidad del puntero.
 - **Preguntarle a tu compañero**. El acceso junto a la bienvenida muestra la posición de su planeta en la fecha del visor. Al tocarlo se prepara una pregunta editable. Se envía únicamente al pulsar Enviar.
 - Las capas PNG originales de `public/worlds` se regeneran con `node scripts/paint-worlds.mjs` desde la raíz del proyecto. No hace falta instalar un editor gráfico.
 
@@ -74,7 +76,7 @@ Las posiciones y las búsquedas manuales funcionan sin IA. La conversación env�
 - **Nuevo chat** archiva la conversación anterior en este navegador. **Retomar chat** permite recuperarla mientras el chat nuevo sigue vacío.
 - En **Cielo**, escribí fecha y hora en UTC−03 fijo (ART) y pulsá **IR**. **Ahora** vuelve al cielo actual. Mapa, posiciones, aspectos y filtro de orbe.
 - **Cielo → Fechas** permite buscar contactos exactos en intervalos de hasta un año. Tocar un resultado selecciona su fecha y prepara el análisis con Nova. El chat puede consultar estos mismos cálculos con herramientas.
-- **Sólo Nova** se abre con doble toque sobre el personaje o desde la cabecera del chat. Elegí Comer, Jugar o Siesta. En móvil, abrí Cuidar y volvé con Chat. El primer cuidado del día suma una jornada por compañero, sin penalizar los días de ausencia. Se guarda en este navegador con el cambio de día a las 00 h de Buenos Aires.
+- En **Jugar**, elegí Estrellas, Comer o Siesta. Tocá las tres estrellas para completar el juego. El primer cuidado del día suma una jornada por compañero, sin penalizar los días de ausencia. Se guarda en este navegador con el cambio de día a las 00 h de Buenos Aires.
 - **Cielo de hoy** muestra la posición del planeta de cada compañero aunque estés explorando otra fecha. Prioriza el contacto con menor orbe hasta 3° si hay una carta propia. Al tocarlo deja una pregunta en el borrador. La reacción a los temas de la conversación usa palabras y símbolos de los mensajes enviados.
 - **Menú → Guía ilustrada** permite comparar los cinco aspectos mayores con ejemplos. Si se identifica un contacto calculado o una fase lunar en una lectura, el dibujo se puede abrir desde ese mensaje. Las ocho reacciones del chat se exportan en texto como emojis.
 - **Tu Nova** se elige en la entrada o en Menú → Elegir Nova. Hay seis compañeros. Nova sintoniza constelaciones, Mimo vive en un LCD, Volt almacena electricidad, Seraf despliega seis alas, Nulo altera la gravedad y Luma es un ajolote lunar. El navegador recuerda la selección y la firma de cada nueva lectura. Todos comparten carta y conversación.

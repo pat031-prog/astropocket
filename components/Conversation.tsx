@@ -28,9 +28,7 @@ function Bookmark({message,onSuggest}:{message:ChatMessage;onSuggest:(text:strin
 interface Props {
   shortcuts: React.Ref<ChatShortcuts>;
   active:boolean;
-  onSolo:()=>void;
   onMoment:(date:string)=>void;
-  solo:boolean;
   signal:{position:string;prompt:string}|null;
   personal?:NatalChart;
   onRetry:()=>void;
@@ -52,9 +50,9 @@ interface Props {
 }
 export default function Conversation({
   onMoment,
-  solo,signal,
+  signal,
   personal,onRetry,onSaveReading,onOpenBirth,
-  shortcuts,active,onSolo,
+  shortcuts,active,
   design,
   messages,
   input,
@@ -73,6 +71,11 @@ export default function Conversation({
   const log = useRef<HTMLDivElement>(null);
   const history = useRef<HTMLDivElement>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const sendMessage=()=>{
+    if(busy || !input.trim())return;
+    if(window.matchMedia("(pointer:coarse) and (max-width:800px)").matches)textarea.current?.blur();
+    onSend();
+  };
   const tray=useRef<HTMLDialogElement>(null);
   const insertEmote=(glyph:string)=>{
     const field=textarea.current!;
@@ -116,6 +119,7 @@ export default function Conversation({
     };
   });
   const voice=useVoiceReader();
+  useEffect(()=>{if(!active)voice.stop();},[active]);
   useEffect(()=>{
     const refresh=()=>setVoiceName(preferredVoice());
     window.addEventListener("astropocket:voice",refresh);
@@ -146,7 +150,7 @@ export default function Conversation({
     if (!field || !active) return;
     field.style.height = "0px";
     field.style.height = `${Math.min(144, Math.max(32, field.scrollHeight))}px`;
-  }, [input, active, solo]);
+  }, [input, active]);
   useEffect(() => {
     const observer = new ResizeObserver(() => {
       if (!log.current?.clientHeight) return;
@@ -205,17 +209,13 @@ export default function Conversation({
           <div className="conversation-history" ref={history}>
             {messages.length === 0 ? (
               <div className="terminal-welcome">
-                {!solo && children}
                 <div className="welcome-copy">
-                <h1>{solo?"¿Qué te gustaría explorar?":personal?"Tu carta está lista.":"¿Qué miramos hoy?"}</h1>
+                <h1>¿Qué tenés en mente?</h1>
                 <p className="welcome-caption">
                   {example ? <>Estás viendo una carta de ejemplo. <button className="inline-link" onClick={onOpenBirth}>Crear mi carta ↗</button></> :
                    personal?.Sol && personal.Luna ? "Sol en "+personal.Sol.sign+" · Luna en "+personal.Luna.sign+(personal.Asc?" · Ascendente en "+personal.Asc.sign:" · sin hora exacta") :
                     "Explorá el cielo de hoy o contame qué te está pasando."}
                 </p>
-                {!solo && <button className="meet-pet" onClick={onSolo}>
-                  <Charm name="pet" size={20}/>Sólo Nova<Charm name="expand" size={16}/>
-                </button>}
                 </div>
                 <div className="starter-commands">
                   {[
@@ -392,12 +392,12 @@ export default function Conversation({
           {voice.playback.error?<p role="alert">{voice.playback.error}</p>:<div className="voice-progress" role="progressbar" aria-label="Progreso de lectura" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(voice.playback.progress*100)}><span style={{width:`${voice.playback.progress*100}%`}}/></div>}
         </div>}
       </div>
-      {(messages.length>0 || solo) && children}
+      {children}
       <form
         className="terminal-composer"
         onSubmit={(event) => {
           event.preventDefault();
-          onSend();
+          sendMessage();
         }}
       >
         <label className="sr-only" htmlFor="pilot-input">
@@ -422,7 +422,7 @@ export default function Conversation({
                 !busy
               ) {
                 event.preventDefault();
-                onSend();
+                sendMessage();
               }
             }}
             placeholder={"Escribile a "+novaFor(design).name+"…"}
