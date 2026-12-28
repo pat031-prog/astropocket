@@ -14,7 +14,7 @@ export default function ConnectionDialog({ status, onSaved }: { status: Connecti
   return <>
     <button className="connection-button" aria-label="Conexión de IA" title="Cambiar modelo o clave de DeepInfra" onClick={() => {
       setError(""); setModel(isAIModel(status?.model) ? status.model : getSessionModel()); dialog.current?.showModal();
-    }}><span className={status?.configured ? "status-dot ready" : "status-dot"} /><span className="connection-label">CONEXIÓN </span>IA</button>
+    }}><span className={status?.configured ? "status-dot ready" : "status-dot"} />Conexión de IA</button>
     <dialog ref={dialog} className="console-dialog connection-dialog" aria-labelledby="connection-title" onClose={() => setKey("")}>
       <div className="module-heading"><span id="connection-title">CONEXIÓN / DEEPINFRA</span><button type="button" aria-label="Cerrar conexión" onClick={() => dialog.current?.close()}>×</button></div>
       <form className="dialog-content" onSubmit={async event => {

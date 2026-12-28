@@ -1,0 +1,260 @@
+/* One screen per task. The three views stay mounted to preserve drafts, dates and scroll. */
+.astropocket:is(.view-chat,.view-natal,.view-sky) {
+  --shell-width: 876px;
+  --ui: "Segoe UI",system-ui,sans-serif;
+  min-height:0;
+  padding-bottom:max(18px,env(safe-area-inset-bottom));
+}
+.astropocket.companion-mode.view-chat { --shell-width:1120px; }
+.astropocket .pocket-bar,.astropocket .console-grid {
+  flex:none;
+  width:100%;
+  max-width:var(--shell-width);
+  margin:0 auto;
+}
+.astropocket:not(.companion-mode) .console-grid {
+  display:flex;
+  flex:1;
+  justify-content:center;
+}
+.astropocket.companion-mode .console-grid { flex:1; max-width:var(--shell-width); }
+.astropocket .console-grid>.console-panel { width:100%; flex:0 1 auto; }
+.astropocket:not(.view-natal) .console-grid>.soul-panel,
+.astropocket:not(.view-sky) .console-grid>.sky-panel,
+.astropocket:not(.view-chat) .console-grid>.channel-panel { display:none; }
+.astropocket[data-calm="false"] .console-grid>.console-panel { animation-delay:0s; animation-duration:.2s; }
+.astropocket .console-grid>.console-panel:before,
+.astropocket .console-grid>.console-panel:after { content:none; }
+.astropocket .pocket-bar {
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  padding:14px 0;
+  gap:10px;
+  font:600 15px/1.25 var(--ui);
+}
+.pocket-logo,.pocket-tools,.pocket-bar nav,.pocket-bar button,.chat-dock,.chat-dock button,
+.chosen-sky,.chosen-sky span,.bookmark,.bookmark button,.meet-pet {
+  display:flex; align-items:center; gap:8px;
+}
+.pocket-bar .brand { display:flex; }
+.astropocket .pocket-bar .brand strong { font-size:30px; letter-spacing:.5px; }
+.astropocket[data-theme][data-light] .pocket-bar .brand-mark { width:32px; height:32px; }
+.pocket-bar button,.chat-dock button,.meet-pet,.bookmark button,.chosen-sky button {
+  font:inherit; color:var(--ink); min-height:44px; justify-content:center;
+  padding:0 12px; border-radius:12px;
+}
+.pocket-bar nav {
+  padding:3px; gap:1px; border:1px solid var(--rim);
+  background:var(--panel); border-radius:16px;
+  box-shadow:inset 0 2px 4px var(--shadow),0 1px var(--shine);
+}
+.pocket-bar nav button { width:88px; color:var(--muted); }
+.pocket-tools { justify-self:end; gap:4px; }
+.pocket-bar .menu-entry { width:44px; padding:0; }
+.pocket-bar .club-entry { position:relative; }
+.club-entry b,.club-entry i {
+  position:absolute; right:1px; top:2px; border-radius:15px; background:var(--key); color:var(--on-key);
+  font-size:11px; padding:2px 5px; box-shadow:0 0 0 2px var(--panel);
+}
+.club-entry i { padding:4px; right:4px; top:6px; }
+.pocket-bar .leave-pet,.astropocket .meet-pet { background:var(--surface); border:1px solid var(--rim); }
+.astropocket :is(.pocket-bar,.chat-dock,.pocket-options section) button:hover,
+.astropocket .meet-pet:hover,.astropocket .bookmark button:hover { background:var(--raised); color:var(--strong); }
+.astropocket .pocket-bar nav button[aria-current] {
+  background:var(--key); color:var(--on-key);
+  box-shadow:0 2px 0 var(--edge),inset 0 2px 0 #fff3;
+}
+.astropocket[data-calm=false] :is(.pocket-bar,.chat-dock) button { transition:background-color .15s,color .15s,translate .15s; }
+.astropocket[data-calm=false] :is(.pocket-bar,.chat-dock) button:active { translate:0 2px; }
+.astropocket .chat-dock {
+  flex:none; min-height:58px; padding:0 10px 0 92px;
+  justify-content:space-between;
+  font:600 14px/1.25 var(--ui);
+  border-bottom:1px solid var(--faint);
+}
+.chat-dock button:first-child { font:26px/1 "VT323",monospace; color:var(--strong); }
+.astropocket .chosen-sky,.astropocket .bookmark {
+  flex:none; justify-content:space-between;
+  padding:0 16px; color:var(--ink); background:var(--surface);
+  font:500 14px/1.4 var(--ui); border-bottom:1px solid var(--faint);
+}
+.astropocket .chosen-sky button,.astropocket .bookmark button { color:var(--key); font-weight:600; white-space:nowrap; }
+.astropocket .bookmark { padding:2px 0 2px 12px; border-radius:12px; border:0; margin-top:8px; flex-wrap:wrap; }
+.astropocket.companion-mode .chosen-sky { grid-column:2; grid-row:1; }
+.astropocket .channel-panel { overflow:hidden; }
+.astropocket:not(.has-messages) .terminal-welcome { gap:clamp(16px,3dvh,30px); }
+.astropocket:not(.has-messages) .terminal-welcome .nova-station { height:clamp(180px,38dvh,390px); }
+.astropocket .terminal-welcome .welcome-copy { grid-template-columns:minmax(0,1fr) auto; gap:6px 14px; }
+.astropocket .welcome-copy .meet-pet { grid-area:1/2/3/3; font:600 14px var(--ui); }
+.astropocket .terminal-welcome .starter-commands { grid-template-columns:1fr 1fr; gap:12px; }
+.astropocket[data-light] .terminal-welcome .starter-commands button {
+  min-height:52px; border:1px solid var(--edge); box-shadow:none;
+  background:var(--surface); flex-direction:row; align-items:center; gap:9px; padding:7px 14px; text-align:left;
+}
+.astropocket[data-light] .terminal-welcome .starter-commands button:hover { background:var(--raised); border-color:var(--rim); }
+.astropocket .terminal-welcome .pocket-glyph { width:25px; height:25px; flex:none; }
+.astropocket .terminal-composer { padding:13px 16px; }
+.astropocket .transmission .reading-actions { border:none; padding:0; margin:12px 0 0; gap:3px; }
+.astropocket .reading-actions button {
+  min-height:44px; min-width:44px; border:none; background:transparent; color:var(--muted);
+}
+.astropocket .reading-actions button:first-child { margin-right:auto; padding-left:4px; }
+.astropocket .reading-actions button[aria-pressed=true] { color:var(--key); background:var(--surface); }
+.astropocket .reading-actions button[aria-pressed=true] svg { fill:currentColor; }
+.astropocket .reading-provenance summary { justify-content:flex-start; gap:7px; }
+.astropocket .reading-provenance[open] { padding-bottom:6px; }
+.astropocket .pocket-menu { max-width:460px; max-height:min(92dvh,calc(var(--app-height,100dvh) - 16px)); }
+.pocket-menu>.module-heading { position:sticky; top:0; z-index:2; }
+.astropocket .pocket-menu>.module-heading>span { font:27px "VT323",monospace; letter-spacing:0; }
+.pocket-menu>.module-heading button { min-width:44px; min-height:44px; }
+.pocket-options { padding:16px 20px 20px; display:grid; gap:18px; color:var(--ink); font:15px/1.4 var(--ui); }
+.pocket-options section { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.pocket-options h2,.pocket-options p,.pocket-options select { grid-column:1/-1; margin:0; }
+.pocket-options h2 { font:600 15px/1.5 var(--ui); color:var(--strong); padding-bottom:2px; }
+.pocket-options p,.pocket-options footer { font-size:13px; color:var(--muted); }
+.pocket-options footer { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.pocket-options footer a { color:var(--key); }
+.astropocket .pocket-options section>button,.astropocket .pocket-options section>select {
+  display:flex; align-items:center; justify-content:flex-start; padding:8px 12px;
+  color:var(--ink); background:var(--surface); border-radius:11px; border:1px solid var(--faint);
+  min-width:0; min-height:46px; gap:9px; font:500 14px/1.3 var(--ui); text-align:left;
+}
+.astropocket .pocket-options section>select { font-size:16px; }
+.pocket-options section>button svg { color:var(--key); flex:none; }
+.pocket-options section>button .status-dot { margin:0 4px; flex:none; }
+@media (max-width:770px) {
+  .astropocket .pocket-bar { grid-template-columns:1fr auto; gap:4px; padding:4px 0 9px; }
+  .astropocket .pocket-bar .brand strong { font-size:26px; }
+  .pocket-bar nav { grid-area:2/1/3/3; }
+  .pocket-bar nav button { flex:1; width:auto; min-height:42px; }
+  .pocket-tools { grid-area:1/2; }
+  .astropocket.companion-mode .pocket-logo { display:none; }
+  .pocket-bar .leave-pet { justify-self:start; font-size:14px; }
+  .astropocket:is(.view-chat,.view-natal,.view-sky) { padding-bottom:max(10px,env(safe-area-inset-bottom)); }
+  .astropocket .terminal-composer { padding:9px 10px; }
+  .astropocket .chat-dock { min-height:52px; padding-left:65px; padding-right:3px; }
+  .astropocket .chat-dock button { padding:0 8px; }
+  .astropocket .chosen-sky,.astropocket .bookmark { font-size:13px; padding-inline:9px; gap:4px; }
+  .astropocket .chosen-sky button { padding:0 5px; }
+  .astropocket:not(.has-messages) .terminal-welcome .nova-station { height:clamp(163px,32dvh,270px); }
+  .astropocket .terminal-welcome .welcome-copy { grid-template-columns:minmax(0,1fr); }
+  .astropocket .welcome-copy .meet-pet { grid-area:1/1; justify-self:end; font-size:13px; padding:0 9px; }
+  .astropocket .terminal-welcome .welcome-copy h1 { grid-area:1/1; }
+  .astropocket:not(.companion-mode) .terminal-welcome .welcome-copy h1 { padding-right:125px; }
+  .astropocket .welcome-copy .welcome-caption { grid-area:2/1; }
+  .astropocket .terminal-welcome .starter-commands { gap:7px; }
+  .astropocket[data-light] .terminal-welcome .starter-commands button { font-size:13px; gap:6px; padding:7px 9px; }
+  .astropocket .starter-commands button b,.meet-pet .mark-expand { display:none; }
+}
+@media(max-width:420px) {
+  .pocket-options { padding:14px; }
+  .astropocket .pocket-options section>button { padding-inline:8px; gap:6px; font-size:13px; }
+}
+@media(max-width:355px) {
+  .pocket-options section { grid-template-columns:minmax(0,1fr); }
+  .astropocket .chat-dock { gap:2px; }
+  .astropocket .chat-dock button { padding-inline:4px; }
+  .pocket-bar .brand-mark { display:none; }
+  .astropocket .reading-actions button { padding-inline:3px; }
+}
+@media (max-width:950px) and (max-height:530px) {
+  .astropocket .pocket-logo,.astropocket .chat-dock { display:none; }
+  .astropocket .pocket-bar { grid-template-columns:minmax(0,1fr) auto; gap:6px; padding:2px 0 5px; }
+  .pocket-bar nav { grid-area:1/1; padding:0; }
+  .pocket-bar nav button { padding-inline:4px; font-size:13px; }
+  .astropocket.has-messages:not(.companion-mode) .nova-slot { display:none; }
+  .astropocket .club-entry { font-size:0; padding-inline:7px; gap:0; }
+  .astropocket .terminal-composer { padding-block:6px; }
+}
+
+/* Give the chart the space of a page instead of the dimensions of the old side rail. */
+.astropocket .log-frame .jump-to-latest {
+  position:static; align-self:center; flex:none; border:0; min-height:42px;
+  box-shadow:none; background:transparent; color:var(--key);
+}
+.astropocket .log-frame .jump-to-latest:hover { background:var(--surface); }
+.astropocket .console-grid>aside.console-panel { max-width:var(--shell-width); }
+.astropocket .console-grid>aside>.module-heading { font:600 15px var(--ui); letter-spacing:0; padding:0 18px; min-height:44px; }
+.astropocket .console-grid>aside>.module-heading span+span { font:500 13px var(--ui); letter-spacing:0; }
+.astropocket .console-grid>aside>.instrument-tabs button { font:600 14px var(--ui); min-height:44px; }
+.astropocket .pilot-identity {
+  display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:12px;
+  padding:14px 20px;
+}
+.astropocket .pilot-identity h2 { font-size:31px; margin:0; overflow-wrap:anywhere; }
+.astropocket .pilot-identity .pilot-code,.astropocket .soul-panel .soul-note>span,
+.astropocket .soul-panel .soul-note a,.astropocket .sky-panel .module-foot,
+.astropocket .sky-panel .chronometer>label,.astropocket .sky-panel .chronometer>label span {
+  font:500 13px/1.45 var(--ui); letter-spacing:0;
+}
+.astropocket .soul-panel .pilot-identity>button {
+  min-height:44px; margin:0; font:600 14px/1.3 var(--ui); letter-spacing:0; gap:8px;
+}
+.astropocket .soul-panel .soul-note { padding:14px 20px; }
+.astropocket .soul-panel .soul-note p { font:14px/1.5 var(--ui); margin:5px 0; }
+.astropocket .soul-panel .soul-note a { display:inline-block; padding-block:6px; }
+.astropocket .soul-panel .natal-triad small { font:13px var(--ui); letter-spacing:0; }
+.astropocket .soul-panel .natal-triad strong { font:600 15px var(--ui); }
+.astropocket .sky-panel .chronometer form button { min-height:42px; font-size:13px; }
+.astropocket .sky-panel .chronometer input { font-size:16px; min-height:42px; }
+.astropocket .sky-panel .list-heading { font:600 13px var(--ui); }
+@media(min-width:800px) {
+  .astropocket.view-natal .soul-panel:has(>.natal-wheel) {
+    display:grid; grid-template-columns:58% minmax(0,1fr);
+    grid-template-rows:auto auto auto minmax(330px,1fr) auto;
+  }
+  .soul-panel:has(>.natal-wheel)>:is(.module-heading,.pilot-identity,.instrument-tabs,.soul-note) { grid-column:1/-1; }
+  .astropocket.view-natal .soul-panel button.natal-wheel { max-width:clamp(315px,49dvh,480px); align-self:center; }
+  .astropocket .soul-panel:has(>.natal-wheel) .natal-triad {
+    align-self:center; flex-direction:column; margin:20px 32px 20px 0;
+    background:none; border:none; gap:10px;
+  }
+  .astropocket .soul-panel:has(>.natal-wheel) .natal-triad button {
+    display:grid; grid-template-columns:48px 1fr; text-align:left; gap:2px 8px;
+    border:1px solid var(--rim); background:var(--surface); border-radius:12px; padding:13px;
+  }
+  .astropocket .soul-panel:has(>.natal-wheel) .natal-triad button:hover { background:var(--raised); }
+  .astropocket .soul-panel:has(>.natal-wheel) .natal-triad button>span { grid-row:1/3; font-size:27px; text-align:center; }
+  .astropocket .soul-panel:has(>.natal-wheel) .natal-triad strong { font-size:17px; }
+  .astropocket.view-sky .sky-panel:has(>.sky-wheel) {
+    display:grid; grid-template-columns:53% minmax(0,1fr);
+    grid-template-rows:auto auto auto auto minmax(320px,1fr) auto;
+  }
+  .sky-panel:has(>.sky-wheel)>:is(.module-heading,.chronometer,.instrument-tabs,.module-foot,.inline-error) { grid-column:1/-1; }
+  .astropocket .sky-panel>.sky-wheel { grid-column:1; grid-row:span 2; max-width:clamp(330px,48dvh,455px); margin:auto; }
+  .astropocket .sky-panel:has(>.sky-wheel)>:is(.list-heading,.aspect-list) { grid-column:2; border-left:1px solid var(--faint); }
+  .astropocket .sky-panel .chronometer form { max-width:550px; margin:0 auto; }
+  .astropocket .sky-panel .chronometer>label { max-width:550px; margin:0 auto 7px; }
+  .astropocket .sky-panel>.module-foot { margin-top:0; }
+  .astropocket .sky-panel:has(>.inline-error):has(>.sky-wheel) { grid-template-rows:auto auto auto auto auto minmax(320px,1fr) auto; }
+}
+@media(max-width:799px) {
+  .astropocket .pilot-identity { grid-template-columns:minmax(0,1fr) auto; padding:10px 16px; gap:7px; }
+  .astropocket .pilot-identity>div { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .astropocket .pilot-identity>div .pilot-code { text-align:right; }
+  .astropocket .soul-panel .pilot-identity>button { width:auto; justify-content:center; font-size:13px; }
+  .astropocket .sky-panel .module-foot { font-size:11px; }
+  .astropocket .sky-panel .chronometer form button { font-size:12px; }
+  .astropocket .console-grid>aside>.instrument-tabs button { font-size:13px; }
+  .astropocket .soul-panel .natal-triad strong { font-size:14px; }
+  .astropocket .soul-panel .soul-note { padding:12px 16px; }
+}
+@media(max-width:360px) {
+  .astropocket .console-grid>aside>.instrument-tabs button { font-size:12px; padding-inline:2px; }
+  .astropocket .pilot-identity { padding-inline:9px; }
+  .astropocket .sky-panel .module-foot { font-size:10px; }
+  .astropocket .soul-panel .pilot-identity>button { font-size:12px; }
+}
+.astropocket .sky-panel .chronometer form button:is([aria-label="Día anterior"],[aria-label="Día siguiente"]) { font-size:23px; }
+.astropocket .sky-panel .chronometer form { display:grid; grid-template-columns:40px minmax(0,1fr) 42px 40px auto; }
+@media(max-width:480px) {
+  .astropocket .sky-panel .chronometer form { grid-template-columns:40px minmax(0,1fr) 42px 40px; gap:4px; }
+  .astropocket .sky-panel .chronometer { position:relative; }
+  .astropocket .sky-panel .chronometer .now-button { position:absolute; right:10px; top:0; min-width:55px; }
+  .astropocket .sky-panel .chronometer>label { padding-right:65px; min-height:28px; margin-bottom:4px; }
+  .astropocket .sky-panel .chronometer>label span { font-size:11px; }
+}
+@media(max-width:370px) {
+  .astropocket .sky-panel .chronometer form { grid-template-columns:30px minmax(0,1fr) 34px 30px; }
+}

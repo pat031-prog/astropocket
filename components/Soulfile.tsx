@@ -54,22 +54,19 @@ export default function Soulfile({
   return (
     <><aside className="console-panel soul-panel">
       <div className="module-heading">
-        <span>01 / SOULFILE</span>
-        <span>◈ NATAL</span>
+        <span>Carta natal</span>
+        <span>{example?"Mapa tropical":profile?"Swiss Ephemeris":"Por verificar"}</span>
       </div>
       <div className="pilot-identity">
-        <span className="pilot-code">{cusps ? mode==="HELLENISTIC"||profile?.birth.houseSystem==="W" ? "CASAS · SIGNOS ENTEROS" : profile?.birth.houseSystem==="E" ? "CASAS IGUALES":"CASAS · PLACIDUS" : "ARCHIVO NATAL"}</span>
-        <h2>{name}</h2>
-        <span className={`chart-source ${profile ? "verified" : ""}`}>
-          {example ? "◌ CARTA DE EJEMPLO" : profile
-            ? "● CALCULADA CON SWISS EPHEMERIS"
-            : "◌ CARTA HEREDADA / POR VERIFICAR"}
-        </span>
+        <div>
+          <h2>{name}</h2>
+          <span className="pilot-code">{cusps ? mode==="HELLENISTIC"||profile?.birth.houseSystem==="W" ? "Casas por signos enteros" : profile?.birth.houseSystem==="E" ? "Casas iguales":"Casas Placidus" : example?"Carta de ejemplo":profile?"Sin hora exacta":"Posiciones guardadas"}</span>
+        </div>
         <button
           className="birth-open"
           onClick={() => birthDialog.current?.showModal()}
         >
-          {profile ? "DATOS DE NACIMIENTO" : "CALCULAR MI CARTA"}{" "}
+          {profile ? "Datos de nacimiento" : "Calcular mi carta"}{" "}
           <span>↗</span>
         </button>
         <button
@@ -79,7 +76,7 @@ export default function Soulfile({
             dialog.current?.showModal();
           }}
         >
-          EDITAR COORDENADAS <span>↗</span>
+          Editar grados <span>↗</span>
         </button>
       </div>
       <div className="instrument-tabs">
@@ -88,17 +85,17 @@ export default function Soulfile({
           aria-pressed={view === "wheel"}
           onClick={() => setView("wheel")}
         >
-          CARTA
+          Mapa
         </button>
         <button
           className={view === "positions" ? "selected" : ""}
           aria-pressed={view === "positions"}
           onClick={() => setView("positions")}
         >
-          POSICIONES
+          Posiciones
         </button>
         <button aria-pressed={view==="keys"} className={view==="keys"?"selected":""}
-          onClick={()=>setView("keys")}>CLAVES</button>
+          onClick={()=>setView("keys")}>Claves</button>
       </div>
       {view === "wheel" && (
         <button className="natal-wheel" aria-label="Ampliar carta natal" onClick={()=>chartDialog.current?.showModal()}>
@@ -152,7 +149,7 @@ export default function Soulfile({
                 }
               >
                 <span>{PLANET_GLYPHS[key] + "\uFE0E"}</span>
-                <small>{key.toUpperCase()}</small>
+                <small>{key==="Asc"?"Ascendente":key}</small>
                 <strong>{natal[key].sign}</strong>
               </button>
             ),
@@ -193,7 +190,7 @@ export default function Soulfile({
       <div className="soul-note">
         {imported.error && <p role="alert">{imported.error}</p>}
         <span>
-          {example ? "EJEMPLO / 01.01.2000 / BUENOS AIRES" : profile ? "MAPA CALCULADO / TROPICAL" : "ARCHIVO DE ORIGEN / V9.6"}
+          {example ? "1 de enero de 2000 · Buenos Aires" : profile ? "Zodíaco tropical" : "Carta importada"}
         </span>
         <p>
           {example ? "Este mapa es una muestra. Cargá tu nacimiento para que los tránsitos y las lecturas se refieran a tu carta." : profile
@@ -205,7 +202,7 @@ export default function Soulfile({
           target="_blank"
           rel="noreferrer"
         >
-          ABRIR ASTRO-SEEK ↗
+          Comparar en Astro-Seek ↗
         </a>
         {profile && <details className="chart-transfer">
           <summary>Llevar mi carta a otro dispositivo ↗</summary>
@@ -216,10 +213,6 @@ export default function Soulfile({
             catch { setCopied(false); }
           }}>{copied ? "✓ Enlace copiado" : "Copiar enlace de mi carta"}</button>
         </details>}
-      </div>
-      <div className="module-foot">
-        <span>ZODÍACO TROPICAL</span>
-        <span>SOULFILE / LOCAL</span>
       </div>
       <dialog ref={dialog} className="console-dialog">
         <form

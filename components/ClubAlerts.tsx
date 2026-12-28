@@ -61,7 +61,7 @@ export default function ClubAlerts({state:c,now,forecast,sky,onObserve,example,c
       </div>
     </article>)}
     {!active&&<><h4>Próximos eventos</h4>
-      <small>Elegí una fase lunar o un contacto de tu última búsqueda en Cielo → Ventana.</small>
+      <small>Elegí una fase lunar o un contacto de tu última búsqueda en Cielo → Fechas.</small>
       {next.length?next.map(a=><button key={eventKey(a)} className="upcoming" onClick={e=>{pick(a);e.currentTarget.closest(".club-scroll")?.scrollTo(0,0);}}>
         <Charm name={a.kind==="moon"?"rest":"planet"} size={21}/><span><strong>{a.title}{a.example?" · Ejemplo":""}</strong><time>{stamp(a.date)}</time></span><Charm name="plus" size={18}/>
       </button>):<small>Sin eventos nuevos para agendar.</small>}

@@ -1,28 +1,41 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from 'remark-gfm';
-import type { ChatMessage, NatalChart, TraditionMode } from "../types";
+import type { ChatMessage, NatalChart } from "../types";
 import { MODES } from "../services/astroDisplay";
 import { ReadingFigure, Sketchbook } from "./ReadingFigure";
 import { Charm } from "./Charm";
 import { Emote, emotes, decorateText } from "./Emotes";
-import { preferredVoice, paidVoice, voiceLabel } from "../services/naturalVoice";
+import { preferredVoice, paidVoice } from "../services/naturalVoice";
+import { revisit } from "../services/revisit";
 import useVoiceReader from "./useVoiceReader";
 import { novaFor, type NovaDesign } from "./NovaShell";
 import { PocketGlyph } from "./World";
 import {ReadingTimeline} from "./ReadingTimeline";
 
+export type ChatShortcuts = Record<"search"|"stars"|"question"|"drawings",()=>void>;
+
+function Bookmark({message,onSuggest}:{message:ChatMessage;onSuggest:(text:string)=>void}) {
+  const review=revisit(message,Date.now());
+  return <div className="bookmark">
+    <span>{review.focus}</span>
+    <button onClick={()=>onSuggest(revisit(message,Date.now()).draft)} title="Preparar un borrador sin enviar">
+      {review.label}<Charm name="right" size={15}/>
+    </button>
+  </div>;
+}
+
 interface Props {
+  shortcuts: React.Ref<ChatShortcuts>;
+  active:boolean;
+  onSolo:()=>void;
   onMoment:(date:string)=>void;
   solo:boolean;
   signal:{position:string;prompt:string}|null;
   personal?:NatalChart;
-  mode:TraditionMode;
   onRetry:()=>void;
   onSaveReading:(id:string)=>void;
   onOpenBirth:()=>void;
-  onOpenStyle:()=>void;
-  onOpenSky:()=>void;
   design: NovaDesign;
   messages: ChatMessage[];
   input: string;
@@ -40,7 +53,8 @@ interface Props {
 export default function Conversation({
   onMoment,
   solo,signal,
-  personal,mode,onRetry,onSaveReading,onOpenBirth,onOpenStyle,onOpenSky,
+  personal,onRetry,onSaveReading,onOpenBirth,
+  shortcuts,active,onSolo,
   design,
   messages,
   input,
@@ -90,6 +104,17 @@ export default function Conversation({
     pendingTurn.current=false;
     area.scrollTop=question?question.offsetTop-8:0;
   };
+  React.useImperativeHandle(shortcuts,()=>{
+    const find=(stars:boolean)=>{
+      setSearch("");setStarsOnly(stars);setSearching(true);
+      indexDialog.current?.showModal();
+    };
+    return {
+      search:()=>find(false), stars:()=>find(true),
+      question:()=>{follow(false);jumpToQuestion();},
+      drawings:()=>guide.current?.showModal(),
+    };
+  });
   const voice=useVoiceReader();
   useEffect(()=>{
     const refresh=()=>setVoiceName(preferredVoice());
@@ -103,8 +128,10 @@ export default function Conversation({
     .at(-1)?.id;
   const checkPosition = () => {
     const area = log.current;
-    if (area)
-      setBelow(area.scrollHeight - area.scrollTop - area.clientHeight > 70);
+    // The shortcut takes its own space. Account for it before deciding whether it's still needed.
+    if (area && area.clientHeight)
+      setBelow(area.scrollHeight - area.scrollTop - area.clientHeight >
+        70 + (area.nextElementSibling?.classList.contains("jump-to-latest") ? area.nextElementSibling.clientHeight : 0));
   };
   // A new turn starts at the question. Streaming never drags the reader down.
   useLayoutEffect(() => {
@@ -116,10 +143,10 @@ export default function Conversation({
   }, [lastUser]);
   useLayoutEffect(() => {
     const field = textarea.current;
-    if (!field) return;
+    if (!field || !active) return;
     field.style.height = "0px";
     field.style.height = `${Math.min(144, Math.max(32, field.scrollHeight))}px`;
-  }, [input]);
+  }, [input, active, solo]);
   useEffect(() => {
     const observer = new ResizeObserver(() => {
       if (!log.current?.clientHeight) return;
@@ -162,7 +189,7 @@ export default function Conversation({
               if(target && log.current){log.current.scrollTop=target.offsetTop-8;target.focus({preventScroll:true});}
             }}><small>{m.saved&&<Charm name="star" size={15}/>}{m.role==="user"?"Vos":novaFor(m.companion).name} · {new Date(m.timestamp).toLocaleDateString("es-AR")}</small>
             <span>{m.content.replace(/[#*_]/g,"").slice(0,145)}</span></button>)}
-            <p>Sin coincidencias en este chat.</p>
+            <p>{starsOnly&&!search?"Tocá la estrella de una lectura para volver a ella y contarle a Nova qué pasó.":"Sin coincidencias en este chat."}</p>
           </div>}
         </dialog>
         <div
@@ -180,22 +207,20 @@ export default function Conversation({
               <div className="terminal-welcome">
                 {!solo && children}
                 <div className="welcome-copy">
-                <h1>{solo?"¿Qué miramos juntos?":personal?"Tu carta está lista.":"¿Qué miramos hoy?"}</h1>
+                <h1>{solo?"¿Qué te gustaría explorar?":personal?"Tu carta está lista.":"¿Qué miramos hoy?"}</h1>
                 <p className="welcome-caption">
                   {example ? <>Estás viendo una carta de ejemplo. <button className="inline-link" onClick={onOpenBirth}>Crear mi carta ↗</button></> :
                    personal?.Sol && personal.Luna ? "Sol en "+personal.Sol.sign+" · Luna en "+personal.Luna.sign+(personal.Asc?" · Ascendente en "+personal.Asc.sign:" · sin hora exacta") :
                     "Explorá el cielo de hoy o contame qué te está pasando."}
                 </p>
-                {signal && !solo && <button className="signal-prompt" type="button" onClick={()=>{
-                  onSuggest(signal.prompt);
-                  textarea.current?.focus();
-                }} title={signal.prompt}><span aria-hidden="true"><Charm name="spark"/></span> {signal.position} <b>Preguntar ↗</b></button>}
+                {!solo && <button className="meet-pet" onClick={onSolo}>
+                  <Charm name="pet" size={20}/>Sólo Nova<Charm name="expand" size={16}/>
+                </button>}
                 </div>
                 <div className="starter-commands">
                   {[
-                    ["¿Qué tránsitos están activos hoy?", "Tránsitos de hoy"],
+                    [signal?.prompt ?? "¿Qué tránsitos están activos hoy?", signal?.position ?? "Tránsitos de hoy"],
                     ["Exploremos los próximos 30 días", "Próximos 30 días"],
-                    [mode==="HELLENISTIC"&&!example?"Quiero entender mi carta desde la astrología helenística":"Quiero entender mi carta natal", "Mi carta natal"],
                   ].map(([text, short], index) => (
                     <button
                       key={text}
@@ -251,7 +276,6 @@ export default function Conversation({
                     </Markdown>}
                   </div>}
                   {message.drawing&&!message.inProgress&&!message.error&&<ReadingFigure drawing={message.drawing}/>}
-                  {!!message.timeline?.length&&!message.inProgress&&!message.error&&<ReadingTimeline items={message.timeline} onMoment={onMoment}/>}
                   {message.error && !busy && message===messages.at(-1) && <button className="text-action" onClick={onRetry}><Charm name="return" size={15}/> Reintentar lectura</button>}
                   {message.role === "model" && message.content && !message.inProgress && !message.error && (
                     <div className="reading-actions">
@@ -259,19 +283,20 @@ export default function Conversation({
                       <Charm name="play" size={16}/>
                       {voice.playback?.id===message.id&&voice.playback.state!=="error"?"Reiniciar":"Escuchar"}{paidVoice(voiceName)?" · usa saldo":""}
                     </button>
-                    <button type="button" onClick={onOpenStyle} aria-label="Cambiar voz o tamaño de letra">{voiceLabel(voiceName,message.companion)} <Charm name="down" size={13}/></button>
-                    <button type="button" aria-label="Copiar lectura" onClick={async()=>{
+                    <button type="button" aria-label="Copiar lectura" title="Copiar lectura" onClick={async()=>{
                       try{await navigator.clipboard.writeText(message.content);setCopyError("");setCopied(message.id);setTimeout(()=>setCopied(""),2400);}
                       catch{setCopyError(message.id);}
-                    }}><Charm name={copied===message.id?"check":"copy"} size={15}/>{copied===message.id?"Copiada":copyError===message.id?"Seleccioná el texto":"Copiar"}</button>
-                    <button type="button" aria-label="Marcar lectura en este chat" title="Marcar lectura en este chat" aria-pressed={!!message.saved} onClick={()=>onSaveReading(message.id)}><Charm name="star" size={17}/></button>
+                    }}><Charm name={copied===message.id?"check":"copy"} size={17}/>{copied===message.id?"Copiada":copyError===message.id?"Seleccioná el texto":""}</button>
+                    <button type="button" aria-label="Marcar lectura en este chat" title={message.saved?"Quitar marca":"Marcar para volver a esta lectura"} aria-pressed={!!message.saved} onClick={()=>onSaveReading(message.id)}><Charm name="star" size={19}/></button>
                     </div>
                   )}
+                  {message.saved && message.role==="model" && <Bookmark message={message} onSuggest={onSuggest}/>}
                   {message.role === "model" && message.content && !message.inProgress && !message.error && (
                     <details className="reading-provenance">
                       <summary>
-                        Datos de esta lectura <span><Charm name="plus" size={15}/></span>
+                        {message.timeline?.length?"Fechas y datos de la lectura":"Datos de la lectura"} <span><Charm name="plus" size={15}/></span>
                       </summary>
+                      {!!message.timeline?.length&&<ReadingTimeline items={message.timeline} onMoment={onMoment}/>}
                       <footer>
                         {message.natalSource && (
                           <span>Carta natal: {message.natalSource}</span>
@@ -422,13 +447,6 @@ export default function Conversation({
             ENVIAR<span><Charm name="send"/></span>
           </button>
         )}
-        <div className="composer-foot">
-          {messages.length>0 && <button type="button" aria-label="Buscar mensajes" title="Buscar mensajes" onClick={()=>{indexDialog.current?.showModal();setSearching(true);}}><Charm name="search" size={17}/><span>Buscar</span></button>}
-          {messages.length>0 && <button type="button" aria-label="Última pregunta" title="Última pregunta" onClick={()=>{follow(false);jumpToQuestion();}}><Charm name="up" size={17}/><span>Pregunta</span></button>}
-          <button type="button" aria-label="Cielo" title="Cielo" onClick={onOpenSky}><Charm name="planet" size={18}/><span>Cielo</span></button>
-          <button type="button" aria-label="Dibujos" title="Guía ilustrada" onClick={()=>guide.current?.showModal()}><Charm name="drawing" size={18}/><span>Dibujos</span></button>
-          <button type="button" aria-label="Voz y letra" title="Voz y letra" onClick={onOpenStyle}><Charm name="voice" size={17}/><span>Voz</span></button>
-        </div>
       </form>
     </>
   );

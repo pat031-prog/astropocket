@@ -113,14 +113,12 @@ export default function Chronoscope(props: Props) {
         </p>
       )}
       <div className="module-heading">
-        <span>02 / CHRONOSCOPE</span>
-        <span className={props.live ? "live-signal" : "future-signal"}>
-          {props.live ? "● LIVE" : "◷ EXPLORACIÓN"}
-        </span>
+        <span>Tránsitos</span>
+        {!props.live && <span className="future-signal">Otra fecha</span>}
       </div>
       <div className="chronometer">
         <label htmlFor="sky-date">
-          COORDENADA TEMPORAL <span>ART / UTC−03</span>
+          Fecha y hora <span>Argentina · UTC−03</span>
         </label>
         <form
           onSubmit={(event) => {
@@ -174,7 +172,7 @@ export default function Chronoscope(props: Props) {
               props.onDate(null);
             }}
           >
-            AHORA
+            Ahora
           </button>
         </form>
         {dateError && (
@@ -186,10 +184,10 @@ export default function Chronoscope(props: Props) {
       <div className="instrument-tabs" aria-label="Vista del cronoscopio">
         {(
           [
-            ["map", "MAPA"],
-            ["window", "VENTANA"],
-            ["positions", "POSICIONES"],
-            ["moon","LUNA"],
+            ["map", "Mapa"],
+            ["window", "Fechas"],
+            ["positions", "Posiciones"],
+            ["moon","Luna"],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -219,7 +217,7 @@ export default function Chronoscope(props: Props) {
           </div>
           <div className="list-heading">
             <span>
-              ASPECTOS <b>{filtered.length}</b>
+              Aspectos <b>{filtered.length}</b>
             </span>
             <label><input type="checkbox" checked={applying} onChange={e=>setApplying(e.target.checked)}/> Aplicando</label>
             <label>
@@ -482,7 +480,7 @@ export default function Chronoscope(props: Props) {
               ? "MOTOR NO DISPONIBLE"
               : "CARGANDO EFEMÉRIDES…"}
         </span>
-        <span>TROPICAL / GEOCÉNTRICO</span>
+        <span>Tropical · Geocéntrico</span>
       </div>
     </aside>
   );

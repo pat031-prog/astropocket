@@ -25,7 +25,7 @@ import {
   requestForecast,
   type ConnectionStatus,
 } from "./services/terminalApi";
-import Conversation from "./components/Conversation";
+import Conversation, {type ChatShortcuts} from "./components/Conversation";
 import Chronoscope from "./components/Chronoscope";
 import Soulfile from "./components/Soulfile";
 import NovaCompanion, {
@@ -60,6 +60,7 @@ import {companions} from "./services/personality";
 import {growth} from "./services/growth";
 import {validMilestones} from "./services/skyFocus";
 import "./styles/evolution.css";
+import "./styles/handheld.css";
 import { Charm } from "./components/Charm";
 import { OrbitMark, World, WorldContext } from "./components/World";
 import { planetSignal } from "./services/novaBehavior";
@@ -225,6 +226,18 @@ function AstroConsole() {
   });
   const [design, setDesign] = useState<NovaDesign>(restoreNova);
   const collection = useRef<HTMLDialogElement>(null);
+  const menu = useRef<HTMLDialogElement>(null);
+  const shortcuts = useRef<ChatShortcuts>(null);
+  const leaveMenu = (action:()=>void) => {
+    menu.current?.close();
+    action();
+  };
+  const inChat = (action:keyof ChatShortcuts) => {
+    menu.current?.close();
+    // On small screens the care view takes the place of the log and its dialogs.
+    if(solo) showDraft(n=>n+1);
+    requestAnimationFrame(()=>shortcuts.current?.[action]());
+  };
   const [appearance, setAppearance] = useState(restoreAppearance);
   const [appearancePanel, setAppearancePanel] = useState<AppearancePanel>("nova");
   const openAppearance = (panel: AppearancePanel = "nova") => {
@@ -637,6 +650,22 @@ function AstroConsole() {
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  const newChat = () => {
+    try {
+      localStorage.setItem(
+        "astropocket.previous-session",
+        JSON.stringify(messages),
+      );
+    } catch {
+      announce(
+        "No se pudo archivar. Exportá la conversación antes de empezar otra.",
+      );
+      return;
+    }
+    setMessages([]);
+    setPrevious(messages);
+    tellNova("Un capítulo nuevo. Te escucho.");
+  };
   const activity: NovaActivity = busy
     ? chatActivity
     : forecastBusy
@@ -692,104 +721,90 @@ function AstroConsole() {
           tellNova("Misma memoria. Nuevo traje para el viaje.", "success");
         }}
       />
-      <a className="skip-link" href="#pilot-input">
+      <a className="skip-link" href="#pilot-input" onClick={()=>setView("chat")}>
         Ir a la conversación
       </a>
-      <header className="console-masthead">
-        <div className="brand-mark" aria-hidden="true">
-          <OrbitMark/>
+      <header className="pocket-bar">
+        <div className="pocket-logo">
+          <div className="brand-mark" aria-hidden="true"><OrbitMark/></div>
+          <div className="brand"><strong>ASTRO<span>POCKET</span></strong></div>
         </div>
-        <div className="brand">
-          <strong>
-            ASTRO<span>POCKET</span>
-          </strong>
-          <small>PERSONAL ASTROLOGY CONSOLE / UNIT—09</small>
-        </div>
-        <div className="masthead-frequency">
-          <span className="signal-bars">▂▄▆</span> {sky?.moon?.phase?.toUpperCase() || "DEEP SPACE"} · {chosenDate?"EXPLORACIÓN":"AHORA"}
-        </div>
-        <div className="masthead-controls">
-          <button className="open-club" aria-label="Club orbital, vínculos y avisos" title="Club orbital · Misión, vínculos y avisos" onClick={()=>club.open(club.due.length?"alerts":"today")}>
-            <Charm name={club.due.length?"bell":"orbit"} size={22}/><span>CLUB</span>
+        {solo ? (
+          <button className="leave-pet" onClick={toggleSolo} title="Volver al chat · Escape">
+            <Charm name="return"/> Volver al chat
+          </button>
+        ) : (
+          <nav aria-label="Secciones">
+            {[["chat","Chat"],["natal","Carta"],["sky","Cielo"]].map(([id,label])=>(
+              <button key={id} aria-current={view===id?"page":undefined} onClick={()=>setView(id)}>
+                {label}
+              </button>
+            ))}
+          </nav>
+        )}
+        <div className="pocket-tools">
+          <button className="club-entry" aria-label="Club orbital, vínculos y avisos"
+            title="Misiones, vínculos y avisos" onClick={()=>club.open(club.due.length?"alerts":"today")}>
+            <Charm name={club.due.length?"bell":"orbit"} size={21}/>Club
             {club.due.length>0?<b>{club.due.length}</b>:club.book.opened!==club.day?<i/>:null}
           </button>
-          <button className="light-switch" aria-label={appearance.light==="dark"?"Usar modo claro":"Usar modo oscuro"}
-            title={appearance.light==="dark"?"Usar modo claro":"Usar modo oscuro"}
-            onClick={()=>setAppearance({...appearance,light:appearance.light==="dark"?"light":"dark"})}>
-            <Charm name={appearance.light==="dark"?"sun":"rest"}/>
-          </button>
-          <button className="appearance-open" aria-label="Personalizar Nova, temas y lectura" title="Personalizar tu AstroPocket" onClick={() => openAppearance("theme")}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.6 1.6 0 0 1 1.1-2.7h1A4 4 0 0 0 21 11c0-4.5-4-8-9-8Z" stroke="currentColor" strokeWidth="1.5"/><circle cx="7" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7" r="1" fill="currentColor"/></svg><span>ESTILO</span>
-          </button>
-          <button
-            className="sound-toggle"
-            aria-label={sound ? "Desactivar sonido" : "Activar sonido"}
-            aria-pressed={sound}
-            onClick={() => {
-              setSound(!sound);
-              tellNova(
-                !sound
-                  ? "Sonido listo. Tocame para escuchar."
-                  : "Modo silencioso activado.",
-              );
-            }}
-          >
-            <svg
-              aria-hidden="true"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path d="M11 5 6 9H3v6h3l5 4z" />
-              {sound ? (
-                <path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
-              ) : (
-                <path d="m16 9 5 6m0-6-5 6" />
-              )}
+          <button className="menu-entry" aria-haspopup="dialog" aria-label="Menú" title="Menú"
+            onClick={()=>menu.current?.showModal()}>
+            <svg viewBox="0 0 22 22" height="22" width="22" aria-hidden="true">
+              <path d="M3 5h16M3 11h16M3 17h16" stroke="currentColor" fill="none" strokeWidth="2" strokeLinecap="round"/>
             </svg>
-            <span>SONIDO</span>
           </button>
-          <ConnectionDialog status={connection} onSaved={refreshConnection} />
-          <time>
-            {new Date(now).toLocaleTimeString("es-AR", {
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: false,
-              timeZone: "Etc/GMT+3",
-            })}
-            <small>ART</small>
-          </time>
         </div>
       </header>
-      <nav className="mobile-navigation" aria-label="Paneles de la consola">
-        {[
-          ["natal", "01", "CARTA"],
-          ["chat", "09", novaFor(design).name.toUpperCase()],
-          ["sky", "02", "CIELO"],
-        ].map(([id, number, label]) => (
-          <button
-            key={id}
-            className={view === id ? "selected" : ""}
-            aria-pressed={view === id}
-            onClick={() => {
-              setView(id);
-              tellNova(
-                id === "sky"
-                  ? "El tiempo está en tus manos."
-                  : id === "natal"
-                    ? "Tu mapa de origen. Ahí empezó el viaje."
-                    : "Acá estoy.",
-              );
-            }}
-          >
-            <span>{id==="chat"?<Charm name="pet" size={18}/>:number}</span>
-            {label}
-          </button>
-        ))}
-      </nav>
+      <dialog className="console-dialog pocket-menu" ref={menu} aria-label="Menú de AstroPocket"
+        onClick={event=>{if(event.target===menu.current)menu.current.close();}}>
+        <div className="module-heading"><span>AstroPocket</span>
+          <button type="button" aria-label="Cerrar menú" onClick={()=>menu.current?.close()}>×</button>
+        </div>
+        <div className="pocket-options">
+          {view==="chat" && <section>
+            <h2>Conversación</h2>
+            {messages.length>0 && <>
+              <button onClick={()=>inChat("search")}><Charm name="search"/>Buscar mensajes</button>
+              <button onClick={()=>inChat("stars")}><Charm name="star"/>Marcadas</button>
+              <button onClick={()=>inChat("question")}><Charm name="up"/>Última pregunta</button>
+              <button onClick={()=>leaveMenu(exportLog)}><Charm name="download"/>Exportar chat</button>
+            </>}
+            <button onClick={()=>inChat("drawings")}><Charm name="drawing"/>Guía ilustrada</button>
+            {messages.length>0 ? (
+              <button disabled={busy} onClick={()=>leaveMenu(newChat)}><Charm name="plus"/>Nuevo chat</button>
+            ) : previous.length>0 && (
+              <button onClick={()=>leaveMenu(()=>setMessages(previous))}><Charm name="return"/>Retomar chat</button>
+            )}
+            {solo&&<button onClick={()=>leaveMenu(()=>{setSolo(false);setView("sky");})}><Charm name="planet"/>Ver el cielo</button>}
+          </section>}
+          <section>
+            <h2>Personalizar</h2>
+            <button onClick={()=>leaveMenu(()=>openAppearance("nova"))}><Charm name="pet"/>Elegir Nova</button>
+            <button onClick={()=>leaveMenu(()=>openAppearance("theme"))}><Charm name="flower"/>Temas</button>
+            <button onClick={()=>leaveMenu(()=>openAppearance("reading"))}><Charm name="voice"/>Voz y letra</button>
+            <button onClick={()=>setAppearance({...appearance,light:appearance.light==="dark"?"light":"dark"})}>
+              <Charm name={appearance.light==="dark"?"sun":"rest"}/>{appearance.light==="dark"?"Modo claro":"Modo oscuro"}
+            </button>
+            <button aria-pressed={sound} onClick={()=>setSound(!sound)}>
+              <Charm name="play"/>Sonido {sound?"activo":"apagado"}
+            </button>
+            <ConnectionDialog status={connection} onSaved={refreshConnection}/>
+          </section>
+          <section>
+            <h2><label htmlFor="lens-mode">Lente interpretativa</label></h2>
+            <select id="lens-mode" value={mode} onChange={event=>setMode(event.target.value as TraditionMode)}>
+              {MODES.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}
+            </select>
+            <p>{mode==="HELLENISTIC" ? lens.cusps ? "Signos enteros · regencias tradicionales" : "Sin hora verificada · lectura sin casas ni secta" :
+              MODES.find(option=>option.id===mode)?.description+" · Zodíaco tropical"}</p>
+          </section>
+          <footer>
+            <span>{connection?.configured ? modelInfo(connection.model).name + " · DeepInfra" : "IA sin conectar"}</span>
+            <a href="https://github.com/pat031-prog/astropocket" target="_blank" rel="noreferrer">Código AGPL ↗</a>
+          </footer>
+        </div>
+      </dialog>
       <main className="console-grid">
         <Soulfile
           example={example}
@@ -825,116 +840,28 @@ function AstroConsole() {
           className="console-panel channel-panel"
           aria-label="Canal con Nova"
         >
-          <div className="module-heading channel-heading">
-            <span className="channel-title">
-              {solo ? <><Charm name="planet"/> Sólo {novaFor(design).name}</> : novaFor(design).name.toUpperCase() + " / ORÁCULO"}
-            </span>
-            <div>
-              <button
-                aria-label="Elegir diseño de Nova"
-                title="Colección de Novas"
-                onClick={() => openAppearance("nova")}
-              >
-                <Charm name="pet"/>
+          {!solo && messages.length>0 && (
+            <div className="chat-dock">
+              <button onClick={()=>openAppearance("nova")} title="Elegir compañero">
+                {novaFor(design).name}<Charm name="down" size={15}/>
               </button>
-              <button
-                className="solo-toggle"
-                aria-label={
-                  solo ? "Volver a la consola" : "Abrir modo sólo Nova"
-                }
-                aria-pressed={solo}
-                title={
-                  solo
-                    ? "Volver a la consola · Escape"
-                    : "Sólo Nova · también con doble clic"
-                }
-                onClick={toggleSolo}
-              >
-                <Charm name={solo?"collapse":"expand"}/>
-                <span>{solo ? "CONSOLA" : "SÓLO NOVA"}</span>
-              </button>
-              {!messages.length && previous.length > 0 && (
-                <button
-                  aria-label="Retomar conversación anterior"
-                  onClick={() => {
-                    setMessages(previous);
-                    tellNova("Retomamos donde habíamos dejado.");
-                  }}
-                >
-                  <Charm name="return"/><span className="resume-word">Retomar</span>
-                </button>
-              )}
-              <button
-                aria-label="Exportar conversación"
-                title="Exportar conversación"
-                disabled={!messages.length}
-                onClick={exportLog}
-              >
-                <Charm name="download"/><span className="tool-word"> TXT</span>
-              </button>
-              <button
-                aria-label="Nueva conversación"
-                title="Archivar e iniciar una conversación"
-                disabled={busy || !messages.length}
-                onClick={() => {
-                  try {
-                    localStorage.setItem(
-                      "astropocket.previous-session",
-                      JSON.stringify(messages),
-                    );
-                  } catch {
-                    announce(
-                      "No se pudo archivar. Exportá la conversación antes de empezar otra.",
-                    );
-                    return;
-                  }
-                  setMessages([]);
-                  setPrevious(messages);
-                  tellNova("Un capítulo nuevo. Te escucho.");
-                }}
-              >
-                <Charm name="plus"/><span className="tool-word"> Nueva</span>
+              <button onClick={toggleSolo} title="También con doble clic sobre el personaje">
+                <Charm name="expand" size={17}/>Sólo Nova
               </button>
             </div>
-          </div>
-          <div className="channel-context">
-            <span className="context-date">
-              <Charm name={chosenDate?"planet":"spark"} size={15}/>{" "}
-              {new Date(date).toLocaleDateString("es-AR", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-                timeZone: "Etc/GMT+3",
-              })}
-              <small>{chosenDate ? "EXPLORACIÓN" : "AHORA"}</small>
-            </span>
-            <label>
-              LENTE
-              <select
-                aria-label="Lente interpretativa"
-                value={mode}
-                onChange={(event) => {
-                  setMode(event.target.value as TraditionMode);
-                  tellNova(
-                    "Cambiamos la mirada. El cielo sigue siendo tropical.",
-                  );
-                }}
-              >
-                {MODES.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          {mode !== "MODERN" && (
-            <p className="lens-note">
-              {mode==="HELLENISTIC" ? lens.cusps ? "Signos enteros · regencias tradicionales" : "Sin hora verificada · lectura sin casas ni secta" :
-                MODES.find(option=>option.id===mode)?.description+" · Zodíaco tropical"}
-            </p>
+          )}
+          {chosenDate && (
+            <div className="chosen-sky">
+              <span><Charm name="planet" size={16}/>{new Date(date).toLocaleString("es-AR",{
+                day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Etc/GMT+3",
+              })} ART</span>
+              <button onClick={()=>chooseDate(null)}>Volver a hoy</button>
+            </div>
           )}
           <Conversation
+            shortcuts={shortcuts}
+            active={view==="chat"}
+            onSolo={toggleSolo}
             onMoment={instant=>{chooseDate(instant);setSolo(false);setView("sky");}}
             solo={solo}
             signal={sky?.date===date?planetSignal(novaFor(design),sky.transits):null}
@@ -942,9 +869,6 @@ function AstroConsole() {
             onSaveReading={(id)=>setMessages(current=>current.map(m=>m.id===id?{...m,saved:!m.saved}:m))}
             onRetry={()=>void send(true)}
             onOpenBirth={()=>document.querySelector<HTMLDialogElement>(".birth-dialog")?.showModal()}
-            onOpenStyle={()=>openAppearance("reading")}
-            onOpenSky={()=>{setSolo(false);setView("sky");requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>(".sky-panel .instrument-tabs button.selected")?.focus());}}
-            mode={mode}
             personal={natalProfile ? lens.chart : undefined}
             example={example}
             messages={messages}
@@ -1011,19 +935,11 @@ function AstroConsole() {
           }
         />
       </main>
-      <footer className="console-bottom">
-        <span>AP—09 / PERSONAL ORBIT SYSTEM</span>
-        <span>
-          {connection?.configured ? modelInfo(connection.model).name + " / DEEPINFRA" : "IA SIN CONECTAR"}{" "}
-          · CÁLCULOS LOCALES
-        </span>
-        <a href="https://github.com/pat031-prog/astropocket" target="_blank" rel="noreferrer">CÓDIGO / AGPL ↗</a>
-      </footer>
       {club.notice&&!notice&&!storageError&&<button className="console-toast club-toast" onClick={()=>club.open("alerts")}><Charm name="bell"/>{club.notice} · Ver avisos</button>}
       {(notice || storageError) && (
         <div className="console-toast" role="status">
           {notice ||
-            "El navegador no pudo guardar la sesión. Podés exportarla desde ↓ TXT."}
+            "No se pudo guardar la sesión. Usá Menú → Exportar chat."}
         </div>
       )}
     </div></WorldContext.Provider>
