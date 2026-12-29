@@ -26,6 +26,20 @@ export const ASPECTS: {
   { type: "Opposition", angle: 180, orb: 8, nature: "Hard" },
 ];
 export const normalizeAngle = (angle: number) => ((angle % 360) + 360) % 360;
+
+// Approximation from the geocentric Moon–Sun longitude difference.
+export function illuminatedPercent(angle:number){
+  return Math.round(50*(1-Math.cos(normalizeAngle(angle)*Math.PI/180)));
+}
+export function lunarPhase(degrees:number){
+  const angle=normalizeAngle(degrees);
+  const percent=illuminatedPercent(angle);
+  if(percent===0)return "Luna nueva";
+  if(percent===100)return "Luna llena";
+  if(percent===50)return angle<180?"Cuarto creciente":"Cuarto menguante";
+  if(percent>50)return angle<180?"Gibosa creciente":"Gibosa menguante";
+  return angle<180?"Creciente":"Menguante";
+}
 export const signedAngle = (angle: number) => normalizeAngle(angle + 180) - 180;
 export const angularDistance = (a: number, b: number) =>
   Math.abs(signedAngle(a - b));

@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import {
   BODIES,
   calculateAspects,
+  lunarPhase,
   normalizeAngle,
   signedAngle,
   refineCrossing,
@@ -77,8 +78,6 @@ function position(swe: SwissEph, name: string, date: Date) {
 // Primary phases are roots of the apparent Moon − Sun longitude difference.
 // https://aa.usno.navy.mil/faq/moon_phases
 function lunarCycle(swe:SwissEph, instant:Date, elongation:number):MoonCycle {
-  const phases = ["Luna nueva","Creciente","Cuarto creciente","Gibosa creciente",
-    "Luna llena","Gibosa menguante","Cuarto menguante","Menguante"];
   const upcoming: MoonCycle["upcoming"] = [];
   const separation = (t:number) => {
     const d = new Date(t);
@@ -94,13 +93,13 @@ function lunarCycle(swe:SwissEph, instant:Date, elongation:number):MoonCycle {
       const time = refineCrossing(a,b,t=>signedAngle(separation(t)-angle));
       const d = new Date(time);
       const lon = position(swe,"Moon",d).longitude;
-      upcoming.push({date:d.toISOString(),phase:phases[angle/45],angle,
+      upcoming.push({date:d.toISOString(),phase:lunarPhase(angle),angle,
         sign:SIGNS[Math.floor(lon/30)],signDegree:lon%30});
     }
     previous=next;
     a=b;
   }
-  return {elongation, phase:phases[Math.round(elongation/45)%8], upcoming};
+  return {elongation, phase:lunarPhase(elongation), upcoming};
 }
 
 export async function snapshot(date: string, natal: NatalChart, cusps?: number[] | null) {

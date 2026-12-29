@@ -3,17 +3,16 @@ import {Charm,type Mark} from "./Charm";
 import type {ClubProps} from "./OrbitClub";
 import {perspective,perspectives,type Perspective} from "../services/perspectives";
 import {profiles} from "../services/personality";
+import {lunarLight} from "../services/livingSky";
 
 const marks:Record<Perspective,Mark>={today:"planet",natal:"sun",lord:"eye",moon:"rest"};
 function LensArt({page,angle}:{page:Perspective;angle?:number}){
-  const phase=(angle??0)*Math.PI/180;
-  const edge=Math.abs(Math.cos(phase))*25;
   return <svg viewBox="0 0 140 116" className="lens-art" fill="none" aria-hidden="true">
     <circle cx="70" cy="58" r="48" stroke="currentColor" strokeDasharray="1 5.28" strokeWidth="3"/>
     <circle cx="70" cy="58" r="41" stroke="currentColor" opacity=".48"/>
     {page==="moon" && angle!==undefined?<g>
       <circle cx="70" cy="58" r="25" fill="#28234e" stroke="currentColor"/>
-      <path fill="#fff2b4" d={`M70 33 A25 25 0 0 ${phase<Math.PI?1:0} 70 83 A${edge} 25 0 0 ${(phase<Math.PI)===(Math.cos(phase)<0)?1:0} 70 33`}/>
+      <path fill="#fff2b4" transform="translate(40 28) scale(1.25)" d={lunarLight(angle).path}/>
     </g>:page==="natal"?<g>
       <circle cx="55" cy="53" r="16" fill="#ffd884"/>
       <path d="M86 43A21 21 0 1 0 98 81A26 26 0 0 1 86 43" fill="#eee5ff"/>

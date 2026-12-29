@@ -62,7 +62,9 @@ Las posiciones y las búsquedas manuales funcionan sin IA. La conversación env�
 
 ## Usar la consola
 
-- **Paisajes de Nova**. Cambiá de tema y de iluminación para visitar el Puerto orbital, el Lago Esmeralda, la Sierra del Cobre y Bahía Dalia. Los fondos de la portada y del chat siguen el tema. El taller conserva la ilustración de origen de cada personaje. Cada escenario combina capas de cielo, costa y primer plano, con otro encuadre para pantallas verticales. El modo tranquilo reduce el movimiento y desactiva la profundidad del puntero.
+- **Paisajes de Nova**. Los cuatro mundos siguen la hora del dispositivo. La luz cambia gradualmente de 05 a 08 y de 17 a 20, sin consultar tu ubicación. La consola mantiene el modo claro u oscuro que elegiste. El modo tranquilo reduce las animaciones.
+- **Tocá el paisaje** para ver una reacción de tu compañero. Tocá la Luna para leer su fase, signo y luz aproximada, ver qué tránsito inspira la escena y preparar una pregunta. La luz lunar se estima con la diferencia de longitudes de la Luna y el Sol de Swiss Ephemeris. El dibujo mantiene una orientación fija. Los horarios de las próximas fases se calculan por separado. Aunque el visor esté en otra fecha, el paisaje sigue mostrando el cielo actual.
+- **Efectos del cielo**. Con tu carta se prioriza un tránsito a un punto natal dentro de 3° de orbe, primero el del planeta del compañero y después el más cercano. Con la carta de ejemplo o sin contactos personales cercanos, se usan aspectos entre los planetas del cielo actual. Los trígonos y sextiles inspiran auroras, las cuadraturas y oposiciones dejan estrellas fugaces y las conjunciones dibujan anillos. Son recursos visuales del juego.
 - **Preguntarle a tu compañero**. El acceso junto a la bienvenida muestra la posición de su planeta en la fecha del visor. Al tocarlo se prepara una pregunta editable. Se envía únicamente al pulsar Enviar.
 - Las capas PNG originales de `public/worlds` se regeneran con `node scripts/paint-worlds.mjs` desde la raíz del proyecto. No hace falta instalar un editor gráfico.
 

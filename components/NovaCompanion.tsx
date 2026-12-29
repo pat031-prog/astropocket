@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { novaFor, type NovaDesign } from "./NovaShell";
 import NovaActor from "./NovaActor";
-import { World } from "./World";
+import { World,WorldContext } from "./World";
+import { daylight,skyScene } from "../services/livingSky";
+import { Encounter,encounters,LunarDisc,SkyReport } from "./SkyArt";
 import {Medal} from "./ClubArt";
 import { Charm, type Mark } from "./Charm";
 import type { NovaActivity, NovaMood } from "../services/novaBehavior";
@@ -37,7 +39,32 @@ export default function NovaCompanion(props:Props) {
 function Companion({activity,cue,sound,design="classic",home,compact=false,onHome,onChat,hasDraft,onCollection,form=growth(design),
   liveSky=null,example=false,topic="hello",turn,now=new Date().toISOString(),onSuggest,openMission,missionDone,pin}:Props) {
   const [mood,setMood]=useState<NovaMood>(activity);
-  const [screen,setScreen]=useState<"rest"|"choices"|"care">("rest");
+  const [screen,setScreen]=useState<"rest"|"choices"|"care"|"sky">("rest");
+  const [visit,setVisit]=useState(0);
+  const lunarButton=React.useRef<HTMLButtonElement>(null);
+  const {theme,clock}=React.useContext(WorldContext);
+  const light=clock??daylight(new Date(now));
+  const scene=React.useMemo(()=>skyScene(design,liveSky,example),[design,liveSky,example]);
+  const report=home&&screen==="sky"&&!!scene?.phase;
+  function discover(){
+    sleep(false);
+    showTreat(null);
+    wake(i=>i+1);
+    setVisit(n=>n+1);
+  }
+  function closeSky(){
+    setScreen("rest");
+    setVisit(0);
+    lunarButton.current?.focus({preventScroll:true});
+  }
+  useEffect(()=>{
+    if(!visit)return;
+    const timer=setTimeout(()=>setVisit(0),3900);
+    return ()=>clearTimeout(timer);
+  },[visit]);
+  useEffect(()=>{
+    if(screen==="sky"&&!scene?.phase)setScreen("rest");
+  },[scene?.phase,screen]);
   const [stars,setStars]=useState(0);
   const [wakeCount,wake]=useState(0);
   const [game,play]=useState<number|null>(null);
@@ -84,9 +111,12 @@ function Companion({activity,cue,sound,design="classic",home,compact=false,onHom
   const symbol:Mark=game!==null?"star":mood==="sleeping"?"rest":mood==="speaking"?"voice":
     mood==="happy"?"heart":mood==="star"?"star":treat?"spark":topic==="hello"?signs[design]:feelings[topic];
   const atRest=screen==="rest" && game===null;
+  const watching=home&&(atRest||report)&&!nap&&!treat&&
+    (mood==="curious"||(visit>0&&mood==="idle")||mood==="recovering");
   const choices=screen==="choices";
   const actionLabel=game!==null?"Dejar de jugar con "+nova.name:screen==="care"?"Volver a las opciones de "+nova.name:choices?"Cerrar opciones":"Tocá a "+nova.name;
   function tap() {
+    setVisit(0);
     if(!home){onHome();return;}
     if(game!==null){play(null);setScreen("care");return;}
     setScreen(choices?"rest":"choices");
@@ -97,6 +127,7 @@ function Companion({activity,cue,sound,design="classic",home,compact=false,onHom
   React.useLayoutEffect(()=>{
     if(home!==lastHome.current) {
       lastHome.current=home;
+      setVisit(0);
       setScreen("rest");
       play(null);
       if(home)actorArea.current?.querySelector("button")?.focus({preventScroll:true});
@@ -111,6 +142,7 @@ function Companion({activity,cue,sound,design="classic",home,compact=false,onHom
     const back=(e:KeyboardEvent)=>{
       if(e.key!=="Escape"||document.querySelector("dialog[open]"))return;
       e.preventDefault();
+      if(screen==="sky"){closeSky();return;}
       if(game!==null){play(null);return;}
       setScreen(choices?"rest":"choices");
       actorArea.current?.querySelector("button")?.focus({preventScroll:true});
@@ -119,14 +151,20 @@ function Companion({activity,cue,sound,design="classic",home,compact=false,onHom
     return ()=>document.removeEventListener("keydown",back);
   },[home,screen,game]);
   const announce=game!==null?"Tocá las tres estrellas. "+game+" de 3.":
+    watching?encounters[design]:
     mood==="star"&&!treat?nova.trick:
     screen==="care"&&!treat&&!nap?"¿Qué hacemos juntos?":
     choices&&!treat?(missionDone?"¡Ya hicimos la misión de hoy! ¿Seguimos?":"Encontré una misión para hoy. ¿Venís?"):
     caption;
   return <section className={"habitat variant-"+design} data-scene={home?"home":"talk"}
     data-screen={screen} data-playing={game!==null} aria-label={"Compañero "+nova.name}>
-    <div className="pet-stage" ref={actorArea} data-topic={topic} data-pulse={sky?.kind} data-mood={mood} data-game={game!==null}>
-      <World design={design} mood={mood}/>
+    <div className="pet-stage" ref={actorArea} data-topic={topic} data-pulse={scene?.kind} data-mood={mood}
+      data-watching={watching} data-game={game!==null} data-place={theme} data-period={light.period}
+      onClick={e=>{
+        if(home&&atRest&&e.target===e.currentTarget)discover();
+      }}>
+      <World design={design} mood={mood} scene={scene}/>
+      {watching&&<Encounter key={visit} design={design}/>}
       {pin&&<div className={"pin-light pin-"+pin} aria-hidden="true"><Medal design={pin}/></div>}
       <span className="pet-shadow" aria-hidden="true"/>
       <NovaActor design={design} evolution={form.level} activity={activity} wakeSignal={cue.id+wakeCount} sound={sound} draggable
@@ -139,12 +177,21 @@ function Companion({activity,cue,sound,design="classic",home,compact=false,onHom
           else {setStars(n=>n+1);play(game+1);}
         }}><Charm name="star" size={30}/></button>:
       treat?.action==="feed"?<span key={treat.key} className="treat"><Charm name="feed" size={34}/></span>:
-      (mood!=="idle"||topic!=="hello")&&<span key={(turn||"")+symbol} className={"pet-emote feeling-"+symbol}><Charm name={symbol} size={22}/></span>}
+      !watching&&(mood!=="idle"||topic!=="hello")&&<span key={(turn||"")+symbol} className={"pet-emote feeling-"+symbol}><Charm name={symbol} size={22}/></span>}
+      {scene?.phase&&(home&&game===null?
+        <button type="button" className="sky-moon" ref={lunarButton} aria-expanded={report}
+          aria-label={(report?"Cerrar":"Explorar")+" el cielo de hoy · "+scene.phase.name+" · "+scene.phase.percent+" % de luz"}
+          onClick={()=>{if(report)closeSky();else {discover();setScreen("sky");}}}>
+          <LunarDisc phase={scene.phase}/>
+          <span>{scene.phase.name}</span>
+        </button>:<span className="sky-moon" aria-hidden="true"><LunarDisc phase={scene.phase}/></span>)}
       {home&&game===null&&sky&&<button className="weather-note" onClick={()=>onSuggest(sky.question)}
         title={sky.detail+" · Preparar pregunta"}><Charm name={signs[design]} size={17}/>{sky.position}<Charm name="right" size={14}/></button>}
       {!home&&turn&&<span aria-hidden="true" key={turn} className="letter-flight"><Charm name="send" size={24}/></span>}
     </div>
     <div className="pet-script">
+      {report&&scene?<SkyReport scene={scene} clock={light.clock} period={light.period} close={closeSky}
+        ask={()=>onSuggest(scene.question)}/>:<>
       <button className="pet-signature" onClick={onCollection} aria-label={"Cambiar de compañero. Ahora "+nova.name}>
         <Charm name={signs[design]} size={18}/>{nova.name}<span>{form.name}</span><Charm name="down" size={15}/>
       </button>
@@ -181,6 +228,7 @@ function Companion({activity,cue,sound,design="classic",home,compact=false,onHom
         {missionDone?"Misión cumplida":"Misión de hoy"}
         {form.next&&<span> · {form.remaining===1?"1 misión":form.remaining+" misiones"} para {form.nextName}</span>}
       </button>}
+      </>}
     </div>
   </section>;
 }

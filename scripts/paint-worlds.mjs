@@ -116,11 +116,7 @@ for(const [world,pair] of Object.entries(tones))pair.forEach((values,day)=>{
         px(sx+.926*x+.377*y,sy-.377*x+.926*y,r>60?white:sun,r===52||r===75?1:.58);
       }
     }
-    const planet=frame;
-    frame=atmosphere;
-    oval(131,75,12,12,white);oval(127,77,10,10,mix(mid,trim,.58));oval(123,79,6,6,mid);
-    oval(161,52,3,3,trim);
-    frame=planet;
+    // The live lunar disc is drawn separately from the ringed planet.
   } else if(peak){
     for(let r=0;r<360;r++){
       const a=Math.PI*r/180;

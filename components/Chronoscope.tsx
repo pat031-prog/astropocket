@@ -16,6 +16,7 @@ import {
 } from "../services/astroDisplay";
 import AstroWheel from "./AstroWheel";
 import {Charm} from "./Charm";
+import {lunarLight} from "../services/livingSky";
 import {changeEvent,moonEvent,transitEvent,type Beacon} from "../services/club";
 
 const dateField = (date: string) =>
@@ -490,10 +491,8 @@ function artTime(date:string) {
   return new Date(date).toLocaleString("es-AR",{timeZone:"Etc/GMT+3",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
 }
 function MoonDisc({angle}:{angle:number}) {
-  const edge=Math.cos(angle*Math.PI/180);
-  const side=angle<=180?1:0;
   return <svg className="moon-disc" viewBox="0 0 48 48" aria-hidden="true">
     <circle cx="24" cy="24" r="21" fill="#29223e" stroke="currentColor"/>
-    <path d={`M24 4A20 20 0 0 ${side} 24 44 A${Math.abs(20*edge)} 20 0 0 ${edge<0?side:1-side} 24 4Z`} fill="#ffe69c"/>
+    <path d={lunarLight(angle).path} fill="#ffe69c"/>
   </svg>;
 }

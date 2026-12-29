@@ -6,6 +6,7 @@ import { restoreAppearance, THEMES } from "../services/appearance";
 import NovaShell from "./NovaShell";
 import NovaReceiver from "./NovaReceiver";
 import { OrbitMark, World, WorldContext } from "./World";
+import {daylight} from "../services/livingSky";
 import { recallConnection } from "../services/credentialVault";
 import ModelChoice from "./ModelChoice";
 import { DEFAULT_MODEL, isAIModel, type AIModelId } from "../services/aiModels";
@@ -22,6 +23,15 @@ export default function SessionGate({ children }: { children: React.ReactNode })
   const [remember, setRemember] = useState(true);
   const [notice, setNotice] = useState("");
   const [appearance, setAppearance] = useState(restoreAppearance);
+  const [clock,setClock]=useState(()=>daylight(new Date()));
+  useEffect(()=>{
+    if(connected)return;
+    const update=()=>{if(!document.hidden)setClock(daylight(new Date()));};
+    update();
+    const timer=setInterval(update,60000);
+    document.addEventListener("visibilitychange",update);
+    return ()=>{clearInterval(timer);document.removeEventListener("visibilitychange",update);};
+  },[connected]);
   useEffect(() => {
     let mounted=true;
     void (async()=>{
@@ -50,7 +60,7 @@ export default function SessionGate({ children }: { children: React.ReactNode })
   }
   if (connected) return <>{children}{notice&&<div className="console-toast" role="status">{notice}</div>}</>;
   if (loading) return <div className="astropocket gate-loading" data-light={appearance.light} data-theme={appearance.theme}><span className="nova-robot"><NovaShell /></span><p>Retomando la señal…</p></div>;
-  return <WorldContext.Provider value={appearance}><div className="astropocket session-gate" data-theme={appearance.theme} data-light={appearance.light} data-calm={appearance.calm}>
+  return <WorldContext.Provider value={{...appearance,clock}}><div className="astropocket session-gate" data-theme={appearance.theme} data-light={appearance.light} data-calm={appearance.calm}>
     <World backdrop/>
     <header className="gate-brand"><span><OrbitMark/></span> ASTROPOCKET <small>DEMO / AP—09</small>
       <select aria-label="Tema de la consola" value={appearance.theme} onChange={event=>{

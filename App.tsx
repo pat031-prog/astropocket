@@ -62,6 +62,8 @@ import {validMilestones} from "./services/skyFocus";
 import "./styles/evolution.css";
 import "./styles/handheld.css";
 import "./styles/habitat.css";
+import "./styles/livingSky.css";
+import {daylight} from "./services/livingSky";
 import { Charm } from "./components/Charm";
 import { OrbitMark, World, WorldContext } from "./components/World";
 import { planetSignal } from "./services/novaBehavior";
@@ -305,7 +307,9 @@ function AstroConsole() {
       .catch(()=>{if(!controller.signal.aborted)setLiveSky(null);});
     return ()=>controller.abort();
   },[needsLiveSky,lens,now]);
-  const todaySky=chosenDate?liveSky:sky;
+  const snapshotNow=chosenDate?liveSky:sky;
+  const todaySky=snapshotNow&&Math.abs(Date.parse(snapshotNow.date)-Date.parse(now))<=65000?snapshotNow:null;
+  const world=useMemo(()=>({...appearance,clock:daylight(new Date(now))}),[appearance,now]);
   const topic=topicForTurn(messages,design);
   const [skyError, setSkyError] = useState("");
   useEffect(() => {
@@ -660,7 +664,7 @@ function AstroConsole() {
         ? "listening"
         : cue.mood || "idle";
   return (
-    <WorldContext.Provider value={appearance}><div
+    <WorldContext.Provider value={world}><div
       className={`astropocket view-${view} ${messages.length ? "has-messages" : ""} ${view==="home"||view==="chat" ? "companion-mode" : ""}`}
       data-theme={appearance.theme}
       data-light={appearance.light}
@@ -675,7 +679,7 @@ function AstroConsole() {
           messages={messages} mode={mode} onSolo={id=>{club.close();setDesign(id);goHome();}}
           profile={natalProfile}
           onMap={map=>{club.close();setView(map);}}
-          state={club} now={now} sky={todaySky&&Math.abs(Date.parse(todaySky.date)-Date.parse(now))<=65000?todaySky:null}
+          state={club} now={now} sky={todaySky}
           chart={lens.chart} design={design} example={example} forecast={forecast} sound={sound} calm={appearance.calm}
           onAsk={(question,instant,guide)=>{
             club.close();
@@ -872,7 +876,7 @@ function AstroConsole() {
                 sound={sound}
                 design={design}
                 compact={messages.length > 0}
-                liveSky={todaySky&&Math.abs(Date.parse(todaySky.date)-Date.parse(now))<=65000?todaySky:null}
+                liveSky={todaySky}
                 example={example}
                 topic={topic}
                 turn={messages.at(-1)?.id}

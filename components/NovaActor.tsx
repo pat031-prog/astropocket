@@ -120,7 +120,7 @@ export default function NovaActor({
     setRest("idle");
     if (activity !== "idle" || dragging || gesture || privateMode) return;
     const peek = setTimeout(() => setRest("curious"), 8500);
-    const settle = setTimeout(() => setRest("idle"), 10400);
+    const settle = setTimeout(() => setRest("idle"), draggable?12400:10400);
     const sleep = draggable ? setTimeout(() => setRest("sleeping"), 35000) : undefined;
     return () => { clearTimeout(peek); clearTimeout(settle); clearTimeout(sleep); };
   }, [wakeSignal, activity, gesture, dragging, draggable, privateMode]);

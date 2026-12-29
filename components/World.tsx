@@ -4,7 +4,10 @@ import type { AppTheme, LightMode } from "../services/appearance";
 import type { NovaMood } from "../services/novaBehavior";
 import type { NovaDesign } from "./NovaShell";
 
-export const WorldContext = createContext<{theme:AppTheme; light:LightMode}>({theme:"nebula",light:"dark"});
+import {daylight,type SkyScene} from "../services/livingSky";
+import {SkyWeather} from "./SkyArt";
+
+export const WorldContext = createContext<{theme:AppTheme; light:LightMode;clock?:ReturnType<typeof daylight>}>({theme:"nebula",light:"dark"});
 
 export function OrbitMark(){
   return <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -46,24 +49,39 @@ function PassingVisitor({world}:{world:AppTheme}){
   </span>;
 }
 
-// All motion lives on composited layers. The three images also work with motion disabled.
-export const World = memo(function World({preview,design="classic",mood="idle",backdrop=false,compact=false}:{
-  preview?:AppTheme;design?:NovaDesign;mood?:NovaMood;backdrop?:boolean;compact?:boolean;
+// Fade only while the sun is rising or setting. In daylight or at night
+// just one set of original landscape images needs to be loaded.
+export const World = memo(function World({preview,design="classic",mood="idle",backdrop=false,compact=false,scene}:{
+  preview?:AppTheme;design?:NovaDesign;mood?:NovaMood;backdrop?:boolean;compact?:boolean;scene?:SkyScene|null;
 }) {
-  const {theme,light}=useContext(WorldContext);
+  const {theme,light,clock}=useContext(WorldContext);
   const world=preview||theme;
-  const prefix="/worlds/"+world+"-"+light;
   const active=!preview&&!backdrop&&!compact;
+  const day=clock?.day??(light==="light"?1:0);
+  const base=day===1?"light":"dark";
+  const layer=(part:string,solar=false)=>{
+    const image=(version:LightMode,opacity:number)=><img key={version+"-"+part}
+      src={"/worlds/"+world+"-"+version+"-"+part+".png"} alt="" draggable={false}
+      className={"world-"+part} style={{opacity}}/>;
+    if(solar&&world!=="nebula"&&clock)return day>0?image("light",day):null;
+    return <>{image(base,1)}{day>0&&day<1&&image("light",day)}</>;
+  };
+  const tint=clock?.evening?"#fc694c":"#ffada1";
   return <span className={"world"+(preview?" world-preview":backdrop?" world-back":compact?" world-compact":" world-live")}
-    aria-hidden="true" data-response={mood} data-world={world}>
-    <span className="world-layers" key={prefix}>
-      <img draggable={false} alt="" className="world-sky" src={prefix+"-sky.png"}/>
-      <img draggable={false} alt="" className="world-planet" src={prefix+"-planet.png"}/>
+    aria-hidden="true" data-response={mood} data-world={world} data-period={clock?.period}
+    style={{"--gold-hour":clock?.warm,"--sun-color":tint,"--sun-lift":clock?((1-clock.arc)*14)+"%":"0%",
+      "--night-depth":1-day,"--sky-hue":scene?.color,"--sky-power":scene?.energy} as React.CSSProperties}>
+    <span className="world-layers" key={world}>
+      {layer("sky")}
+      {clock&&<span className="sky-light"/>}
+      {layer("planet",true)}
+      {active&&scene&&<SkyWeather scene={scene}/>}
       {active&&<span className="world-meteor"/>}
-      <img draggable={false} alt="" className="world-shore" src={prefix+"-shore.png"}/>
+      {layer("shore")}
       {active&&<><PassingVisitor world={world}/><span className="world-water"/>
         <span className="world-dock"><i/></span></>}
-      <img draggable={false} alt="" className="world-front" src={prefix+"-front.png"}/>
+      {layer("front")}
+      {clock&&<span className="horizon-haze"/>}
     </span>
     {active&&<>
       <span className="world-dust">{motes.map((style,i)=><i key={i} style={style}>{i%3? <span className="seed-light"/>:<Charm name={i%2?skyTokens[world]:skyMarks[design]} size={12}/>}</i>)}</span>

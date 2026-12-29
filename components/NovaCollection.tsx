@@ -96,6 +96,7 @@ export default function NovaCollection({ current, onChoose, dialog, appearance, 
                 onClick={()=>onAppearance({...appearance,light})}><Charm name={light==="light"?"sun":"rest"} size={17}/> {light==="light"?"Claro":"Oscuro"}</button>)}
             </div>
           </div>
+          <p className="lighting-info">La luz del paisaje sigue la hora del dispositivo. Claro y oscuro cambian la consola.</p>
           <div className="theme-options" role="radiogroup" aria-label="Tema de la consola">
             {THEMES.map(theme => <label key={theme.id} className={`theme-card preview-${theme.id}`} data-selected={appearance.theme === theme.id}>
               <input type="radio" name="console-theme" aria-label={theme.name} checked={appearance.theme === theme.id} onChange={() => onAppearance({ ...appearance, theme: theme.id })} />
