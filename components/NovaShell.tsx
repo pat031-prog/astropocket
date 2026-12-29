@@ -126,6 +126,7 @@ export default function NovaShell({
           <defs>
             <linearGradient id={`${id}-shell`} x1="20" y1="15" x2="130" y2="150" gradientUnits="userSpaceOnUse">
               <stop stopColor={design === "mimo" ? "#efb9db" : design === "pocket" ? "#fff1a1" : design === "orbit" ? "#fff2cd" : design === "luma" ? "#fff2ef" : "#c8f9c5"} />
+              <stop offset=".53" stopColor={design === "mimo" ? "#efaaca" : design === "pocket" ? "#ffda6e" : design === "orbit" ? "#f6ce8f" : design === "luma" ? "#ffaccb" : "#87c9bf"} />
               <stop offset="1" stopColor={design === "mimo" ? "#a89bd5" : design === "pocket" ? "#e4a745" : design === "orbit" ? "#b68b69" : design === "luma" ? "#ec88bb" : "#6799bc"} />
             </linearGradient>
             <radialGradient id={`${id}-eye`}>
@@ -136,6 +137,7 @@ export default function NovaShell({
             <ellipse cx="80" cy="145" rx="42" ry="6" fill="#3a2d5130" />
             <path d="M73 20C66 9 72 2 80 4c9 2 10 12 4 17" stroke="#e5c89f" strokeWidth="5" />
             <path d="M80 16c-29 0-57 39-57 76 0 36 23 51 57 51s57-15 57-51c0-37-28-76-57-76Z" fill={`url(#${id}-shell)`} stroke="#59406c" strokeWidth="3" />
+            <path d="M25 89c2 54 92 61 109 8-2 57-110 65-109-8Z" fill="#734675" opacity=".28"/>
             <path d="M43 43c-9 10-14 24-15 37" stroke="#fff3f3" strokeOpacity=".6" strokeWidth="4" strokeLinecap="round" />
             <path d="m44 37 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#fff4ab" stroke="#9c7296" strokeWidth="1" />
             <path d="m119 96 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#d8fff2" />
@@ -172,6 +174,12 @@ export default function NovaShell({
               </g>
             </g>)}
             <path d="M29 78C29 52 48 39 72 39l-4-11 15 9 10-6-2 10c23 4 36 18 36 38l8 5-9 4c-3 16-23 24-48 24S31 103 28 89l-9-6Z" fill={shell} />
+            <g stroke="none">
+              <path d="M34 90q38 31 89 1c-7 26-80 28-89-1" fill="#c27749" opacity=".37"/>
+              <path d="M39 56q6-11 23-13-12 3-23 13" fill="#fff5b8"/>
+              <path d="M41 134q10 6 25 2c-2 9-26 9-25-2m43 3q17 4 25-4c1 12-21 12-25 4" fill="#d18a47"/>
+              <circle cx="97" cy="49" r="2" fill="#fff8c5"/><circle cx="102" cy="52" r="1.3" fill="#fff8c5"/>
+            </g>
             <path d="M39 88q11-16 27-1l12-4 11 4q17-14 28 1c-10 26-68 25-78 0" fill="#fff2c7" stroke="none"/>
             <path d="m80 45-9 13h7l-2 9 11-13h-8Z" fill="#fff9d3" stroke="none" />
             {[0,1].map(i => <g key={i} transform={mirror(i)}>
@@ -201,6 +209,7 @@ export default function NovaShell({
             <ellipse cx="80" cy="33" rx="26" ry="8" stroke="#f8dda4" strokeWidth="2.5" className="seraph-halo" />
             <g className="seraph-wheel wheel-a" stroke="#e6c083" strokeWidth="3"><ellipse cx="80" cy="84" rx="55" ry="23" transform="rotate(-32 80 84)" /><ellipse cx="80" cy="84" rx="52" ry="20" transform="rotate(36 80 84)" /></g>
             <circle cx="80" cy="84" r="31" fill={shell} stroke="#a87d5c" strokeWidth="2" />
+            <path d="M51 84q7 29 40 23a30 30 0 0 1-40-23" fill="#9f6246" opacity=".5"/>
             <circle cx="80" cy="84" r="26" stroke="#fff1c7" strokeDasharray="1 4" strokeWidth="4" />
             <g className="pet-blink">
               <path d="M53 84s12-17 27-17 27 17 27 17-12 17-27 17-27-17-27-17Z" fill="#fff9e4" stroke="#ad8a62" strokeWidth="2" />
@@ -216,6 +225,7 @@ export default function NovaShell({
             <g className="anomaly-satellites" stroke="#cc9bf5" strokeWidth="1.5"><ellipse cx="80" cy="83" rx="68" ry="22" transform="rotate(-22 80 83)" /><circle cx="20" cy="105" r="7" fill="#edb5d5" /><circle cx="144" cy="66" r="5" fill="#aee2fa" /><path d="m129 24 4 8 8 4-8 4-4 8-4-8-8-4 8-4Z" fill="#ded0fe" /></g>
             <g className="anomaly-tendrils" stroke={shell} strokeWidth="7" strokeLinecap="round"><path d="M55 105c-13 26 18 22 5 39" /><path d="M75 107c-5 23 16 23 5 42" /><path d="M97 104c21 14-6 25 12 35" /></g>
             <path d="M31 94c0-43 21-71 50-71 32 0 51 35 51 71 0 11-11 8-18 6-5 20-17 12-22 6-13 15-21 5-27 0-19 13-23-7-34-12Z" fill={shell} fillOpacity=".92" stroke="#b8e7c7" strokeWidth="2" />
+            <path d="M35 75c4-23 25-45 48-48 21 1 40 19 43 41-11-21-26-25-43-26-21 0-37 11-48 33" fill="#eefca3" opacity=".21"/>
             <path d="M43 61c6-16 16-25 27-28" stroke="#e1ffdf" strokeWidth="3" strokeLinecap="round" />
             <g className="pet-blink">
               <path d="M47 75s13-21 32-21 34 21 34 21-15 23-34 23-32-23-32-23Z" fill="#eee6fc" stroke="#637da8" strokeWidth="2" />
@@ -243,6 +253,7 @@ export default function NovaShell({
               </g>
             </g>)}
             <path d="M27 79Q27 30 80 30t53 49c0 23-25 32-53 32S27 102 27 79Z" fill={shell} />
+            <path d="M29 80q10 29 58 23 27-1 43-16c-12 31-94 29-101-7" fill="#bd547e" opacity=".31" stroke="none"/>
             <path d="M83 38a10 10 0 1 0 7 14q-13 1-7-14Z" fill="#fff4ae" stroke="#c68591" strokeWidth="1.5" />
             <path d="M43 60q4-9 16-13" stroke="white" strokeWidth="4" />
             <ellipse cx="47" cy="87" rx="9" ry="4" fill="#f586aa" stroke="none" />

@@ -54,132 +54,128 @@ function save(id) {
     chunk("IDAT",deflateSync(bytes,{level:9})),chunk("IEND",Buffer.alloc(0))
   ]));
 }
-// Zenith, sky, haze, horizon, shine, far, cliffs, hills, shade, black, trim, accent, flowers, sun.
+// Midtones carry the atmosphere. Reserve the lightest three values for glints and windows.
 const tones={
   nebula:[
-    "100e3b 3431a0 a16ee9 ff95b4 fff6db 8053ba 40328f 242165 161344 090e2a 63ecff ef72ec ffaf71 ffd498",
-    "4554b0 859af1 e5bcff ffe2d6 fffce1 ab82c2 6d5ca7 464680 353469 181c45 83ffff ff96cf ffbb68 fff3ac"],
+    "101433 32316b 955b94 f3a38d fff0cf 774f85 4e416e 302d5c 201e41 11132e 6bcbd2 e77c89 fbb465 ffc78e",
+    "485694 859bd5 e9c4d8 ffdec0 fff8dd b484a3 78729d 535785 353c69 222346 7bd7dc ef8d89 f6b669 ffd292"],
   garden:[
-    "071d34 135067 38988a c4d776 fffab2 407e73 216662 17474c 113136 081d29 6dc89c b2ef69 ffd468 fbf7ad",
-    "1689aa 69d4c8 f0ecad fff3c4 fffbd6 7abb99 489785 25756a 194e47 12353c 7cce74 c9e950 ff8d6c fff397"],
+    "071a2a 164351 438580 bbd992 fff7c5 30706c 295e5d 184747 123135 071f2b 72bb91 cae08a f3b861 fce49f",
+    "428ca5 95d3c8 dce7ae fce5a6 fffae0 8ab79d 518e80 336e67 1d4d4c 133039 8cbc73 d1de82 fb8569 fff2bb"],
   observatory:[
-    "04182a 09405a 77788b e89562 fff1c5 846076 4c465b 233442 142232 090f20 53bbb6 c06e44 ffb157 ffd8a2",
-    "527f96 8bbfc4 ffcc90 ffedb9 fff9de d6946a 9a5260 644158 353451 14213e 5ac7ba d77d40 ffc879 fff0a8"],
+    "0e1931 224158 8c7582 f1a16c fff0d1 936676 64465b 393449 252535 11192e 74a59d c26346 f3955a ffdca0",
+    "466c90 8cb8c6 f2be98 fff0be fff7db d99071 a55951 66455b 363550 222038 6db6b8 d96949 f2ad55 ffe88e"],
   bloom:[
-    "222055 7347aa e973ab ffb378 fff3bc b65b99 774a89 404378 203660 15173b 55d6b5 ffa7bf ffd368 ffdc95",
-    "349be9 79cffa ffbeba ffe3ad fffff0 e7899d b67191 5171a1 2a515e 18344c 5bc494 ff80ad ffda51 fff180"]
+    "272048 68477b c97591 ffa77b fff6de 92547e 69446c 433865 2b2852 151e3c 62c1ba ea809f ffbc64 ffdc92",
+    "428cc2 95d7ed ffc9b2 fff2c5 fffff2 e79a98 b27289 655e86 35546d 183654 5ebdbe ff7e9b ffb94c fff5b4"]
 };
+const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const stepTone=(x,y,f,n)=>Math.floor(clamp(f)*n+(bayer[(x&3)+(y&3)*4]+.5)/16)/n;
 for(const [world,pair] of Object.entries(tones))pair.forEach((values,day)=>{
   const [top,mid,low,base,white,far,stone,hill,deep,ink,trim,accent,petal,sun]=color(values);
   const id=world+"-"+(day?"light":"dark");
   const city=world==="nebula",forest=world==="garden",peak=world==="observatory",club=world==="bloom";
-  const sx=city?397:forest?153:peak?379:151, sy=city?77:forest?79:peak?91:93;
+  const sx=city?395:forest?151:peak?377:151, sy=city?75:forest?83:peak?91:92;
   reset(9023);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-    const t=y/Y;
-    const sky=t<.44?mix(top,mid,t/.44):t<.83?mix(mid,low,(t-.44)/.39):mix(low,base,(t-.83)/.17);
+  for(let y=0;y<Y;y++)for(let x=0;x<W;x++){
+    const t=(y+8*Math.sin(x/90)+4*Math.sin(x/57))/Y;
+    const sky=t<.48?mix(top,mid,stepTone(x,y,t/.48,34)):t<.87?mix(mid,low,stepTone(x,y,(t-.48)/.39,36)):mix(low,base,stepTone(x,y,(t-.87)/.13,18));
     px(x,y,sky);
   }
-  glow(sx,sy,130,sun,day?.5:.28);
+  // Keep the halo registered with the disc even when the landscape crops to portrait.
+  glow(sx,sy,153,sun,day?.21:.1);
   if(!day||city){
-    for(let k=0;k<2200;k++){
-      const x=int(0,W),y=Math.round(150-x*.34+int(-60,60)*rand());
-      px(x,y,k%4?white:trim,rand()*.23);
+    // A broken band of dust, aligned with the planes of the capital's rings.
+    for(let k=0;k<1220;k++){
+      const x=int(0,W),y=Math.round(133-x*.275+int(-43,43)*rand());
+      px(x,y,k%4?white:trim,rand()*(day?.14:.28));
     }
-    for(let i=0;i<416;i++){
+    for(let i=0;i<(day?47:190);i++){
       const x=int(0,W-1),y=int(0,Y-32);
-      px(x,y,i%3?white:trim,.28+.72*rand());
-      if(i%37===0)star(x,y,int(1,2),white);
+      px(x,y,i%3?white:trim,.18+.65*rand());
+      if(i%43===0){glow(x,y,6,white,.31);star(x,y,1,white);}
     }
   }
-  const R=city?39:peak?27:forest?20:31;
-  glow(sx,sy,R+16,white,.9);
-  // Keep the planets on a square sprite so the horizon can stretch independently.
+  const R=city?45:peak?23:forest?19:27;
   const atmosphere=frame;
   frame=Buffer.alloc(W*H*4);
-  oval(sx,sy,R,R,white);
-  for(let y=-R+1;y<R;y++)for(let x=-R+1;x<R;x++){
-    const d=(x*x+y*y)/(R-1)**2;if(d>=1)continue;
-    const v=y+.25*x+Math.cos(x*.08)*1.7;
-    let c=city?mix(sun,accent,Math.round(4*(.38+.23*Math.sin(v*.33)+.13*Math.sin(v*1.12)))/4):mix(white,sun,.35+y/R*.45);
-    if(!day&&!club&&!city)c=mix(white,trim,.09+Math.sin(v)*.02);
-    if(city)c=mix(c,stone,clamp((.63*x+.72*y)/R+.03)*.74);
-    if(!city&&!day&&!club&&((x+R*.5)**2+(y-R*.1)**2<4**2||(x-R*.25)**2+(y+R*.35)**2<6**2))c=mix(c,far,.19);
+  // Orthographic sphere. Bands follow latitude and the rings cast a thin shadow.
+  for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){
+    const d=(x*x+y*y)/R**2;if(d>1)continue;
+    const z=Math.sqrt(1-d),u=(x*.944-y*.33)/R,v=(x*.33+y*.944)/R;
+    const lat=v*.978-z*.208;
+    const swirl=Math.sin(14*u+Math.cos(lat*16))*.36+Math.sin(21*lat+5*u)*.61;
+    const band=Math.sin(lat*31+swirl)*.16+Math.sin(lat*63+swirl)*.12+Math.sin(lat*8)*.22;
+    const lit=clamp(.51*z-.63*x/R-.55*y/R+.16);
+    let c=city?mix(accent,sun,stepTone(x,y,.49+band,7)):mix(sun,white,1-(y/R+1)*.34);
+    if(city){
+      c=mix(mix(mid,far,.48),c,stepTone(x,y,lit,9));
+      if(v>.17&&v<.23&&u>.04)c=mix(c,hill,.33);
+      if(d>.939)c=mix(c,white,lit*.76+.1);
+    }
     px(sx+x,sy+y,c);
   }
   if(city){
-    for(let r=50;r<83;r++){
-      if([60,62,69,70,71,76,77,78,79,80,81].includes(r))continue;
-      for(let a=0;a<6.29;a+=.007){
-        const x=r*Math.cos(a),y=r*.18*Math.sin(a);
-        if(x*x+y*y<R*R&&y<0)continue;
-        px(sx+.926*x+.377*y,sy-.377*x+.926*y,r>60?white:sun,r===52||r===75?1:.58);
-      }
-    }
-    // The live lunar disc is drawn separately from the ringed planet.
-  } else if(peak){
-    for(let r=0;r<360;r++){
-      const a=Math.PI*r/180;
-      for(const d of [35,47,49])if(r%5===0||d!==35)px(sx+d*Math.cos(a),sy+d*Math.sin(a),sun,.42);
-      if(r%30===0)star(sx+47*Math.cos(a),sy+47*Math.sin(a),1,white);
+    for(let y=-45;y<=45;y++)for(let x=-91;x<=91;x++){
+      const u=.944*x-.33*y,v=.33*x+.944*y;
+      const r=Math.hypot(u,v/.211);
+      if(r<53||r>87||(r>66&&r<70)||(r>77&&r<81))continue;
+      if(x*x+y*y<=R*R&&v<0)continue;
+      const shade=clamp(.48+.32*Math.sin(r*2.6)-u/188);
+      px(sx+x,sy+y,mix(mix(far,accent,.54),white,shade),.78);
+      const i=((sx+x)+(sy+y)*W)*4;
+      if(x*x+y*y>R*R)frame[i+3]=r>81?95:205;
     }
   }
   save(id+"-planet");
   frame=atmosphere;
-  function cloud(x,y,w,h){
-    const cloud=day?white:mix(mid,low,.82),shade=day?mix(low,stone,.25):mix(top,mid,.78);
-    const lumps=Array.from({length:16},()=>[int(-w,w),int(3,Math.round(w*.45)),int(2,h)]);
-    for(let i=-w;i<w;i++){
-      const depth=Math.floor(lumps.reduce((max,[u,r,z])=>Math.max(max,z*Math.sqrt(clamp(1-((i-u)/r)**2))),0)*(1-(i/w)**2));
-      if(depth<2)continue;
-      for(let k=0;k<depth;k++){
-        const glow=depth-k<=2||k===0?.94:k>depth*.62?.69:k>depth*.33?.36:.15;
-        px(x+i,y-k,mix(shade,cloud,glow),city?.4:.8);
+  // Bright edges break up into short horizontal brush strokes in the lee.
+  function bank(cx,baseY,width,height,depth){
+    const formations=Array.from({length:22},()=>[int(-width,width),int(6,Math.floor(width*.47)),rand()*.67+.33]);
+    const wash=day?mix(white,low,.21):mix(mid,low,.65);
+    const dark=mix(mid,stone,day?.17:.43);
+    for(let i=-width;i<width;i++){
+      const envelope=1-(i/width)**2;
+      const h=formations.reduce((m,[u,w,l])=>Math.max(m,l*Math.sqrt(clamp(1-((i-u)/w)**2))),0);
+      const x=cx+i,b=baseY+Math.round(i*.014+1.1*Math.sin(x*.07));
+      const count=Math.floor(h*envelope*height+Math.sin(x*.33)*.95+rand());
+      for(let j=0;j<count;j++){
+        const f=j/count;
+        const lobe=.46+.19*Math.sin(x*.075)+.1*Math.cos(x*.31);
+        const edge=count-j;
+        let col=f<lobe?mix(dark,wash,.25):f<.76?mix(dark,wash,.48):wash;
+        if(j===0)col=mix(wash,base,.38);
+        if(edge<3)col=mix(wash,day?white:petal,edge===1?.63:.26);
+        px(x,b-j,col,depth*(.55+f*.43));
       }
     }
-    for(let k=0;k<9;k++)box(x+int(-w,w),y+int(1,6),int(3,24),1,cloud,.5);
+    for(let j=0;j<16;j++)box(cx+int(-width,width),baseY+int(0,9),int(3,39),1,wash,rand()*.52);
   }
-  cloud(53,97,88,28);cloud(497,123,111,33);cloud(209,139,80,22);cloud(75,147,98,28);
-  if(!city){cloud(399,147,104,23);cloud(299,58,60,11);}
-  for(let i=0;i<85;i++)box(int(0,W),int(121,Y),int(4,54),1,i%2?sun:low,.32);
-  // Night lights and high cirrus. Keep the middle quiet behind the companion's face.
-  if(!day){
-    for(let x=0;x<W;x++){
-      const wave=24+13*Math.cos(x*.017)+8*Math.sin(x*.042)+6*Math.sin(x*.06);
-      const light=forest?trim:city?accent:peak?trim:petal;
-      const reach=8+Math.floor(14*(1+Math.sin(x*.11))*.5);
-      const strength=(.5+.2*Math.sin(x*.12)+.19*Math.sin(x*.032))*(forest?.62:.29);
-      for(let j=-reach;j<10;j++) {
-        const f=(j<0?1+j/reach:1-j/10);
-        px(x,wave+j,mix(light,white,f*.32),strength*f*f);
-      }
-    }
-    for(const pts of [[[32,59],[55,47],[85,53],[99,37],[126,30]],[[334,35],[360,16],[379,26],[421,22],[435,41]]]){
-      for(let i=1;i<pts.length;i++)line(...pts[i-1],...pts[i],white,.18);
-      for(const [i,[x,y]] of pts.entries()){
-        glow(x,y,7,trim,.32);
-        if(i===1||i===3)star(x,y,1,white);else px(x,y,white);
-      }
-    }
+  if(city){
+    bank(29,96,80,30,.65);bank(485,114,112,30,.7);
+    bank(130,142,92,26,.58);bank(330,137,100,17,.42);
+  }else if(forest){
+    bank(51,116,122,34,.72);bank(457,109,91,48,.75);bank(211,139,96,16,.42);
+  }else if(peak){
+    bank(104,85,118,23,.65);bank(417,120,120,17,.69);bank(510,91,66,12,.62);
   }else{
-    for(const [x,y,w] of [[88,61,47],[375,41,52],[420,60,23],[302,92,41]]){
-      for(let j=0;j<8;j++)line(x-w+j*5,y-j,x+w-j*3,y-j-9,white,.05+j*.021);
-    }
+    bank(45,85,100,42,.9);bank(433,108,114,53,.96);bank(324,131,130,29,.76);bank(149,127,108,15,.67);
   }
-  for(const [x,y,k] of [[195,91,1],[206,85,2],[222,89,1],[336,67,1],[342,61,1]]) {
-    if(city)break;
-    line(x-k*2,y-k,x,y,deep,.8);line(x,y,x+k*2,y-k,deep,.8);
-  }
-  // Mirrored light on water, then wind ripples in three scales.
+  // Echo the actual painted sky and fragment the reflections into short strokes.
   for(let y=Y;y<H;y++){
     const t=(y-Y)/(H-Y);
+    const offset=Math.sin(y*.4)*3+Math.sin(y*.17)*7;
     for(let x=0;x<W;x++){
-      const light=clamp(1-Math.abs(x-sx)/(40+rand()*55));
-      px(x,y,mix(mix(mix(low,trim,.48),hill,t**.55),sun,light**2*(.94-t*.4)));
+      const dist=Math.abs(x-sx+offset);
+      const light=clamp(1-dist/(26+36*t+Math.sin(y*3.1)*11));
+      const sample=4*(x+W*(Y-1-Math.floor(t*118)));
+      const reflected=[frame[sample],frame[sample+1],frame[sample+2]];
+      const sea=mix(mix(low,trim,.31),hill,stepTone(x,y,t**.58,18));
+      px(x,y,mix(mix(sea,reflected,.31),sun,light**2*(day?.85:.32)));
     }
-    for(let i=0;i<54;i++){
-      const x=int(0,W),sunlit=Math.abs(x-sx)<int(4,49);
-      box(x,y,int(1,Math.round(5+12*t)),1,sunlit?white:i%2?trim:hill,rand()*(sunlit?.94:.55));
+    for(let i=0;i<18;i++){
+      const x=int(0,W),sunlit=Math.abs(x-sx)<int(2,32);
+      box(x,y,int(1,Math.round(5+16*t)),1,sunlit?white:i%2?trim:hill,rand()*(sunlit?.73:.28));
     }
   }
   save(id+"-sky");
@@ -338,6 +334,37 @@ for(const [world,pair] of Object.entries(tones))pair.forEach((values,day)=>{
     oval(x,y,5,5,accent);star(x,y,2,white);
     for(let j=0;j<38;j++)box(x+int(-26,24),Y+int(1,25),int(1,7),1,j%2?accent:sun);
   }
+  // Haze separates distant silhouettes from the sharper foreground. Geometry
+  // stays registered in both palettes, even when the light changes mid-session.
+  for(let x=0;x<W;x++){
+    for(let y=0;y<Y;y++){
+      const i=4*(x+y*W);
+      if(!frame[i+3])continue;
+      const f=clamp(1-Math.abs(x-272)/143);
+      const tint=day?mix(low,white,.2):mix(mid,low,.45);
+      px(x,y,tint,.085+f*.32+clamp((y-164)/16)*.11);
+    }
+  }
+  const shore=frame;
+  frame=Buffer.from(shore);
+  for(let y=1;y<56;y++){
+    const j=Y+y,depth=y/56;
+    for(let x=0;x<W;){
+      const run=int(1,Math.floor(3+18*depth));
+      const source=Math.max(0,Math.min(W-1,x+int(-3,3)+Math.round(Math.sin(y*.89)*depth*17)));
+      const i=(source+(Y-1-Math.floor(y*1.38))*W)*4;
+      if(shore[i+3]&&rand()>.15+depth*.38){
+        const c=mix([shore[i],shore[i+1],shore[i+2]],stone,.28);
+        const alpha=(1-depth)**1.46*(day?123:167)*(.57+rand()*.43);
+        for(let k=x;k<Math.min(W,x+run);k++){
+          if(shore[(k+j*W)*4+3])continue;
+          px(k,j,c);
+          frame[(k+j*W)*4+3]=alpha;
+        }
+      }
+      x+=run;
+    }
+  }
   save(id+"-shore");
   reset(92);
   function flower(x,y,r,petals){
@@ -350,15 +377,19 @@ for(const [world,pair] of Object.entries(tones))pair.forEach((values,day)=>{
       box(u-4,y-j,9,1,ink);box(u-3,y-j,3,1,j%6===0?hill:stone);
     }
     const cx=x+dir*36,cy=y-h;
-    for(let i=0;i<10;i++){
-      const w=int(23,66),s=i%2?1:-1,drop=int(4,60),l=int(20,53);
+    // Pairs of angled leaflets on an arched rib, with small gaps at the tips.
+    for(const s of [-1,1])for(let i=0;i<5;i++){
+      const w=[47,57,41,32,18][i]+int(-3,3), drop=[-18,10,23,46,55][i], arc=[27,24,12,18,6][i];
+      const shade=[deep,ink,hill,deep,ink][i];
       for(let j=0;j<w;j++){
-        const p=j/w,d=Math.round(Math.sin(p*Math.PI)*10+rand()*3);
-        const v=cy+Math.round(drop*p-l*Math.sin(Math.PI*p));
-        box(cx+j*s,v,1,j%5===0?d*.38:d,i%3===0?hill:deep);
-        if(j%2===0)px(cx+j*s,v,trim);
+        const p=j/w,u=cx+j*s,v=cy+Math.round(drop*p-arc*Math.sin(Math.PI*p));
+        const len=Math.floor((1-Math.abs(p-.59))*15*(1-p*.55))+int(-2,1);
+        if(j%5!==0||j<6)line(u,v,u+s*len*.48,v+len,shade);
+        if(j%4===1)line(u,v,u+s*len*.46,v+len*.81,mix(trim,shade,.65));
+        px(u,v,i===1?trim:hill);
       }
     }
+    oval(cx,cy,7,6,ink);oval(cx-4,cy+6,4,5,stone);oval(cx+3,cy+4,4,5,deep);
   }
   for(const side of [-1,1]){
     const flip=x=>side<0?x:W-1-x;
@@ -368,7 +399,7 @@ for(const [world,pair] of Object.entries(tones))pair.forEach((values,day)=>{
       if(forest||club)box(flip(x),y,1,int(4,15),hill);
       if(!city)for(let i=0;i<3;i++)line(flip(x),y+int(9,25),flip(x+int(-3,5)),y-int(0,10),i%2?hill:ink);
     }
-    if(club)palm(flip(36),235,side<0?133:154,-side);
+    if(club)palm(flip(21),235,side<0?126:152,-side);
     if(forest){
       for(const x of [18,51,80,109,135])pine(flip(x),225+x*.15,Math.round(161-x*.9+int(-17,12)),ink,deep);
       for(let i=0;i<160;i++){
@@ -394,6 +425,26 @@ for(const [world,pair] of Object.entries(tones))pair.forEach((values,day)=>{
         oval(flip(93),70,9,10,deep);oval(flip(93),70,6,8,petal);star(flip(93),70,3,white);
       }
     }
+    // Reeds, tiny field lights and wires frame the bottom corners in portrait.
+    if(forest||club){
+      for(let n=0;n<33;n++){
+        const x=int(45,162),y=Math.round(239+(x-77)*.29)+int(-8,7);
+        for(let i=0;i<5;i++){
+          const bend=int(-16,16),len=int(11,37);
+          for(let k=0;k<len;k++){
+            const dx=x+Math.round(bend*(k/len)**1.8);
+            box(flip(dx),y-k,k/len<.74?3:1,1,i%2?ink:deep);
+            if(i===2&&k>len*.5)px(flip(dx)+side,y-k,stone);
+          }
+        }
+      }
+    }else{
+      for(let i=0;i<158;i++){
+        const y=Math.floor(171+i*.53+18*Math.sin(i*.0199));
+        px(flip(i),y,deep);
+        if(i%19===5){line(flip(i),y,flip(i),y+5,ink);box(flip(i)-1,y+5,3,3,petal);px(flip(i),y+6,white);}
+      }
+    }
     for(let i=0;i<155;i++){
       const x=int(0,193),y=Math.floor(222+(x/185)**2*57)+int(-4,33);
       if(city)box(flip(x),y,int(6,22),int(5,17),i%4?ink:deep);
@@ -404,7 +455,7 @@ for(const [world,pair] of Object.entries(tones))pair.forEach((values,day)=>{
     }
   }
   if(forest||club){
-    for(const side of [0,1])for(let i=0;i<45;i++){
+    for(const side of [0,1])for(let i=0;i<23;i++){
       const u=int(65,193),x=side?W-1-u:u,y=int(242,271)+Math.round((u-130)*.31);
       const radius=club?int(2,5):int(1,3);
       line(x,y,x+3,y+14,ink);oval(x+3,y+5,3,1,trim);

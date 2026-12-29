@@ -120,6 +120,14 @@ Las pruebas cubren el cruce 360°/0°, nombres de signos, un equinoccio publicad
 
 La investigación estética y de comportamiento está en `IDENTIDAD-Y-REFERENCIAS.md`. El ensayo independiente del personaje sigue en `/referencias/nova-lab.html`.
 
+## Dirección de arte de Solo Nova
+
+Los cuatro paisajes tienen una paleta por franja horaria y comparten la misma línea de agua. Para regenerar el arte determinista de `public/worlds` ejecutá `node scripts/paint-worlds.mjs`. El apoyo del personaje se dibuja en `components/Shore.tsx`. El cielo usa la hora del dispositivo y los datos de la lectura. Los efectos son interpretaciones visuales. Tocá la Luna para consultar la fase y el aspecto que usa la escena.
+
+Al tocar el paisaje, primero se orientan los ojos y después se mueve el cuerpo. Las reacciones de cada compañero se animan en `styles/livingSky.css` sin desplazar el botón que recibe el toque. El modo de movimiento reducido conserva la ilustración estática.
+
+Las referencias de diseño fueron [Pixel Sky Generator](https://github.com/mberkesnmz/Pixel-Sky-Generator) para el tramado del cielo, [PixelPlanets](https://github.com/Deep-Fold/PixelPlanets) para el sombreado planetario y [VPet](https://github.com/LorisYounger/VPet/blob/main/README_en.md) para organizar los gestos por estado. Las ilustraciones y secuencias son propias de AstroPocket.
+
 ## Vercel y código fuente
 
 `vercel.json` define el build Vite y una función Node compartida para `/api/*`, con efemérides y ciudades incluidas. `.vercelignore` excluye claves, pruebas, capturas y archivos privados de trabajo. La demo no incluye una clave del dueño: cada visitante conecta DeepInfra. Ver `DEPLOY-VERCEL.md`.

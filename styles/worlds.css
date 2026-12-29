@@ -15,22 +15,10 @@
   box-shadow:inset 0 2px 4px #11082d99,inset 0 0 0 1px #ffffff66,inset 0 -12px 25px #19083044;
   background:linear-gradient(124deg,#fff2,transparent 22% 65%,#ffffff09 65% 71%,transparent 71%);
 }
-.world-dock {
-  position:absolute; width:45%; height:13%; left:27.5%; top:77%; border-radius:100%;
-  background:radial-gradient(ellipse,#191746bb 24%,#251948 64%,#5baadf 70%);
-  border:2px solid #bdfaff; box-shadow:0 3px #534385,0 7px #191333,0 8px #8676d7,0 10px 12px #190932b0;
-}
-.world-dock i { border-radius:50%; position:absolute; inset:12% 4%; border:1px dashed #85ffffaa; }
-.world-dock:after { content:""; position:absolute; inset:3% 15%; background:radial-gradient(ellipse,#120b2aaa,#56efff22 63%,transparent 70%); }
-[data-world="observatory"] .world-dock { border-color:#ffe8a8; background:#703927; box-shadow:0 3px #bb7553,0 6px #392224,0 8px 10px #19093280; }
-[data-world="garden"] .world-dock { border-color:#daff96; background:#265949; box-shadow:0 3px #69a666,0 6px #173434,0 8px 10px #11183280; }
-[data-world="bloom"] .world-dock { border-color:#fff5ae; background:#ff97b2; box-shadow:0 3px #fff7cd,0 6px #ec6589,0 9px 9px #310f3285; }
 .world-meteor { position:absolute; left:28%; top:7%; width:16%; height:2px; background:linear-gradient(90deg,transparent,#ffedd0); transform:rotate(32deg); opacity:0; }
 .world-dust i { position:absolute; font:16px/1 monospace; color:#fff9ba; text-shadow:0 0 7px #fff2a6; }
 .world-dust i:nth-child(3n) { color:#eefcff; font-size:12px; }
 .world-live[data-response="sleeping"] .world-layers { filter:brightness(.68) saturate(.8); }
-.world-stars i { position:absolute; font:21px/1 monospace; color:#fff5ae; text-shadow:0 0 12px #ff9a00; left:48%; top:49%; opacity:0; }
-.world-sweep { position:absolute; inset:0; background:linear-gradient(0deg,transparent 20%,#80fcff33 49%,#b7ffff 50%,transparent 51%); }
 .world-water {
   position:absolute; bottom:19%; left:14%; width:6%; height:2px; background:#fffce5;
   box-shadow:38px 8px #fff5b4,14px -15px #cdfaff,205px 12px #f8ffff,255px -15px #ffffda,275px 2px #ffffc1;
@@ -268,10 +256,7 @@
   .astropocket[data-calm="false"] .world-live .world-layers { animation:world-arrive .65s cubic-bezier(.12,.78,.18,1); transition:filter .9s; }
   .astropocket[data-calm="false"] .world-meteor { animation:world-meteor 11s ease-in -3s infinite; }
   .astropocket[data-calm="false"] .world-dust i { animation:world-drift ease-in-out infinite; }
-  .astropocket[data-calm="false"] .world-stars i { animation:world-rays 1.28s .35s cubic-bezier(.2,.7,.34,1) both; }
   .astropocket[data-calm="false"] .world-water { animation:world-shimmer 3.2s steps(6) alternate infinite; }
-  .astropocket[data-calm="false"] .world-sweep { animation:world-radar 1.94s linear infinite; }
-  .astropocket[data-calm="false"] .world-dock:after { animation:world-breath 5s ease-in-out infinite; }
   .astropocket[data-calm="false"] :is(.receiver-info p,.terminal-welcome .nova-dialogue p){ animation:voice-in .3s ease-out; }
   .astropocket[data-calm="false"].has-messages:not(.companion-mode) .nova-slot { animation:portrait-in .46s cubic-bezier(.16,.76,.23,1.2); }
   .astropocket[data-calm="false"] .gate-nova .nova-actor { animation:portrait-in .49s cubic-bezier(.15,.85,.33,1.1); }
@@ -289,10 +274,7 @@
   0%,71%{opacity:0;translate:0 -30px} 72%{opacity:.9} 78%,100%{opacity:0;translate:152% 150px}
 }
 @keyframes world-drift { 0%,100%{opacity:.22;translate:0 1px} 40%{opacity:1;translate:6px -8px} 65%{opacity:.6;translate:8px -3px} }
-@keyframes world-rays { 0%{opacity:0;transform:rotate(var(--ray)) translateY(-16px) scale(.1)} 35%,65%{opacity:1} 100%{opacity:0;transform:rotate(var(--ray)) translateY(-11vh) scale(1.4)} }
-@keyframes world-breath { 50% {scale:.84; opacity:.66} }
 @keyframes world-shimmer { from{opacity:.12} 52%{opacity:.74} to{opacity:.1; translate:17px 2px} }
-@keyframes world-radar { from{translate:0 -65%} to{translate:0 65%} }
 @keyframes voice-in { from{opacity:.3; translate:0 4px} }
 @keyframes portrait-in { from{opacity:.3; translate:0 14px; transform:scale(.76)} }
 .astropocket[data-calm="true"] .world img { transform:none; transition:none; }
@@ -432,7 +414,6 @@
   width:13px; height:6px; left:calc(50% - 6.5px); bottom:8px; border-radius:0 0 12px 12px;
   border:2px solid #e4ddff; border-top:0; background:transparent;
 }
-.astropocket .terminal-welcome .nova-station .world-dock { max-width:260px; left:50%; translate:-50% 0; }
 .astropocket .terminal-welcome .nova-station .world-layers img:not(.world-planet) { image-rendering:pixelated; }
 .astropocket.companion-mode .nova-slot .nova-station .world-layers img { object-fit:cover; }
 .astropocket.companion-mode .nova-slot .nova-station .world-planet { object-position:center; }

@@ -86,6 +86,24 @@ test("los contactos del cielo cruzan el cero de Aries y no se inventan fases ni 
   const seam={...partial,transits:[...partial.transits,{...sky.transits[0],longitude:.5}]};
   assert.match(skyScene("classic",seam,true)!.label,/conjunción.*1.00°/);
 });
+test("cada orilla tiene un apoyo propio y las reacciones siguen el toque dentro del paisaje",()=>{
+  const worlds=["garden","bloom","nebula","observatory"] as const;
+  const places=worlds.map(theme=>{
+    const html=renderToStaticMarkup(createElement(WorldContext.Provider,{
+      value:{theme,light:"dark",clock:time(22)}},createElement(World,{scene:skyScene("classic",sky,false)})));
+    assert.doesNotMatch(html,/world-dock|world-stars/);
+    const place=html.match(/class="landing"[\s\S]*?<\/svg>/)?.[0];
+    assert.ok(place);
+    return place;
+  });
+  assert.equal(new Set(places).size,4);
+  for(const design of companions){
+    const touch=(x:number)=>renderToStaticMarkup(createElement(Encounter,{design,point:{x,y:-1}}));
+    assert.match(touch(1),/left:(89|82)%;top:(12|81)%/);
+    assert.match(touch(-1),/left:(11|18)%;top:(12|81)%/);
+  }
+});
+
 test("cada criatura tiene un encuentro y la Luna interactiva queda en el paisaje principal",()=>{
   assert.equal(new Set(Object.values(encounters)).size,6);
   assert.equal(new Set(companions.map(design=>renderToStaticMarkup(createElement(Encounter,{design})))).size,6);

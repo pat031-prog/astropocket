@@ -26,13 +26,16 @@
   box-shadow:0 0 0 2px var(--edge),0 2px var(--shine); container-type:size;
 }
 .habitat .world-live .world-layers img:not(.world-planet) { object-fit:fill; }
-.habitat .world-live .world-dock { width:min(280px,58%); height:10%; top:76%; left:50%; translate:-50% 0; }
-.habitat .pet-shadow { position:absolute; width:min(31%,208px); height:6%; border-radius:50%; top:78%;
+.habitat .pet-shadow { position:absolute; width:min(31%,208px); height:6%; border-radius:50%; top:77%;
   background:radial-gradient(ellipse,#100927bd,transparent 70%); pointer-events:none; }
 .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor {
-  scale:1.6;
+  --size:1.6; scale:var(--size);
+  /* Feet remain on the upper surface regardless of sprite scale. */
+  top:calc(30cqh - var(--foot,50px) * var(--size));
   width:112px; height:116px; margin:0; touch-action:none;
 }
+.habitat .pet-stage .nova-actor.variant-classic { --foot:58px; }
+.habitat .pet-stage .nova-actor:is(.variant-orbit,.variant-bit) { --foot:65px; }
 .habitat .pet-stage .nova-actor:focus-visible { outline:2px dashed #fffbd7; outline-offset:3px; border-radius:45%; }
 .habitat .pet-stage .pet-emote { left:calc(50% + min(19cqw,19cqh,108px)); top:23%; }
 .habitat .pet-stage .treat { top:32%; left:calc(50% - min(34cqw,160px)); }
@@ -105,16 +108,16 @@
 .astropocket.view-chat .terminal-composer { grid-template-columns:minmax(0,1fr) 55px; }
 .letter-flight { position:absolute; left:50%; top:50%; opacity:0; color:#ffedb0; pointer-events:none; z-index:4; }
 @container (min-width:420px) and (min-height:360px) {
-  .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor { scale:1.95; }
+  .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor { --size:1.95; }
 }
 @container (min-width:530px) and (min-height:470px) {
-  .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor { scale:2.4; }
+  .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor { --size:2.4; }
 }
 @container (max-height:290px) {
-  .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor { scale:1.2; }
+  .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor { --size:1.2; }
 }
 @container (max-height:185px) {
-  .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor { scale:.73; }
+  .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor { --size:.65; top:0; }
   .habitat .weather-note { display:none; }
 }
 @container (max-aspect-ratio: 3/2) {
@@ -196,12 +199,11 @@
 }
 @media(prefers-reduced-motion:no-preference){
   .astropocket[data-calm=false] .habitat .pet-stage { transition:height .4s ease, border-radius .38s ease; }
-  .astropocket[data-calm=false] .habitat .pet-stage .nova-actor { transition:scale .42s var(--spring); }
-  .astropocket[data-calm=false] .pet-script p span { animation:pet-line .32s ease-out; }
+  .astropocket[data-calm=false] .habitat .pet-stage .nova-actor { transition:scale .42s var(--spring),top .36s ease-out; }
+  .astropocket[data-calm=false] .pet-script>p>span { animation:pet-line .32s ease-out; }
   .astropocket[data-calm=false] .pet-choices button { animation:decision .34s var(--spring) both; }
   .astropocket[data-calm=false] .pet-choices button:nth-child(2) { animation-delay:.045s; }
   .astropocket[data-calm=false] .pet-choices button:nth-child(3) { animation-delay:.09s; }
-  .astropocket[data-calm=false] .pet-script .pet-invite .mark-up { animation:invite-nod 2.4s ease infinite; }
   .astropocket[data-calm=false] .habitat .pet-stage .pet-shadow { animation:ground 5s ease-in-out infinite; }
   .astropocket[data-calm=false] .habitat .pet-stage .letter-flight { animation:letter .84s ease-out both; }
   .astropocket[data-calm=false] .room-page { animation:page-open .31s ease-out both; }
@@ -211,28 +213,28 @@
 }
 @keyframes pet-line { from {opacity:0; transform:translateY(6px)} }
 @keyframes decision { from {opacity:0;transform:translateY(10px) scale(.92)} }
-@keyframes invite-nod { 20%,40%{translate:0 3px} 0%,30%,50%{translate:0 0} }
 @keyframes letter { 0%{opacity:0;transform:translate(105px,130px) scale(.6) rotate(-125deg)} 28%{opacity:1} 79%{opacity:1;transform:translate(64px,-44px) rotate(-95deg)} 100%{opacity:0;transform:translate(4px,-30px) scale(.35)} }
 @keyframes ground { 50% { opacity:.7; scale:.8 } }
 @keyframes page-open { from { opacity:.38; transform:perspective(720px) rotateX(7deg) translateY(5px) } }
 @keyframes opening-view { from {transform:scale(1.1)} }
 
 /* Anchor the shoreline at its painted waterline (180/272) as the sky grows taller. */
-@container (max-aspect-ratio: 3/2) {
+@container (max-aspect-ratio: 3/2) and (min-height:186px) {
+  .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor { top:calc(27cqh - var(--foot,50px) * var(--size)); }
+  .habitat .pet-shadow { top:74%; }
   .habitat .world-live .world-layers img.world-shore { height:auto; top:66.176%; bottom:auto; translate:0 -66.176%; }
   .habitat .world-live .world-layers img.world-front { height:auto; top:auto; bottom:0; }
-  .habitat .world-live .world-dock { top:73%; }
-  .habitat .pet-shadow { top:75%; }
+  /* Do not crop the top canopy across the middle of a tall viewport. */
+  .habitat .world-live[data-world=garden] .world-layers img.world-front { clip-path:inset(29% 0 0); }
 }
 @container (max-aspect-ratio: 1/1) and (min-height:370px) {
-  .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor { scale:1.85; top:4%; }
+  .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor { --size:1.85; }
   .habitat .world-live img.world-planet { width:130%; left:-15%; height:75%; object-position:center 25%; }
   .habitat .world-live .world-layers img.world-front { width:140%; left:-20%; }
-  .habitat .world-live .world-dock { height:8%; top:74%; }
   .habitat .pet-stage .pet-emote { top:calc(54% - 105px); left:calc(50% + 80px); }
 }
 @container (max-width:330px) and (min-height:370px) {
-  .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor { scale:1.53; }
+  .astropocket.companion-mode .nova-slot .habitat .pet-stage .nova-actor { --size:1.53; }
 }
 .habitat .pet-script .pet-signature>span { font:500 13px var(--ui); }
 .pet-script .pet-signature>span:before { content:"· "; }
@@ -247,8 +249,6 @@
 }
 @media(prefers-reduced-motion:no-preference){
   .astropocket[data-calm=false] .habitat .pet-stage .catch-star { animation:decision .29s var(--spring) both, beacon-ring 2s ease-out infinite; }
-  .astropocket[data-calm=false] .habitat .pet-stage[data-mood=star] .world-dock { animation:dock-pulse 1.4s ease-out; }
-  .astropocket[data-calm=false] .habitat .pet-stage[data-mood=speaking] .world-dock i { animation:dock-pulse 1.2s ease-out infinite; }
   .astropocket[data-calm=false] .habitat .pet-stage .world-water:before,
   .astropocket[data-calm=false] .habitat .pet-stage .world-water:after {
     content:""; position:absolute; width:130%; height:100%; background:#fff9c0; top:-2cqh;
@@ -258,5 +258,42 @@
   .astropocket[data-calm=false] .habitat .pet-stage .world-water:after { top:9cqh; left:5cqw; animation-delay:-2.7s; }
 }
 @keyframes beacon-ring { from {box-shadow:0 0 0 0 #fff5bda8} to {box-shadow:0 0 0 19px transparent} }
-@keyframes dock-pulse { 23% { scale:1.08; filter:brightness(1.65) } }
 @keyframes water-shine { 0%,93%,100% {opacity:0; translate:-8px 0} 48% {opacity:.78; translate:7px 0} }
+
+/* The dialogue is printed into the case. The grille slots frame the speaker. */
+.view-home .habitat .pet-script {
+  --grille:color-mix(in srgb,var(--key) 39%,transparent);
+  padding-inline:10px;
+  background:linear-gradient(180deg,transparent 5%,var(--shine) 58%,transparent);
+}
+.view-home .habitat .pet-signature { position:relative; }
+.view-home .habitat .pet-signature::before,.view-home .habitat .pet-signature::after {
+  position:absolute; content:""; top:50%; right:calc(100% + 11px);
+  width:clamp(24px,8vw,52px); height:13px; border-radius:4px;
+  transform:translateY(-50%) skew(-19deg);
+  background:repeating-linear-gradient(90deg,var(--grille) 0 3px,transparent 3px 7px);
+  pointer-events:none; opacity:.65;
+}
+.view-home .habitat .pet-signature::after { right:auto; left:calc(100% + 11px); transform:translateY(-50%) skew(19deg); }
+.view-home .habitat .pet-script .pet-invite {
+  border-radius:10px; padding:6px 16px; margin-top:5px;
+  background:var(--surface); color:var(--key); border:1px solid color-mix(in srgb,var(--key) 38%,var(--surface));
+  box-shadow:0 2px 0 color-mix(in srgb,var(--key) 38%,var(--surface)),inset 0 1px var(--shine);
+}
+.view-home .habitat .pet-script .pet-invite:is(:hover,:focus-visible) { background:var(--raised); }
+.view-home .habitat .pet-script .pet-invite:active { translate:0 2px; box-shadow:inset 0 1px var(--shadow); }
+@media (max-height:580px) {
+  .view-home .habitat .pet-script .pet-invite { min-height:36px; margin-block:1px; font-size:13px; }
+}
+@media (max-width:355px) {
+  .view-home .habitat .pet-signature::before,.view-home .habitat .pet-signature::after { display:none; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .astropocket[data-calm=false].view-home .habitat .pet-invite {
+    transition:translate .13s ease-out,box-shadow .13s ease-out,background .2s ease;
+  }
+  .astropocket[data-calm=false] .habitat .pet-stage[data-watching=true] .pet-shadow {
+    animation:notice-shadow 3.46s ease-in-out both;
+  }
+}
+@keyframes notice-shadow { 6% {scale:1.08 1.1} 19%,43% {opacity:.69; scale:.84 .9} }

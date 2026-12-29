@@ -13,6 +13,8 @@ type Props = {
   design: NovaDesign;
   activity?: NovaActivity;
   wakeSignal?: number;
+  /** The pet follows a point on the landscape until its attention returns to the pointer. */
+  focusPoint?: {x:number;y:number};
   sound?: boolean;
   draggable?: boolean;
   onToggleMode?: () => void;
@@ -77,7 +79,7 @@ function Effects({ mood, design }: { mood: NovaMood; design: NovaDesign }) {
 
 export default function NovaActor({
   evolution=0,
-  design, activity = "idle", wakeSignal = 0, sound = false, draggable = false,
+  design, activity = "idle", wakeSignal = 0, sound = false, draggable = false, focusPoint,
   onToggleMode, onTap, tapLabel, expanded, onMood, starSignal = 0, privateMode = false, nap = false, onWake,
 }: Props) {
   const nova = novaFor(design);
@@ -119,10 +121,19 @@ export default function NovaActor({
   useEffect(() => {
     setRest("idle");
     if (activity !== "idle" || dragging || gesture || privateMode) return;
-    const peek = setTimeout(() => setRest("curious"), 8500);
-    const settle = setTimeout(() => setRest("idle"), draggable?12400:10400);
-    const sleep = draggable ? setTimeout(() => setRest("sleeping"), 35000) : undefined;
-    return () => { clearTimeout(peek); clearTimeout(settle); clearTimeout(sleep); };
+    const timers:ReturnType<typeof setTimeout>[]=[];
+    const after=(fn:()=>void,ms:number)=>timers.push(setTimeout(fn,ms));
+    const glance=()=>{
+      if(document.hidden || !actor.current?.getClientRects().length || document.querySelector("dialog[open]"))return;
+      setRest("curious");
+      after(()=>setRest("idle"),draggable?3650:1900);
+    };
+    after(glance,5700+Math.random()*3600);
+    if(draggable){
+      after(glance,20500+Math.random()*6100);
+      after(()=>setRest("sleeping"),37000+Math.random()*8000);
+    }
+    return () => timers.forEach(clearTimeout);
   }, [wakeSignal, activity, gesture, dragging, draggable, privateMode]);
   useEffect(() => {
     const target = actor.current!;
@@ -171,7 +182,9 @@ export default function NovaActor({
   return <button
     type="button" ref={actor}
     className={`nova-robot nova-actor variant-${design} mood-${mood}${privateMode ? " eyes-closed" : ""}`}
-    style={{"--pet-color": nova.color} as React.CSSProperties}
+    style={{"--pet-color":nova.color,"--look-x":focusPoint?focusPoint.x*6+"px":undefined,
+      "--look-y":focusPoint?focusPoint.y*4+"px":undefined,"--tilt":focusPoint?focusPoint.x*5+"deg":undefined,
+      "--drift":focusPoint?focusPoint.x*4+"px":undefined} as React.CSSProperties}
     aria-label={tapLabel ?? `Saludar a ${nova.name}. Mantené pulsado para darle una estrella.${onToggleMode ? " Doble toque para cambiar de vista." : ""}`}
     aria-expanded={expanded}
     title={tapLabel ? tapLabel+" · Mantené para dar una estrella" : "Tocá para saludar · Mantené para dar una estrella"}

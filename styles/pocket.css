@@ -234,13 +234,6 @@
   .astropocket[data-calm="false"] [data-topic="soft"] .celestial-halo { animation-duration:80s; }
   .astropocket[data-calm="false"] [data-topic="love"] .pet-emote.feeling-heart .charm { animation:heart-pip 1.45s ease-out 3; }
   .astropocket[data-calm="false"] .pet-stage[data-topic="joy"] .pet-emote .charm { animation:halo-spin 3s ease-in-out 1; }
-  .astropocket[data-calm="false"] .pet-stage[data-mood="idle"] .nova-actor { animation:float-home 6s ease-in-out infinite; }
-  .astropocket[data-calm="false"] .variant-pocket .pet-stage[data-mood="idle"] .nova-actor { animation:volt-hop 5.2s ease-out infinite; }
-  .astropocket[data-calm="false"] .variant-mimo .pet-stage[data-mood="idle"] .nova-actor { animation:sway-home 4s ease-in-out infinite; }
-  .astropocket[data-calm="false"] .variant-luma .pet-stage[data-mood="idle"] .nova-actor { animation:swim-home 8s ease-in-out infinite; }
-  .astropocket[data-calm="false"] .variant-bit .pet-stage[data-mood="idle"] .nova-actor { animation:warp-home 7s ease-in-out infinite; }
-  .astropocket[data-calm="false"] .variant-orbit .pet-stage[data-mood="idle"] .nova-actor { animation:rise-home 9s ease-in-out infinite; }
-  .astropocket[data-calm="false"] .pet-stage[data-mood="idle"][data-topic="soft"] .nova-actor { animation:float-home 10s ease-in-out infinite; }
   .astropocket[data-calm="false"] .pet-stage[data-mood="sleeping"] .nova-actor { translate:0 8px; transition:translate 1s; }
 }
 @keyframes pet-rise { from {opacity:.5; translate:0 7px;} }
@@ -249,12 +242,6 @@
 @keyframes halo-pulse { from {opacity:.6;scale:.92;} to {opacity:1;scale:1.04;rotate:18deg;} }
 @keyframes treat-toss { 0% {translate:-30px 100px;opacity:0;} 42% {translate:16px -8px;rotate:17deg;opacity:1;} 89%,100% {translate:80px 60px;scale:.08;opacity:0;} }
 @keyframes heart-pip { 12%,36% {scale:1.2;} 24%,55% {scale:1;} }
-@keyframes float-home { 50% {translate:0 -4px;} }
-@keyframes volt-hop { 73%,84%,95% {translate:0 0;rotate:0deg;} 79% {translate:-3px -8px;rotate:-6deg;} 90% {translate:3px -5px;rotate:4deg;} }
-@keyframes sway-home { 25% {rotate:-4deg;} 75% {rotate:4deg;} }
-@keyframes swim-home { 25% {translate:-6px -4px;rotate:-5deg;} 50% {translate:0 3px;} 75% {translate:6px -3px;rotate:5deg;} }
-@keyframes warp-home { 25% {translate:-3px -4px;rotate:7deg;} 52% {translate:4px 4px;rotate:-4deg;} 77% {translate:1px -6px;rotate:2deg;} }
-@keyframes rise-home { 50% {translate:0 -9px;} }
 
 /* A shared set of hand-drawn expressions, including the text equivalents for copying. */
 .astropocket .channel-panel .composer-field { gap:9px; padding-left:7px; }
@@ -272,12 +259,6 @@
 .astropocket :is(.emote-heart,.emote-planet,.emote-rest,.emote-flower) .charm { background:var(--art-honey); }
 .astropocket .emote-bolt .charm { background:var(--art-rose); }
 .world-dust .seed-light { display:block; width:3px; height:3px; border-radius:50%; background:currentColor; box-shadow:0 0 5px currentColor; }
-.world-weather { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-.world-weather i { position:absolute; display:block; opacity:0; color:var(--art-honey); filter:drop-shadow(0 1px 1px #180a4833); }
-.world-weather .charm { fill:currentColor; }
-[data-world="garden"] .world-weather i { color:#daff87; }
-[data-world="bloom"] .world-weather i:nth-child(odd) { color:#ffabcc; }
-[data-world="observatory"] .world-weather i { color:#ffdda1; }
 .astropocket[data-theme="garden"] .pet-stage { border-radius:19px; }
 .astropocket[data-theme="observatory"] :is(.pet-care button,.pet-stage,.pet-sky) { border-radius:10px; }
 .astropocket[data-theme="bloom"] .pet-care button { border-radius:28px; }
@@ -286,16 +267,7 @@
 .astropocket[data-theme="bloom"] .pet-stage { border-color:#3b3160; }
 .astropocket[data-theme="observatory"] .pet-stage { border-color:#442b25; }
 .astropocket.has-messages .nova-station .pet-emote { scale:.53; top:0; right:0; left:auto; transform-origin:right top; }
-@keyframes garden-breeze { 0% {translate:-52px -55px;rotate:25deg;} 22%,68% {opacity:.86;} 100% {translate:64px 66px;rotate:246deg;} }
-@keyframes bloom-breeze { 0% {translate:30px -60px;rotate:-55deg;} 35% {opacity:.95;translate:-13px -26px;} 57% {translate:4px 37px;rotate:82deg;opacity:.72;} 100% {translate:-44px 98px;rotate:185deg;} }
-@keyframes glow-bead { 0% {translate:-10px 52px;scale:.3;} 45% {opacity:.84;} 100% {translate:27px -14px;scale:1.24;rotate:75deg;} }
-@keyframes shimmer-light { 50% {opacity:.82;scale:1.25;rotate:144deg;} 100% {rotate:240deg;} }
 @media (prefers-reduced-motion:no-preference) {
-  .astropocket[data-calm=false] .world-weather i { animation:shimmer-light ease-in-out infinite; }
-  .astropocket[data-calm=false] [data-world="garden"] .world-weather i { animation-name:garden-breeze; }
-  .astropocket[data-calm=false] [data-world="bloom"] .world-weather i { animation-name:bloom-breeze; }
-  .astropocket[data-calm=false] [data-world="observatory"] .world-weather i { animation-name:glow-bead; }
-  .astropocket[data-calm=false] [data-response="sleeping"] .world-weather i { animation-play-state:paused; }
   .astropocket[data-calm=false] .emote-tray button:is(:hover,:focus-visible) .emote,
   .astropocket[data-calm=false] .emote-open:hover .emote,
   .astropocket[data-calm=false] .transmission:last-child .emote { animation:icon-bloom .43s var(--spring); }

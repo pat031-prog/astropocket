@@ -46,7 +46,17 @@ function Companion({activity,cue,sound,design="classic",home,compact=false,onHom
   const light=clock??daylight(new Date(now));
   const scene=React.useMemo(()=>skyScene(design,liveSky,example),[design,liveSky,example]);
   const report=home&&screen==="sky"&&!!scene?.phase;
-  function discover(){
+  const moonSide=(theme==="garden"||theme==="bloom")?1:-1;
+  const [look,aim]=useState({x:0,y:0});
+  // At rest, alternate between the Moon and the visitor in each landscape.
+  const [watchVisitor,setWatchVisitor]=useState(false);
+  useEffect(()=>{
+    if(home&&mood==="curious")setWatchVisitor(last=>!last);
+  },[mood,home]);
+  const visitor=theme==="bloom"?{x:.54,y:.29}:theme==="garden"?{x:-.56,y:.41}:{x:-.24,y:-.68};
+  const attention=visit?look:watchVisitor?visitor:{x:moonSide*.66,y:-.58};
+  function discover(x:number,y:number){
+    aim({x,y});
     sleep(false);
     showTreat(null);
     wake(i=>i+1);
@@ -151,7 +161,7 @@ function Companion({activity,cue,sound,design="classic",home,compact=false,onHom
     return ()=>document.removeEventListener("keydown",back);
   },[home,screen,game]);
   const announce=game!==null?"Tocá las tres estrellas. "+game+" de 3.":
-    watching?encounters[design]:
+    watching&&visit>0?encounters[design]:
     mood==="star"&&!treat?nova.trick:
     screen==="care"&&!treat&&!nap?"¿Qué hacemos juntos?":
     choices&&!treat?(missionDone?"¡Ya hicimos la misión de hoy! ¿Seguimos?":"Encontré una misión para hoy. ¿Venís?"):
@@ -161,13 +171,16 @@ function Companion({activity,cue,sound,design="classic",home,compact=false,onHom
     <div className="pet-stage" ref={actorArea} data-topic={topic} data-pulse={scene?.kind} data-mood={mood}
       data-watching={watching} data-game={game!==null} data-place={theme} data-period={light.period}
       onClick={e=>{
-        if(home&&atRest&&e.target===e.currentTarget)discover();
+        if(!home||!atRest||e.target!==e.currentTarget)return;
+        const box=e.currentTarget.getBoundingClientRect();
+        discover(2*(e.clientX-box.left)/box.width-1,2*(e.clientY-box.top)/box.height-1);
       }}>
       <World design={design} mood={mood} scene={scene}/>
-      {watching&&<Encounter key={visit} design={design}/>}
+      {watching&&visit>0&&!report&&<Encounter key={visit} design={design} point={attention}/>}
       {pin&&<div className={"pin-light pin-"+pin} aria-hidden="true"><Medal design={pin}/></div>}
       <span className="pet-shadow" aria-hidden="true"/>
       <NovaActor design={design} evolution={form.level} activity={activity} wakeSignal={cue.id+wakeCount} sound={sound} draggable
+        focusPoint={watching?attention:undefined}
         onTap={tap} onToggleMode={home?onChat:undefined} expanded={home?choices:undefined}
         tapLabel={home?(atRest?"Tocar a "+nova.name+" para charlar, jugar o ver la misión":actionLabel):"Volver al paisaje de "+nova.name}
         onMood={setMood} starSignal={stars} nap={nap} onWake={()=>{sleep(false);if(treat?.action==="rest")showTreat(null);}}/>
@@ -177,11 +190,11 @@ function Companion({activity,cue,sound,design="classic",home,compact=false,onHom
           else {setStars(n=>n+1);play(game+1);}
         }}><Charm name="star" size={30}/></button>:
       treat?.action==="feed"?<span key={treat.key} className="treat"><Charm name="feed" size={34}/></span>:
-      !watching&&(mood!=="idle"||topic!=="hello")&&<span key={(turn||"")+symbol} className={"pet-emote feeling-"+symbol}><Charm name={symbol} size={22}/></span>}
+      !watching&&(!home||mood==="success")&&mood!=="idle"&&<span key={(turn||"")+symbol} className={"pet-emote feeling-"+symbol}><Charm name={symbol} size={22}/></span>}
       {scene?.phase&&(home&&game===null?
         <button type="button" className="sky-moon" ref={lunarButton} aria-expanded={report}
           aria-label={(report?"Cerrar":"Explorar")+" el cielo de hoy · "+scene.phase.name+" · "+scene.phase.percent+" % de luz"}
-          onClick={()=>{if(report)closeSky();else {discover();setScreen("sky");}}}>
+          onClick={()=>{if(report)closeSky();else {discover(moonSide*.66,-.58);setScreen("sky");}}}>
           <LunarDisc phase={scene.phase}/>
           <span>{scene.phase.name}</span>
         </button>:<span className="sky-moon" aria-hidden="true"><LunarDisc phase={scene.phase}/></span>)}

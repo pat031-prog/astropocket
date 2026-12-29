@@ -27,7 +27,7 @@ export function lunarLight(degrees:number){
 
 export type SceneEvent="flow"|"tension"|"meet"|"return"|"orbit";
 export const weather={
-  flow:"Aurora",tension:"Estrellas fugaces",meet:"Anillos de luz",return:"Remolino",orbit:"Polvo de estrellas"
+  flow:"Aurora",tension:"Estrellas fugaces",meet:"Luces gemelas",return:"Contracorriente",orbit:"Polvo de estrellas"
 };
 const hues=["#ffae7e","#c7f485","#9df3ff","#b9abff"];
 type Contact=Pick<Aspect,"type"|"orb"|"transitingPlanet"> & {other:string;personal:boolean};
